@@ -1,0 +1,14 @@
+/target
+.log
+.vscode
+/server/target
+/client/target
+/wasm/dist
+/wasm/target
+/fltk/target
+/client/node_modules
+.idea
+/system
+system.zip
+/logs
+dist
