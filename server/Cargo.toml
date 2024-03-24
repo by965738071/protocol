@@ -16,7 +16,7 @@ serde_json = { version = "1" }
 tokio-util = { version = "0", features = ["full"] }
 anyhow = { version = "1" }
 log = { version = "0" }
-futures = { version = "0.3" }
+futures = { version = "0" }
 bytes = { version = "1", features = ["serde"] }
 log4rs = { version = "1", features = [
         "all_components",

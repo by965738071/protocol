@@ -8,7 +8,6 @@ mod http;
 mod log4rs;
 mod server;
 
-
 fn main() {
     start_server();
 }

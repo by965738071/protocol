@@ -1,7 +1,10 @@
-use axum::{routing::{get, post}, Router};
+use crate::{http, log4rs::init_log};
+use axum::{
+    routing::{get, post},
+    Router,
+};
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
-use crate::{http, log4rs::init_log};
 
 pub fn start_server() {
     let init_log = init_log();
