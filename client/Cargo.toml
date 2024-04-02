@@ -6,12 +6,13 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-dioxus = { version = "0" }
-dioxus-web = { version = "0" }
-dioxus-router = { version = "0" }
+dioxus = { version = "0",features = ["router","mobile","desktop"] }
+
 #dioxus-desktop = {version = "0"}
-dioxus-logger = { version = "0", features = ["timestamps"] }
 log = { version = "0" }
 reqwest = { version = "0", features = ["json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
+chrono = { version = "0", features = ["serde"] }
+futures = { version = "0" }
+async-recursion = { version = "1.1.0" }

@@ -35,6 +35,6 @@ strip = true
 codegen-units = 1
 panic = "abort"
 
-[lib]
-name = "protocol"
-crate-type = ["cdylib"]
+# [lib]
+# name = "protocol"
+# crate-type = ["cdylib"]
