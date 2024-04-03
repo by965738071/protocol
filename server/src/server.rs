@@ -7,13 +7,17 @@ use axum::{
 };
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
+use crate::config::CONFIG;
+
 
 pub fn start_server() {
     let init_log = init_log();
     log::info!("init log {:?}", init_log);
-    let tcp_address = "0.0.0.0:4000";
 
-    let http_address = "0.0.0.0:3000";
+    let server_config = &CONFIG.server;
+    let tcp_addr = server_config.get_tcp();
+    let http_addr = server_config.get_http();
+
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -21,10 +25,10 @@ pub fn start_server() {
         .unwrap();
 
     runtime.spawn(async move {
-        let listener = TcpListener::bind(tcp_address).await.unwrap();
+        let listener = TcpListener::bind(tcp_addr).await.unwrap();
         log::info!(
             "TCP server running on port:{},pid:{}",
-            tcp_address,
+            tcp_addr,
             process::id()
         );
 
@@ -46,7 +50,7 @@ pub fn start_server() {
     });
 
     runtime.block_on(async move {
-        let http_result = start_http_server(http_address).await;
+        start_http_server(http_addr).await.expect("run http server error");
     });
 }
 
@@ -60,18 +64,17 @@ pub async fn start_http_server(addr: &str) -> anyhow::Result<()> {
 
     let listener_result = TcpListener::bind(addr).await;
     log::info!(
-        "HTTP server running on port: {:?} ,pid:{:?}",
-        addr,
-        process::id()
+        "HTTP server running on port: {}",
+        addr
     );
 
     match listener_result {
         Ok(listener) => {
             let http_server = axum::serve(listener, app_router).await;
-            
+            log::info!("http server error: {:?}",http_server);
         }
         Err(err) => {
-            log::info!("TCP server error {:?}", err);
+            log::info!("http server error {:?}", err);
         }
     }
     Ok(())

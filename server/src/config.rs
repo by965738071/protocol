@@ -27,11 +27,11 @@ pub struct ServerConfig {
 }
 
 impl ServerConfig {
-    pub fn get_tcp(self) -> String {
-        self.tcp
+    pub fn get_tcp(&self) -> &str {
+        &self.tcp
     }
-    pub fn get_http(self) -> String {
-        self.http
+    pub fn get_http(&self) -> &str {
+        &self.http
     }
 }
 

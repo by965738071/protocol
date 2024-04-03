@@ -28,6 +28,7 @@ lazy_static = { version = "1" }
 once_cell = { version = "1" }
 #java ffi 
 jni = { version = "0", features = ["invocation"] }
+toml = "0"
 [profile.release]
 opt-level = "s"
 lto = true
