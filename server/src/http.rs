@@ -1,16 +1,23 @@
-use std::{convert::Infallible, net::SocketAddr, time::Duration, vec};
+use std::{collections::HashMap, net::SocketAddr, vec};
 
 use axum::{
-    extract,
-    response::{sse::Event, Sse},
+    extract::{self, WebSocketUpgrade},
+    response::Response,
     Json,
 };
 
-use futures::{stream, Stream};
+use futures::{SinkExt, StreamExt};
+use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
-use tokio_stream::StreamExt;
+use tokio::sync::{
+    mpsc::{self, UnboundedReceiver, UnboundedSender},
+    RwLock,
+};
 
 use crate::handle::{self, CLIENTS};
+
+pub static WEBSOCKETS: Lazy<RwLock<HashMap<String, UnboundedSender<axum::extract::ws::Message>>>> =
+    Lazy::new(|| RwLock::new(HashMap::new()));
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Client {
@@ -28,24 +35,58 @@ pub async fn hello() -> &'static str {
     "Hello,World"
 }
 
-async fn _sse_handler() -> Sse<impl Stream<Item = Result<Event, Infallible>>> {
-    // A `Stream` that repeats an event every second
-    //
-    // You can also create streams from tokio channels using the wrappers in
-    // https://docs.rs/tokio-stream
-    let stream = stream::repeat_with(|| Event::default().data("hi!"))
-        .map(Ok)
-        .throttle(Duration::from_secs(1));
+pub async fn handler_web_socket(
+    ws: WebSocketUpgrade,
+    req: axum::http::Request<axum::body::Body>,
+) -> Response {
+    ws.on_failed_upgrade(|error| {
+        log::info!("websocket server error: {:?}", error);
+    })
+    .on_upgrade(|mut socket| async move {
+        let header = socket.protocol();
+        if header.is_some() {
+            let header = header.unwrap();
+        }
 
-    Sse::new(stream).keep_alive(
-        axum::response::sse::KeepAlive::new()
-            .interval(Duration::from_secs(1))
-            .text("keep-alive-text"),
-    )
+        let (mut sender, mut revicer) = socket.split();
+
+        let (tx, mut rx): (
+            UnboundedSender<axum::extract::ws::Message>,
+            UnboundedReceiver<axum::extract::ws::Message>,
+        ) = mpsc::unbounded_channel();
+
+        let mut websockets = WEBSOCKETS.write().await;
+        websockets.entry("".to_string()).or_insert(tx);
+
+        tokio::spawn(async move {
+            while let Some(msg) = rx.recv().await {
+                if sender.send(msg).await.is_err() {
+                    // log::info!("websocket ip -> {} disconnected",);
+                    sender.close().await.unwrap();
+                    return;
+                }
+            }
+        });
+
+        while let Some(msg) = revicer.next().await {
+            if let Ok(msg) = msg {
+                match msg {
+                    extract::ws::Message::Text(text) => {}
+                    extract::ws::Message::Binary(binary) => {}
+                    extract::ws::Message::Ping(ping) => {}
+                    extract::ws::Message::Pong(pong) => {}
+                    extract::ws::Message::Close(close) => {}
+                }
+            } else {
+                //  log::info!("websocket ip -> {} disconnected",);
+                return;
+            };
+        }
+    })
 }
 
 pub async fn info() -> Json<Vec<Client>> {
-    let clients = CLIENTS.lock().unwrap();
+    let clients = CLIENTS.read().unwrap();
 
     let clients = clients.clone();
 

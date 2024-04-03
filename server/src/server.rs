@@ -1,6 +1,6 @@
 use std::process;
 
-use crate::{http, log4rs::init_log};
+use crate::{http::{self, handler_web_socket}, log4rs::init_log};
 use axum::{
     routing::{get, post},
     Router,
@@ -60,6 +60,7 @@ pub async fn start_http_server(addr: &str) -> anyhow::Result<()> {
         .route("/", get(http::hello))
         .route("/info", get(http::info))
         .route("/msg", post(http::msg))
+        .route("/ws", get(handler_web_socket))
         .layer(cors);
 
     let listener_result = TcpListener::bind(addr).await;

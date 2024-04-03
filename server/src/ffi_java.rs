@@ -7,15 +7,17 @@ use jni::{JavaVM, NativeMethod};
 use log::info;
 use std::ffi::c_void;
 
-use lazy_static::lazy_static;
-
+pub static JVM_GLOBAL: once_cell::sync::OnceCell<Mutex<Option<JavaVM>>> =
+    once_cell::sync::OnceCell::new();
+pub static JNI_CALLBACK: once_cell::sync::OnceCell<Mutex<Option<GlobalRef>>> =
+    once_cell::sync::OnceCell::new();
 // 添加一个全局变量来缓存回调对象
-lazy_static! {
+/* lazy_static! {
     // jvm
-    static ref JVM_GLOBAL: Mutex<Option<JavaVM>> = Mutex::new(None);
+   pub static ref JVM_GLOBAL: Mutex<Option<JavaVM>> = Mutex::new(None);
     //callback
-    static ref JNI_CALLBACK: Mutex<Option<GlobalRef>> = Mutex::new(None);
-}
+   pub static ref JNI_CALLBACK: Mutex<Option<GlobalRef>> = Mutex::new(None);
+} */
 
 macro_rules! jni_method {
     ( $method:tt, $signature:expr ) => {{
@@ -44,27 +46,33 @@ pub fn JNI_OnLoad(jvm: JavaVM, _reserved: *mut c_void) -> jint {
     let ok = register_natives(&jvm, class_name, jni_methods.as_ref());
 
     // 在动态库被java加载时, 缓存一个jvm到全局变量, 调用回调时使用
-    let mut ptr_jvm = JVM_GLOBAL.lock().unwrap();
-    *ptr_jvm = Some(jvm);
+    JVM_GLOBAL.set(Mutex::new(Some(jvm)));
+    //let mut ptr_jvm = JVM_GLOBAL.lock().unwrap();
+    //*ptr_jvm = Some(jvm);
 
     ok
 }
 
+#[allow(clippy::not_unsafe_ptr_arg_deref)]
 #[no_mangle]
 pub fn native_set_callback(env: JNIEnv, _obj: jobject, callback: jobject) {
     // 创建一个全局引用,
+    
     let callback = env
-        .new_global_ref(unsafe { JObject::from_raw(callback) })
+        .new_global_ref(  unsafe { JObject::from_raw(callback) }  )
         .unwrap();
 
     // 添加到全局缓存
-    let mut ptr_fn = JNI_CALLBACK.lock().unwrap();
-    *ptr_fn = Some(callback);
+   let jni_callback_ret =  JNI_CALLBACK.set(Mutex::new(Some(callback)));
+   info!("jni callback ret : {:?}",jni_callback_ret);
+    //  let mut ptr_fn = JNI_CALLBACK.lock().unwrap();
+    // *ptr_fn = Some(callback); 
 }
 
 /// 回调 Test 对象的 { void onStateChanged(int state) } 函数
 pub fn call_java_callback(state: String) {
-    call_jvm(&JNI_CALLBACK, move |obj: &JObject, env: &mut JNIEnv| {
+    let jni_callback = JNI_CALLBACK.get().unwrap();
+    call_jvm(&jni_callback, move |obj: &JObject, env: &mut JNIEnv| {
         let message = env.new_string(&state).unwrap();
 
         let args: &[JValue] = &[(&message).into()];
@@ -85,7 +93,9 @@ pub fn call_jvm<F>(callback: &Mutex<Option<GlobalRef>>, run: F)
 where
     F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
 {
-    let ptr_jvm = JVM_GLOBAL.lock().unwrap();
+    let jvm_global = JVM_GLOBAL.get().unwrap();
+
+    let ptr_jvm = jvm_global.lock().unwrap();
     if (*ptr_jvm).is_none() {
         return;
     }

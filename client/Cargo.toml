@@ -1,18 +1,17 @@
 [package]
 name = "client"
-version = "0.1.0"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-dioxus = { version = "0",features = ["router","mobile","desktop"] }
+dioxus = { workspace=true }
 
-#dioxus-desktop = {version = "0"}
-log = { version = "0" }
-reqwest = { version = "0", features = ["json"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1" }
-chrono = { version = "0", features = ["serde"] }
-futures = { version = "0" }
-async-recursion = { version = "1.1.0" }
+#dioxus-desktop = {workspace=true}
+log = { workspace=true }
+reqwest = { workspace=true  }
+serde = { workspace=true  }
+serde_json = { workspace=true }
+chrono = { workspace=true}
+futures = { workspace=true }
+async-recursion = { workspace=true }
