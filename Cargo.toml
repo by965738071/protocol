@@ -2,17 +2,17 @@
 resolver = "2"
 members = ["client", "fltk", "server"]
 
-[workspace.package] # 共享的package配置项
+[workspace.package]
 version = "0.1.0"
 authors = ["by"]
 edition = "2021"
 description = "by rust"
-keywords = ["tcp","http","server","jni"]
+keywords = ["tcp", "http", "server", "jni"]
 documentation = "gitee.com/by965738071/protocol"
 
 
 [workspace.dependencies]
-axum = { version = "0", features = ["default","ws"] }
+axum = { version = "0", features = ["default", "ws"] }
 tower-http = { version = "0", features = ["cors"] }
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0" }

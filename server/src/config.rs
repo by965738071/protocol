@@ -1,12 +1,10 @@
-use serde::{Deserialize, Serialize};
 use anyhow::Result;
 use once_cell::sync::Lazy;
+use serde::{Deserialize, Serialize};
 
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 
-pub static CONFIG: Lazy<Config> = Lazy::new(|| {
-    parse().unwrap()
-});
+pub static CONFIG: Lazy<Config> = Lazy::new(|| parse().unwrap());
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
@@ -18,7 +16,6 @@ impl Config {
         CONFIG.server.clone()
     }
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
@@ -34,7 +31,6 @@ impl ServerConfig {
         &self.http
     }
 }
-
 
 pub fn parse() -> Result<Config> {
     let contents = std::fs::read_to_string(CONFIG_FILE_NAME)?;

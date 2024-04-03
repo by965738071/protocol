@@ -18,7 +18,7 @@ pub fn App() -> Element {
 
 fn Stories() -> Element {
     let data_result = use_future(|| get_stories(10));
-    let stories= use_resource(move || get_stories(10));
+    let stories = use_resource(move || get_stories(10));
 
     match &*stories.read_unchecked() {
         Some(Ok(list)) => rsx! {
@@ -258,4 +258,3 @@ pub async fn get_comment_with_depth(id: i64, depth: i64) -> Result<Comment, reqw
 pub async fn get_comment(comment_id: i64) -> Result<Comment, reqwest::Error> {
     get_comment_with_depth(comment_id, COMMENT_DEPTH).await
 }
-

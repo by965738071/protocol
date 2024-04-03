@@ -2,13 +2,14 @@ use futures::{SinkExt, TryStreamExt};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
-use std::{collections::HashMap, net::SocketAddr, sync::{ RwLock}};
+use std::{collections::HashMap, net::SocketAddr, sync::RwLock};
 use tokio::{net::TcpStream, sync::mpsc};
 use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
 
 use crate::ffi_java::call_java_callback;
 
-pub static CLIENTS: Lazy<RwLock<HashMap<String, Client>>> = Lazy::new(|| RwLock::new(HashMap::new()));
+pub static CLIENTS: Lazy<RwLock<HashMap<String, Client>>> =
+    Lazy::new(|| RwLock::new(HashMap::new()));
 
 // pub static CLIENTS: once_cell::sync::OnceCell<Arc<Mutex<HashMap<String, Client>>>> =  once_cell::sync::OnceCell::new();
 
@@ -153,5 +154,5 @@ pub async fn send_message_to_client(
  * 处理客户端消息
  */
 pub async fn handler_revice_msg(_addr: SocketAddr, data: String) {
-   // call_java_callback(data.clone());
+    // call_java_callback(data.clone());
 }

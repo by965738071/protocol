@@ -57,16 +57,16 @@ pub fn JNI_OnLoad(jvm: JavaVM, _reserved: *mut c_void) -> jint {
 #[no_mangle]
 pub fn native_set_callback(env: JNIEnv, _obj: jobject, callback: jobject) {
     // 创建一个全局引用,
-    
+
     let callback = env
-        .new_global_ref(  unsafe { JObject::from_raw(callback) }  )
+        .new_global_ref(unsafe { JObject::from_raw(callback) })
         .unwrap();
 
     // 添加到全局缓存
-   let jni_callback_ret =  JNI_CALLBACK.set(Mutex::new(Some(callback)));
-   info!("jni callback ret : {:?}",jni_callback_ret);
+    let jni_callback_ret = JNI_CALLBACK.set(Mutex::new(Some(callback)));
+    info!("jni callback ret : {:?}", jni_callback_ret);
     //  let mut ptr_fn = JNI_CALLBACK.lock().unwrap();
-    // *ptr_fn = Some(callback); 
+    // *ptr_fn = Some(callback);
 }
 
 /// 回调 Test 对象的 { void onStateChanged(int state) } 函数

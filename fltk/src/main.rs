@@ -1,7 +1,5 @@
-fn main() ->anyhow::Result<()>{
+fn main() -> anyhow::Result<()> {
     println!("hello,world");
-
-    
 
     Ok(())
 }
