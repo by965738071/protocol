@@ -1,14 +1,12 @@
 use std::{collections::HashMap, net::SocketAddr, vec};
 
-use axum::{
-    extract::{WebSocketUpgrade},
-    response::Response,
-    Json,
-};
+
+use axum::{extract::{WebSocketUpgrade}, response::Response, Json};
 
 use futures::{SinkExt, StreamExt};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
+
 use tokio::sync::{
     mpsc::{self, UnboundedReceiver, UnboundedSender},
     RwLock,
@@ -34,6 +32,7 @@ pub struct Message {
 pub async fn hello() -> &'static str {
     "Hello,World"
 }
+
 
 pub async fn handler_web_socket(
     ws: WebSocketUpgrade,
@@ -128,3 +127,6 @@ pub async fn msg(Json(Message { ip, r#type, msg }): Json<Message>) {
         log::info!("send data result {:?}", send);
     }
 }
+
+
+

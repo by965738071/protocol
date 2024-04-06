@@ -1,6 +1,6 @@
 use std::process;
-
-use crate::config::CONFIG;
+use common::config::CONFIG;
+use common::log::config_tracing;
 use crate::{
     http::{self, handler_web_socket},
     log4rs::init_log,
@@ -13,9 +13,10 @@ use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
 
 pub fn start_server() {
+    config_tracing();
     let init_log = init_log();
-    log::info!("init log {:?}", init_log);
-
+    //log::info!("init log {:?}", init_log);
+    log::info!("adfb");
     let server_config = &CONFIG.server;
     let tcp_addr = server_config.get_tcp();
     let http_addr = server_config.get_http();

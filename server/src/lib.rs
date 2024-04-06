@@ -1,5 +1,4 @@
 pub mod codec;
-pub mod config;
 pub mod ffi_cs;
 pub mod ffi_java;
 pub mod handle;

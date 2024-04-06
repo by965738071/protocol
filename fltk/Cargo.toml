@@ -6,8 +6,9 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-tokio = {workspace =true}
-anyhow = {workspace = true}
+tokio = { workspace = true }
+anyhow = { workspace = true }
+rusqlite = { workspace = true }
 # walkdir = {version = "2"}
 # zip = {version = "0",features = ["bzip2"]}
 # docx-rs = {version = "0"}

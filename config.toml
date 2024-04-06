@@ -1,3 +1,15 @@
 [server]
 tcp = "0.0.0.0:4000"
 http = "0.0.0.0:3000"
+
+[database.sqlite]
+url = "./db.sqlite"
+username = "q"
+password = "w"
+
+[database.mysql]
+url = "127.0.0.1:3306/test"
+username = ""
+password = ""
+
+
