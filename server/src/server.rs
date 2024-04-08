@@ -67,7 +67,7 @@ pub async fn start_http_server(addr: &str) -> anyhow::Result<()> {
         .layer(cors);
 
     let listener = TcpListener::bind(addr).await?;
-    tracing::info!("HTTP server running on port: {}", addr);
+    tracing::info!("HTTP server running on port:{}", addr);
 
     axum::serve(listener, app_router).await?;
 

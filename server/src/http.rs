@@ -2,7 +2,7 @@ use std::{collections::HashMap, net::SocketAddr, vec};
 
 use axum::{extract::WebSocketUpgrade, response::Response, Json};
 
-use futures::{SinkExt, StreamExt};
+use futures::{SinkExt, StreamExt, TryStreamExt};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
@@ -48,30 +48,29 @@ pub async fn handler_web_socket(
     ws.on_failed_upgrade(|error| {
         tracing::info!("websocket server error: {:?}", error);
     })
-    .on_upgrade(|socket| async move {
-        tracing::info!(" ip -> {} connected websocket", &origin);
-        let (mut sender, mut revicer) = socket.split();
+        .on_upgrade(|socket| async move {
+            tracing::info!(" ip -> {} connected websocket", &origin);
+            let (mut sender, mut revicer) = socket.split();
 
-        let (tx, mut rx): (
-            UnboundedSender<axum::extract::ws::Message>,
-            UnboundedReceiver<axum::extract::ws::Message>,
-        ) = mpsc::unbounded_channel();
+            let (tx, mut rx): (
+                UnboundedSender<axum::extract::ws::Message>,
+                UnboundedReceiver<axum::extract::ws::Message>,
+            ) = mpsc::unbounded_channel();
 
-        let mut websockets = WEBSOCKETS.write().await;
-        websockets.entry(origin.clone()).or_insert(tx);
+            let mut websockets = WEBSOCKETS.write().await;
+            websockets.entry(origin.clone()).or_insert(tx);
 
-        tokio::spawn(async move {
-            while let Some(msg) = rx.recv().await {
-                if sender.send(msg).await.is_err() {
-                    tracing::info!("websocket ip -> {:?} disconnected", &origin);
-                    sender.close().await.unwrap();
-                    return;
+            tokio::spawn(async move {
+                while let Some(msg) = rx.recv().await {
+                    if sender.send(msg).await.is_err() {
+                        tracing::info!("websocket ip -> {:?} disconnected", &origin);
+                        sender.close().await.unwrap();
+                        return;
+                    }
                 }
-            }
-        });
+            });
 
-        while let Some(msg) = revicer.next().await {
-            if let Ok(msg) = msg {
+            while let Ok(Some(msg)) = revicer.try_next().await {
                 match msg {
                     axum::extract::ws::Message::Text(text) => {
                         tracing::info!(
@@ -101,11 +100,8 @@ pub async fn handler_web_socket(
                         );
                     }
                 }
-            } else {
-                return;
-            };
-        }
-    })
+            }
+        })
 }
 
 pub async fn info() -> Json<Vec<Client>> {

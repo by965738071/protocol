@@ -8,7 +8,9 @@ pub mod http;
 pub mod log4rs;
 pub mod server;
 
+
 fn main() -> anyhow::Result<()> {
     start_server();
+
     Ok(())
 }

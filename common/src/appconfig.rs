@@ -10,6 +10,7 @@ pub static CONFIG: Lazy<Config> = Lazy::new(|| parse().unwrap());
 pub struct Config {
     pub server: ServerConfig,
     pub database: DatabaseConfig,
+    pub log: LogConfig,
 }
 
 impl Config {
@@ -42,6 +43,12 @@ pub struct MysqlConfig {
     pub url: String,
     pub username: String,
     pub password: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LogConfig {
+    pub path: String,
+    pub name: String,
 }
 
 impl ServerConfig {

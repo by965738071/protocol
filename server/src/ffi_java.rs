@@ -12,12 +12,6 @@ pub static JVM_GLOBAL: once_cell::sync::OnceCell<Mutex<Option<JavaVM>>> =
 pub static JNI_CALLBACK: once_cell::sync::OnceCell<Mutex<Option<GlobalRef>>> =
     once_cell::sync::OnceCell::new();
 // 添加一个全局变量来缓存回调对象
-/* lazy_static! {
-    // jvm
-   pub static ref JVM_GLOBAL: Mutex<Option<JavaVM>> = Mutex::new(None);
-    //callback
-   pub static ref JNI_CALLBACK: Mutex<Option<GlobalRef>> = Mutex::new(None);
-} */
 
 macro_rules! jni_method {
     ( $method:tt, $signature:expr ) => {{
@@ -46,10 +40,7 @@ pub fn JNI_OnLoad(jvm: JavaVM, _reserved: *mut c_void) -> jint {
     let ok = register_natives(&jvm, class_name, jni_methods.as_ref());
 
     // 在动态库被java加载时, 缓存一个jvm到全局变量, 调用回调时使用
-    JVM_GLOBAL.set(Mutex::new(Some(jvm)));
-    //let mut ptr_jvm = JVM_GLOBAL.lock().unwrap();
-    //*ptr_jvm = Some(jvm);
-
+    let _ = JVM_GLOBAL.set(Mutex::new(Some(jvm)));
     ok
 }
 
@@ -90,8 +81,8 @@ pub fn call_java_callback(state: String) {
 ///
 /// # 封装jvm调用
 pub fn call_jvm<F>(callback: &Mutex<Option<GlobalRef>>, run: F)
-where
-    F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
+    where
+        F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
 {
     let jvm_global = JVM_GLOBAL.get().unwrap();
 

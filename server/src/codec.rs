@@ -24,7 +24,7 @@ pub struct EncoderItem {
 pub struct CustomCodec;
 
 impl Encoder<EncoderItem> for CustomCodec {
-    type Error = std::io::Error;
+    type Error = Box<dyn std::error::Error>;
 
     fn encode(&mut self, item: EncoderItem, dst: &mut bytes::BytesMut) -> Result<(), Self::Error> {
         dst.extend_from_slice(item.data.as_slice());
