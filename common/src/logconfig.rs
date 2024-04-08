@@ -18,7 +18,7 @@ pub fn config_tracing() -> anyhow::Result<()> {
         .with_timer(timer)
         .with_writer(file_appender)
         .with_ansi(false)
-        .with_level(true)
+        .with_level(true);
     let subscriber = tracing_subscriber::registry()
 
         .with(console_subscriber)
