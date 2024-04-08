@@ -12,4 +12,12 @@ url = "127.0.0.1:3306/test"
 username = ""
 password = ""
 
-
+[tcp.text]
+split = "\n"
+[tcp.binary]
+#二进制根据包协议指定
+#帧头	包序	设备类型	设备编号	消息类型	数据长度	数据	校验和	帧尾
+#长度(byte)	2	1	1	1	1	1	n	2	2
+#字节序	0	1	2	3	4	5	6	7	…	n+6	n+7	n+8	n+9	n+10
+#数据	0x55	0xAA	0~0xFF							0x0D	0x0A
+split = ["header:{len=1,value=0x550xAA }", "type:{len=1,value=}",]

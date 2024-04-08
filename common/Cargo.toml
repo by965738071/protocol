@@ -19,5 +19,6 @@ tracing-subscriber = { workspace = true }
 tracing = { workspace = true }
 tracing-log = { workspace = true }
 tracing-appender = { workspace = true }
-
-
+chrono = { workspace = true }
+r2d2 = { workspace = true }
+r2d2_sqlite = { workspace = true }

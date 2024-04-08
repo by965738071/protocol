@@ -1,3 +1,3 @@
-pub mod config;
+pub mod appconfig;
 pub mod dbconfig;
-pub mod log;
+pub mod logconfig;

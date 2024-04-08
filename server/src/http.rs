@@ -1,7 +1,6 @@
 use std::{collections::HashMap, net::SocketAddr, vec};
 
-
-use axum::{extract::{WebSocketUpgrade}, response::Response, Json};
+use axum::{extract::WebSocketUpgrade, response::Response, Json};
 
 use futures::{SinkExt, StreamExt};
 use once_cell::sync::Lazy;
@@ -33,63 +32,80 @@ pub async fn hello() -> &'static str {
     "Hello,World"
 }
 
-
 pub async fn handler_web_socket(
     ws: WebSocketUpgrade,
     req: axum::http::Request<axum::body::Body>,
 ) -> Response {
-    let origin: String = req.headers().get("origin").unwrap().to_str().unwrap().to_string();
+    let origin: String = req
+        .headers()
+        .get("origin")
+        .unwrap()
+        .to_str()
+        .unwrap()
+        .to_string();
     let log_origin = origin.clone();
 
     ws.on_failed_upgrade(|error| {
-        log::info!("websocket server error: {:?}", error);
+        tracing::info!("websocket server error: {:?}", error);
     })
-        .on_upgrade(|socket| async move {
-            log::info!(" ip -> {} connected websocket", &origin);
-            let (mut sender, mut revicer) = socket.split();
+    .on_upgrade(|socket| async move {
+        tracing::info!(" ip -> {} connected websocket", &origin);
+        let (mut sender, mut revicer) = socket.split();
 
-            let (tx, mut rx): (
-                UnboundedSender<axum::extract::ws::Message>,
-                UnboundedReceiver<axum::extract::ws::Message>,
-            ) = mpsc::unbounded_channel();
+        let (tx, mut rx): (
+            UnboundedSender<axum::extract::ws::Message>,
+            UnboundedReceiver<axum::extract::ws::Message>,
+        ) = mpsc::unbounded_channel();
 
-            let mut websockets = WEBSOCKETS.write().await;
-            websockets.entry(origin.clone()).or_insert(tx);
+        let mut websockets = WEBSOCKETS.write().await;
+        websockets.entry(origin.clone()).or_insert(tx);
 
-            tokio::spawn(async move {
-                while let Some(msg) = rx.recv().await {
-                    if sender.send(msg).await.is_err() {
-                        log::info!("websocket ip -> {:?} disconnected",&origin);
-                        sender.close().await.unwrap();
-                        return;
+        tokio::spawn(async move {
+            while let Some(msg) = rx.recv().await {
+                if sender.send(msg).await.is_err() {
+                    tracing::info!("websocket ip -> {:?} disconnected", &origin);
+                    sender.close().await.unwrap();
+                    return;
+                }
+            }
+        });
+
+        while let Some(msg) = revicer.next().await {
+            if let Ok(msg) = msg {
+                match msg {
+                    axum::extract::ws::Message::Text(text) => {
+                        tracing::info!(
+                            "receiver {} websocket string msg -> {:?}",
+                            &log_origin,
+                            text
+                        );
+                    }
+                    axum::extract::ws::Message::Binary(binary) => {
+                        tracing::info!(
+                            "receiver {} websocket binary msg -> {:?}",
+                            &log_origin,
+                            binary
+                        );
+                    }
+                    axum::extract::ws::Message::Ping(ping) => {
+                        tracing::info!("receiver {} websocket ping msg -> {:?}", &log_origin, ping);
+                    }
+                    axum::extract::ws::Message::Pong(pong) => {
+                        tracing::info!("receiver {} websocket pong msg -> {:?}", &log_origin, pong);
+                    }
+                    axum::extract::ws::Message::Close(close) => {
+                        tracing::info!(
+                            "receiver {} websocket close msg -> {:?}",
+                            &log_origin,
+                            close
+                        );
                     }
                 }
-            });
-
-            while let Some(msg) = revicer.next().await {
-                if let Ok(msg) = msg {
-                    match msg {
-                        axum::extract::ws::Message::Text(text) => {
-                            log::info!("receiver {} websocket string msg -> {:?}", &log_origin, text);
-                        }
-                        axum::extract::ws::Message::Binary(binary) => {
-                            log::info!("receiver {} websocket binary msg -> {:?}",&log_origin, binary);
-                        }
-                        axum::extract::ws::Message::Ping(ping) => {
-                            log::info!("receiver {} websocket ping msg -> {:?}",&log_origin, ping);
-                        }
-                        axum::extract::ws::Message::Pong(pong) => {
-                            log::info!("receiver {} websocket pong msg -> {:?}", &log_origin,pong);
-                        }
-                        axum::extract::ws::Message::Close(close) => {
-                            log::info!("receiver {} websocket close msg -> {:?}", &log_origin,close);
-                        }
-                    }
-                } else {
-                    return;
-                };
-            }
-        })
+            } else {
+                return;
+            };
+        }
+    })
 }
 
 pub async fn info() -> Json<Vec<Client>> {
@@ -108,7 +124,7 @@ pub async fn info() -> Json<Vec<Client>> {
 }
 
 pub async fn msg(Json(Message { ip, r#type, msg }): Json<Message>) {
-    log::info!(
+    tracing::info!(
         "send data -> type={:?} data={:?} to addr -> {:?}",
         &r#type,
         &msg,
@@ -120,13 +136,10 @@ pub async fn msg(Json(Message { ip, r#type, msg }): Json<Message>) {
         let parse_result = addr.parse::<SocketAddr>();
         if let Ok(addr) = parse_result {
             let send = handle::send_message_to_client(Some(addr), r#type, msg).await;
-            log::info!("send data result {:?}", send);
+            tracing::info!("send data result {:?}", send);
         }
     } else {
         let send = handle::send_message_to_client(None, r#type, msg).await;
-        log::info!("send data result {:?}", send);
+        tracing::info!("send data result {:?}", send);
     }
 }
-
-
-

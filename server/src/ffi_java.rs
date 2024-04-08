@@ -4,8 +4,8 @@ use jni::objects::{GlobalRef, JObject, JValue};
 use jni::sys::*;
 use jni::JNIEnv;
 use jni::{JavaVM, NativeMethod};
-use log::info;
 use std::ffi::c_void;
+use tracing::info;
 
 pub static JVM_GLOBAL: once_cell::sync::OnceCell<Mutex<Option<JavaVM>>> =
     once_cell::sync::OnceCell::new();

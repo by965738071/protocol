@@ -26,22 +26,22 @@ pub struct ServerConfig {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DatabaseConfig {
-    sqlite: SqliteConfig,
-    mysql: MysqlConfig,
+    pub sqlite: SqliteConfig,
+    pub mysql: MysqlConfig,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SqliteConfig {
-    url: String,
-    username: String,
-    password: String,
+    pub url: String,
+    pub username: String,
+    pub password: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MysqlConfig {
-    url: String,
-    username: String,
-    password: String,
+    pub url: String,
+    pub username: String,
+    pub password: String,
 }
 
 impl ServerConfig {

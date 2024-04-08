@@ -1,3 +1,4 @@
+#![deprecated]
 use log::LevelFilter;
 use log4rs::{
     append::rolling_file::{

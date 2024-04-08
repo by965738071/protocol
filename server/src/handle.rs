@@ -6,7 +6,7 @@ use std::{collections::HashMap, net::SocketAddr, sync::RwLock};
 use tokio::{net::TcpStream, sync::mpsc};
 use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
 
-use crate::ffi_java::call_java_callback;
+// use crate::ffi_java::call_java_callback;
 
 pub static CLIENTS: Lazy<RwLock<HashMap<String, Client>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
@@ -41,7 +41,7 @@ impl Server {
         addr: SocketAddr,
     ) -> anyhow::Result<()> {
         tokio::spawn(async move {
-            log::info!("ip -> {} connected to server", addr);
+            tracing::info!("ip -> {} connected to server", addr);
 
             let (stream_reader, stream_writer) = stream.into_split();
             let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
@@ -57,31 +57,31 @@ impl Server {
                     .or_insert(new_client.clone());
             }
 
-            let mut paused = false;
+            let mut _paused = false;
 
             loop {
                 tokio::select! {
                     read_result = framed_reader.try_next() => {
-                        if !paused {
+                        if !_paused {
                             match read_result {
                                 Ok(data) => {
                                     match data {
                                         Some(data) =>{
-                                            log::info!("ip -> {} received message: ->{}", addr,&data);
+                                            tracing::info!("ip -> {} received message: ->{}", addr,&data);
                                             handler_revice_msg(addr,data).await;
 
                                         },
                                         None => {
-                                            log::info!("ip -> {} disconnected server ", addr);
+                                            tracing::info!("ip -> {} disconnected server ", addr);
                                             let mut write_clients = CLIENTS.write().unwrap();
                                             write_clients.remove(&addr.to_string());
-                                            log::info!("ip -> {} by removed", addr);
+                                            tracing::info!("ip -> {} by removed", addr);
                                             break;
                                         }
                                     }
                                 },
                                 Err(err) => {
-                                    log::info!("ip -> {} error {}", addr, err);
+                                    tracing::info!("ip -> {} error {}", addr, err);
                                     break;
                                 }
                             }
@@ -90,14 +90,14 @@ impl Server {
                     result1 = http_rx.recv() => {
                         match result1 {
                             Some(data) => {
-                                log::info!("ip -> {} received message -> {}", addr,data);
+                                tracing::info!("ip -> {} received message -> {}", addr,data);
                                 // paused = true;
                                 if let Err(e) = framed_writer.send(&data).await {
-                                    log::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                    tracing::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
                                 }
                             },
                             None => {
-                                log::info!("No data received, waiting...");
+                                tracing::info!("No data received, waiting...");
                             }
                         }
                     }
@@ -123,14 +123,14 @@ pub async fn send_message_to_client(
         if let Some(cli) = client {
             match cli.write_tx.try_send(serde_json::to_string(&message)?) {
                 Ok(_) => {
-                    log::info!("ip -> {} send  addr msg success ", addr);
+                    tracing::info!("ip -> {} send  addr msg success ", addr);
                 }
                 Err(e) => {
-                    log::info!("ip -> {} send msg  addr error  {}", addr, e);
+                    tracing::info!("ip -> {} send msg  addr error  {}", addr, e);
                 }
             }
         } else {
-            log::info!("ip -> {} get client not found from cache pool", addr);
+            tracing::info!("ip -> {} get client not found from cache pool", addr);
         }
     } else {
         for (key, client) in clients {
@@ -138,10 +138,10 @@ pub async fn send_message_to_client(
 
             match send_result {
                 Ok(_) => {
-                    log::info!("ip -> {} send msg success ", key);
+                    tracing::info!("ip -> {} send msg success ", key);
                 }
                 Err(e) => {
-                    log::info!("ip -> {} send msg error  {}", key, e);
+                    tracing::info!("ip -> {} send msg error  {}", key, e);
                 }
             }
         }
@@ -150,9 +150,7 @@ pub async fn send_message_to_client(
     Ok(())
 }
 
-/**
- * 处理客户端消息
- */
+ 
 pub async fn handler_revice_msg(_addr: SocketAddr, data: String) {
     // call_java_callback(data.clone());
 }
