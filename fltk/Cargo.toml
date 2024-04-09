@@ -9,6 +9,10 @@ edition = "2021"
 tokio = { workspace = true }
 anyhow = { workspace = true }
 rusqlite = { workspace = true }
+tokio-util = { workspace = true }
+futures = { workspace = true }
+
+common = { path = "../common" }
 # walkdir = {version = "2"}
 # zip = {version = "0",features = ["bzip2"]}
 # docx-rs = {version = "0"}
