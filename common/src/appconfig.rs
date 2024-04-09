@@ -21,8 +21,8 @@ impl Config {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
-    tcp: String,
-    http: String,
+   pub tcp: String,
+   pub http: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -51,15 +51,7 @@ pub struct LogConfig {
     pub name: String,
 }
 
-impl ServerConfig {
-    pub fn get_tcp(&self) -> &str {
-        &self.tcp
-    }
-    pub fn get_http(&self) -> &str {
-        &self.http
-    }
-}
-
+ 
 pub fn parse() -> Result<Config> {
     let contents = std::fs::read_to_string(CONFIG_FILE_NAME)?;
     let app_config = toml::from_str::<Config>(&contents)?;

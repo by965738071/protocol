@@ -3,17 +3,17 @@ use axum::{
     routing::{get, post},
     Router,
 };
-use common::appconfig::CONFIG;
-use common::logconfig::config_tracing;
+
+use common::{appconfig::CONFIG, logconfig::config_tracing_log};
 use std::process;
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
 
 pub fn start_server() -> anyhow::Result<()> {
-    config_tracing()?;
+    let _workd_guard = config_tracing_log()?;
     let server_config = &CONFIG.server;
-    let tcp_addr = server_config.get_tcp();
-    let http_addr = server_config.get_http();
+    let tcp_addr = &server_config.tcp;
+    let http_addr = &server_config.http;
 
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -67,7 +67,7 @@ pub async fn start_http_server(addr: &str) -> anyhow::Result<()> {
         .layer(cors);
 
     let listener = TcpListener::bind(addr).await?;
-    tracing::info!("HTTP server running on port:{}", addr);
+    tracing::info!("HTTP server running on port: {}", addr);
 
     axum::serve(listener, app_router).await?;
 

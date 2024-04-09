@@ -46,7 +46,8 @@ impl Server {
             let (stream_reader, stream_writer) = stream.into_split();
             let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
             let mut framed_writer = FramedWrite::new(stream_writer, LinesCodec::new());
-
+            
+            
             let (http_tx, mut http_rx) = mpsc::channel::<String>(10);
 
             {
@@ -68,7 +69,8 @@ impl Server {
                                     match data {
                                         Some(data) =>{
                                             tracing::info!("ip -> {} received message: ->{}", addr,&data);
-                                            handler_revice_msg(addr,data).await;
+                                            //handler_revice_msg(addr,data).await;
+                                            framed_writer.send(&data).await;
 
                                         },
                                         None => {
