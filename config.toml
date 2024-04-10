@@ -2,6 +2,9 @@
 tcp = "0.0.0.0:4000"
 http = "0.0.0.0:3000"
 
+[client]
+tcp = "127.0.0.1:4000"
+
 [log]
 path = "./logs"
 name = "app.log"

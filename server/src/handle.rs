@@ -84,7 +84,7 @@ impl Server {
                                 },
                                 Err(err) => {
                                     tracing::info!("ip -> {} error {}", addr, err);
-                                    break;
+                                    
                                 }
                             }
                         }

@@ -2,13 +2,13 @@ use std::net::SocketAddrV4;
 
 use anyhow::Result;
 use common::appconfig::CONFIG;
-use futures::TryStreamExt;
+use futures::{SinkExt, TryStreamExt};
 use tokio::net::TcpStream;
 use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
 
 #[tokio::main]
 pub async fn main() -> Result<()> {
-    let tcp_config = &CONFIG.server.tcp;
+    let tcp_config = &CONFIG.client.tcp;
 
     let socket_addr: SocketAddrV4 = tcp_config.parse::<SocketAddrV4>()?;
 
@@ -19,24 +19,27 @@ pub async fn main() -> Result<()> {
                 let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
                 let mut framed_writer = FramedWrite::new(stream_writer, LinesCodec::new());
 
-                'reader_loop: loop {
+                loop {
                     match framed_reader.try_next().await {
                         Ok(n) => match n {
-                            Some(data) => {}
-                            None => {
-                                break 'reader_loop;
+                            Some(data) => {
+                                framed_writer.send(&data).await;
                             }
+                            None => {
+                                println!("duan kai ");
+                            },
                         },
 
                         Err(e) => {
-                            break 'reader_loop;
-                        }
+                            println!(" 为啥 端口 {:?}",e);
+                            break;
+                        },
                     }
                 }
             }
 
             Err(err) => {
-                continue;
+                 println!("{err}");
             }
         }
     }

@@ -38,7 +38,7 @@ pub fn start_server() -> anyhow::Result<()> {
                         .handler_client(stream, addr)
                         .await;
                     if let Err(e) = result {
-                        tracing::info!("ip -> {} error -> {}", addr, e);
+                        tracing::info!("ip -> {}  handler error -> {}", addr, e);
                     }
                 }
                 Err(err) => {
