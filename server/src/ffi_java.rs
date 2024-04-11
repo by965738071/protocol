@@ -23,9 +23,7 @@ macro_rules! jni_method {
     }};
 }
 
-pub fn start_server(_env: JNIEnv, _obj: jobject) {
-    crate::server::start_server();
-}
+pub fn start_dll_server(_env: JNIEnv, _obj: jobject) {}
 
 /// 动态库被 java 加载时 会出发此函数, 在此动态注册本地方法
 #[no_mangle]
@@ -34,7 +32,7 @@ pub fn JNI_OnLoad(jvm: JavaVM, _reserved: *mut c_void) -> jint {
     let class_name: &str = "Test";
     let jni_methods = [
         jni_method!(native_set_callback, "(LTest$RCallback;)V"),
-        jni_method!(start_server, "()V"),
+        jni_method!(start_dll_server, "()V"),
     ];
 
     let ok = register_natives(&jvm, class_name, jni_methods.as_ref());
@@ -81,8 +79,8 @@ pub fn call_java_callback(state: String) {
 ///
 /// # 封装jvm调用
 pub fn call_jvm<F>(callback: &Mutex<Option<GlobalRef>>, run: F)
-    where
-        F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
+where
+    F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
 {
     let jvm_global = JVM_GLOBAL.get().unwrap();
 
