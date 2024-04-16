@@ -13,7 +13,8 @@ tokio-util = { workspace = true }
 futures = { workspace = true }
 tracing = {workspace = true}
 common = { path = "../common" }
-winapi = {version = "0",features = ["winuser"]}
+winapi = { version = "0", features = ["minwindef", "winuser", "errhandlingapi", "ntdef", "windef", "processthreadsapi"] }
+
 # walkdir = {version = "2"}
 # zip = {version = "0",features = ["bzip2"]}
 # docx-rs = {version = "0"}

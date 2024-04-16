@@ -1,124 +1,287 @@
-extern crate winapi;
-
-use std::char;
+use std::os::raw::c_int;
 use std::ptr::null_mut;
-use winapi::shared::minwindef::{LPARAM, LRESULT, WPARAM};
+use std::thread::sleep;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use winapi::shared::minwindef::{DWORD, LPARAM, LRESULT, WORD, WPARAM};
+use winapi::shared::windef::HHOOK;
+use winapi::um::errhandlingapi::GetLastError;
 use winapi::um::winuser::{
-    GetAsyncKeyState, GetKeyNameTextW, MapVirtualKeyW, SetWindowsHookExA, ToUnicode,
-    UnhookWindowsHookEx, HC_ACTION, KBDLLHOOKSTRUCT, WH_KEYBOARD_LL,
+    CallNextHookEx, GetMessageW, PeekMessageW, SetWindowsHookExW, UnhookWindowsHookEx, HC_ACTION,
+    KBDLLHOOKSTRUCT, WH_KEYBOARD_LL, WM_KEYDOWN, WM_KEYUP, WM_SYSKEYDOWN, WM_SYSKEYUP,
 };
 
-const WM_KEYDOWN: WPARAM = 0x0100; // 将 WM_KEYDOWN 显式声明为 WPARAM 类型
+pub static mut HOOK: HHOOK = null_mut();
 
-unsafe extern "system" fn hook_proc(n_code: i32, w_param: WPARAM, l_param: LPARAM) -> LRESULT {
-    if n_code == HC_ACTION && w_param == WM_KEYDOWN {
-        let kb_hook = l_param as *const KBDLLHOOKSTRUCT;
-        let vk_code = (*kb_hook).vkCode;
-        let scan_code = (*kb_hook).scanCode;
-        let mut key_state: [u8; 256] = [0; 256];
-        let mut unicode_buff: [u16; 2] = [0; 2];
-        if ToUnicode(
-            vk_code,
-            scan_code,
-            key_state.as_mut_ptr(),
-            unicode_buff.as_mut_ptr(),
-            2,
-            0,
-        ) > 0
-        {
-            let unicode = unicode_buff[0] as u32;
-            if unicode < 0x10000 {
-                let ch = char::from_u32(unicode).unwrap();
-                println!("Key pressed: {} -> {}", ch, get_key_name(vk_code));
+#[derive(Debug, Clone, PartialEq)]
+pub struct Event {
+    pub timestamp: u128,
+    pub is_key_down: bool,
+    pub key: &'static str,
+}
+
+pub const TRUE: i32 = 1;
+pub const FALSE: i32 = 0;
+
+/// # Safety
+pub unsafe fn get_scan_code(lpdata: LPARAM) -> DWORD {
+    let kb = *(lpdata as *const KBDLLHOOKSTRUCT);
+    kb.scanCode
+}
+
+#[derive(Debug)]
+#[non_exhaustive]
+pub enum ListenError {
+    /// Windows
+    KeyHookError(u32),
+    /// Windows
+    MouseHookError(u32),
+}
+
+type RawCallback = unsafe extern "system" fn(code: c_int, param: WPARAM, lpdata: LPARAM) -> LRESULT;
+
+static mut LISTEN_STARTED: bool = false;
+
+pub fn start_listen<T>(callback: T)
+where
+    T: FnMut(Event) + 'static + Send,
+{
+    unsafe {
+        LISTEN_STARTED = true;
+        std::thread::spawn(|| {
+            set_key_hook(raw_callback).expect("failed to hook windows key event");
+            GLOBAL_CALLBACK = Some(Box::new(callback));
+            while LISTEN_STARTED {
+                if PeekMessageW(null_mut(), null_mut(), 0, 0, 0) == 0 {
+                    sleep(Duration::from_millis(16));
+                } else {
+                    GetMessageW(null_mut(), null_mut(), 0, 0);
+                }
+            }
+        });
+    }
+}
+
+pub fn stop_listen() {
+    unsafe {
+        LISTEN_STARTED = false;
+        UnhookWindowsHookEx(HOOK);
+        GLOBAL_CALLBACK = None;
+    }
+}
+
+/// # Safety
+unsafe fn set_key_hook(callback: RawCallback) -> Result<(), HookError> {
+    let hook = SetWindowsHookExW(WH_KEYBOARD_LL, Some(callback), null_mut(), 0);
+
+    if hook.is_null() {
+        let error = GetLastError();
+        return Err(HookError::Key(error));
+    }
+    HOOK = hook;
+    Ok(())
+}
+
+static mut GLOBAL_CALLBACK: Option<Box<dyn FnMut(Event)>> = None;
+
+#[derive(Debug)]
+pub enum HookError {
+    Mouse(DWORD),
+    Key(DWORD),
+}
+
+unsafe extern "system" fn raw_callback(code: c_int, param: WPARAM, lpdata: LPARAM) -> LRESULT {
+    if code == HC_ACTION {
+        let (opt, is_key_down) = convert(param, lpdata);
+        if let Some(key) = opt {
+            let event = Event {
+                is_key_down,
+                key,
+                timestamp: SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .unwrap_or(Duration::new(0, 0))
+                    .as_millis(),
+            };
+            if let Some(callback) = &mut GLOBAL_CALLBACK {
+                callback(event);
             }
         }
     }
-    // 必须调用 CallNextHookEx，否则可能导致键盘无法正常工作
-    winapi::um::winuser::CallNextHookEx(null_mut(), n_code, w_param, l_param)
+    CallNextHookEx(HOOK, code, param, lpdata)
 }
-/*
-fn get_key_name(vk_code: u32) -> String {
 
-
-    let mut key_name = [0u16; 16];
-    let scan_code = unsafe { MapVirtualKeyW(vk_code, 0) };
-    let result = unsafe {
-        GetKeyNameTextW(
-            (((scan_code << 16) | 1) as LPARAM).try_into().unwrap(),
-            key_name.as_mut_ptr(),
-            16,
-        )
-    };
-    if result > 0 {
-
-
-            let shift_pressed = (unsafe { GetAsyncKeyState(winapi::um::winuser::VK_SHIFT) }) != 0;
-            println!("{shift_pressed}");
-            let caps_lock_on = (unsafe { GetAsyncKeyState(winapi::um::winuser::VK_CAPITAL) }) != 0;
-            println!("{caps_lock_on}");
-            let ctrl_pressed = (unsafe { GetAsyncKeyState(winapi::um::winuser::VK_CONTROL) }) != 0;
-            println!("{ctrl_pressed                     }");
-
-
-        let mut key_name_str = String::from_utf16_lossy(&key_name[..result as usize]);
-        if shift_pressed ^ caps_lock_on {
-            key_name_str.make_ascii_uppercase();
-        } else {
-            key_name_str.make_ascii_lowercase();
-        }
-        return key_name_str;
-    }
-    match char::from_u32(vk_code) {
-        Some(ch) => {
-            if shift_pressed ^ caps_lock_on {
-                ch.to_uppercase().to_string()
-            } else {
-                ch.to_lowercase().to_string()
+macro_rules! decl_keycodes {
+    ($($key:literal, $code:literal),*) => {
+        //TODO: make const when rust lang issue #49146 is fixed
+        pub fn code_from_key(key: &'static str) -> Option<WORD> {
+            match key {
+                $(
+                    $key => Some($code),
+                )*
+                _ => None,
             }
         }
-        None => format!("VK_{:X}", vk_code),
-    }
-} */
 
-fn get_key_name(vk_code: u32) -> String {
-    let mut key_name = [0u16; 16];
-    let scan_code = unsafe { MapVirtualKeyW(vk_code, 0) };
-    let result = unsafe {
-        GetKeyNameTextW(
-            ((scan_code << 16) | 1).try_into().unwrap(),
-            key_name.as_mut_ptr(),
-            16,
-        )
-    };
-    if result > 0 {
-        let key_name_str = String::from_utf16_lossy(&key_name[..result as usize]);
-        key_name_str
-    } else {
-        match char::from_u32(vk_code) {
-            Some(ch) => ch.to_string().to_lowercase(),
-            None => format!("vk_{:X}", vk_code),
+        //TODO: make const when rust lang issue #49146 is fixed
+        pub fn key_from_code(code: WORD) -> &'static str {
+            match code {
+                $(
+                    $code => $key,
+                )*
+                _ => "Unknown"
+            }
         }
+    };
+}
+
+// https://docs.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
+// We redefined here for Letter and number keys which are not in winapi crate (and don't have a name either in win32)
+decl_keycodes! {
+    "L_Alt", 164,
+    "R_Alt", 165,
+    "Backspace", 0x08,
+    "CapsLock", 20,
+    "L_Control", 162,
+    "R_Control", 163,
+    "Delete", 46,
+    "ArrowDown", 40,
+    "End", 35,
+    "Escape", 27,
+    "F1", 112,
+    "F10", 121,
+    "F11", 122,
+    "F12", 123,
+    "F2", 113,
+    "F3", 114,
+    "F4", 115,
+    "F5", 116,
+    "F6", 117,
+    "F7", 118,
+    "F8", 119,
+    "F9", 120,
+    "Home", 36,
+    "ArrowLeft", 37,
+    "L_Windows", 91,
+    "PageDown", 34,
+    "PageUp", 33,
+    "Enter", 0x0D,
+    "ArrowRight", 39,
+    "L_Shift", 160,
+    "R_Shift", 161,
+    "Space", 32,
+    "Tab", 0x09,
+    "ArrowUp", 38,
+    "PrintScreen", 44,
+    "ScrollLock", 145,
+    "Pause", 19,
+    "NumLock", 144,
+    "BackQuote", 192,
+    "Num1", 49,
+    "Num2", 50,
+    "Num3", 51,
+    "Num4", 52,
+    "Num5", 53,
+    "Num6", 54,
+    "Num7", 55,
+    "Num8", 56,
+    "Num9", 57,
+    "Num0", 48,
+    "Minus", 189,
+    "Equal", 187,
+    "Q", 81,
+    "W", 87,
+    "E", 69,
+    "R", 82,
+    "T", 84,
+    "Y", 89,
+    "U", 85,
+    "I", 73,
+    "O", 79,
+    "P", 80,
+    "L_Bracket", 219,
+    "R_Bracket", 221,
+    "A", 65,
+    "S", 83,
+    "D", 68,
+    "F", 70,
+    "G", 71,
+    "H", 72,
+    "J", 74,
+    "K", 75,
+    "L", 76,
+    "SemiColon", 186,
+    "Quote", 222,
+    "BackSlash", 220,
+    "IntlBackslash", 226,
+    "Z", 90,
+    "X", 88,
+    "C", 67,
+    "V", 86,
+    "B", 66,
+    "N", 78,
+    "M", 77,
+    "Comma", 188,
+    "Dot", 190,
+    "Slash", 191,
+    "Insert", 45,
+    //KP_RETURN, 13,
+    "KeyPadMinus", 109,
+    "KeyPadPlus", 107,
+    "KeyPadMultiply", 106,
+    "KeyPadDivide", 111,
+    "KeyPad0", 96,
+    "KeyPad1", 97,
+    "KeyPad2", 98,
+    "KeyPad3", 99,
+    "KeyPad4", 100,
+    "KeyPad5", 101,
+    "KeyPad6", 102,
+    "KeyPad7", 103,
+    "KeyPad8", 104,
+    "KeyPad9", 105,
+    "KeyPadDelete", 110
+}
+
+/// # Safety
+unsafe fn get_code(lpdata: LPARAM) -> DWORD {
+    let kb = *(lpdata as *const KBDLLHOOKSTRUCT);
+    kb.vkCode
+}
+
+/// # Safety
+unsafe fn convert(param: WPARAM, lpdata: LPARAM) -> (Option<&'static str>, bool) {
+    match param.try_into() {
+        Ok(WM_KEYDOWN) | Ok(WM_SYSKEYDOWN) => {
+            let code = get_code(lpdata);
+            let key = key_from_code(code as u16);
+            (Some(key), true)
+        }
+        Ok(WM_KEYUP) | Ok(WM_SYSKEYUP) => {
+            let code = get_code(lpdata);
+            let key = key_from_code(code as u16);
+            (Some(key), false)
+        }
+        _ => (None, false),
     }
 }
+
+
+
 
 fn main() {
-    unsafe {
-        let hook = SetWindowsHookExA(WH_KEYBOARD_LL, Some(hook_proc), null_mut(), 0);
-        if hook.is_null() {
-            panic!("Failed to install hook");
-        }
-
-        // 进入消息循环
-        loop {
-            // 等待消息
-            let mut msg = std::mem::zeroed();
-            if winapi::um::winuser::GetMessageA(&mut msg, null_mut(), 0, 0) > 0 {
-                winapi::um::winuser::TranslateMessage(&msg);
-                winapi::um::winuser::DispatchMessageA(&msg);
-            }
-        }
-
-        // 程序结束时，移除钩子
-        UnhookWindowsHookEx(hook);
+        start_listen(callback);
+        println!("start listen");
+    
+        // you can stop listen any time
+        std::thread::spawn(|| {
+            std::thread::sleep(Duration::new(111111111111, 0));
+            stop_listen();
+            println!("stop listen")
+        })
+        .join()
+        .unwrap();
     }
-}
+    
+    fn callback(event: Event) {
+        println!("Keyboard event: {:?}", event);
+    }
