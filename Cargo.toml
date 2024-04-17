@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server","macro"]
+members = ["client", "common", "fltk", "server","macros"]
 
 [workspace.package]
 version = "0.1.0"
