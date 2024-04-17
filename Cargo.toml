@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server"]
+members = ["client", "common", "fltk", "server","macro"]
 
 [workspace.package]
 version = "0.1.0"
@@ -43,6 +43,10 @@ r2d2 = { version = "0" }
 r2d2_sqlite = { version = "0", features = ["bundled"] }
 
 smol = {version = "2"}
+
+#proc
+quote = {version = "1"}
+syn = {version = "2",features = ["full"]}
 
 [profile.release]
 opt-level = "s"
