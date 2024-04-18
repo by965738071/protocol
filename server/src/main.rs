@@ -1,13 +1,14 @@
 use common::{appconfig::CONFIG, logconfig::config_tracing_log};
 use server::{http_server, tcp_server};
 
-pub mod codec;
+// pub mod codec;
 pub mod ffi_cs;
 pub mod ffi_java;
 pub mod handle;
 pub mod http;
 pub mod log4rs;
 pub mod server;
+pub mod tcpcodec;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {

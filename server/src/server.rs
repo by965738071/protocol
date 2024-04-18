@@ -4,7 +4,7 @@ use axum::{
     Router,
 };
 
-use std::{mem::MaybeUninit, process};
+use std::process;
 use tokio::net::TcpListener;
 use tower_http::cors::CorsLayer;
 

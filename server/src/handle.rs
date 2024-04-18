@@ -1,10 +1,14 @@
+use crc32fast::Hasher;
 use futures::{SinkExt, TryStreamExt};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
 use std::{collections::HashMap, net::SocketAddr, sync::RwLock};
 use tokio::{net::TcpStream, sync::mpsc};
-use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
+use tokio_util::codec::{FramedRead, FramedWrite};
+
+use crate::tcpcodec::TcpMessage;
+use crate::tcpcodec::{MyCodec, TcpBody};
 
 // use crate::ffi_java::call_java_callback;
 
@@ -44,10 +48,9 @@ impl Server {
             tracing::info!("ip -> {} connected to server", addr);
 
             let (stream_reader, stream_writer) = stream.into_split();
-            let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
-            let mut framed_writer = FramedWrite::new(stream_writer, LinesCodec::new());
-            
-            
+            let mut framed_reader = FramedRead::new(stream_reader, MyCodec);
+            let mut framed_writer = FramedWrite::new(stream_writer, MyCodec);
+
             let (http_tx, mut http_rx) = mpsc::channel::<String>(10);
 
             {
@@ -68,9 +71,9 @@ impl Server {
                                 Ok(data) => {
                                     match data {
                                         Some(data) =>{
-                                            tracing::info!("ip -> {} received message: ->{}", addr,&data);
+                                            tracing::info!("ip -> {} received tcp message: ->{:?}", addr,&data);
                                             //handler_revice_msg(addr,data).await;
-                                            framed_writer.send(&data).await;
+                                            //framed_writer.send(&data).await;
 
                                         },
                                         None => {
@@ -84,7 +87,7 @@ impl Server {
                                 },
                                 Err(err) => {
                                     tracing::info!("ip -> {} error {}", addr, err);
-                                    
+
                                 }
                             }
                         }
@@ -92,11 +95,32 @@ impl Server {
                     result1 = http_rx.recv() => {
                         match result1 {
                             Some(data) => {
-                                tracing::info!("ip -> {} received message -> {}", addr,data);
-                                // paused = true;
-                                if let Err(e) = framed_writer.send(&data).await {
-                                    tracing::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                tracing::info!("ip -> {} received http message -> {}", addr,data);
+
+                                let hex_ret = hex::decode(&data) ;
+                                match hex_ret {
+                                    Ok(ret)=>{
+
+                                        let msg =  bytes_to_message(ret);
+                                        match msg {
+                                            Ok(msg) => {
+                                                 if let Err(e) = framed_writer.send(msg).await {
+                                                     tracing::info!("ip-> {} send message ->{} error -> {}", addr, data, e);
+                                                 }
+                                             },
+                                             Err(e) => {
+                                                tracing::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                            }
+                                        }
+                                    },
+                                    Err(err) => {
+                                        tracing::info!("ip -> {} hex decode data error {}",addr,err);
+                                    }
                                 }
+
+
+
+
                             },
                             None => {
                                 tracing::info!("No data received, waiting...");
@@ -123,7 +147,7 @@ pub async fn send_message_to_client(
     if let Some(addr) = addr {
         let client = clients.get(&addr.to_string());
         if let Some(cli) = client {
-            match cli.write_tx.try_send(serde_json::to_string(&message)?) {
+            match cli.write_tx.try_send(message) {
                 Ok(_) => {
                     tracing::info!("ip -> {} send  addr msg success ", addr);
                 }
@@ -136,7 +160,7 @@ pub async fn send_message_to_client(
         }
     } else {
         for (key, client) in clients {
-            let send_result = client.write_tx.try_send(serde_json::to_string(&message)?);
+            let send_result = client.write_tx.try_send(message.clone());
 
             match send_result {
                 Ok(_) => {
@@ -152,7 +176,58 @@ pub async fn send_message_to_client(
     Ok(())
 }
 
- 
 pub async fn handler_revice_msg(_addr: SocketAddr, data: String) {
     // call_java_callback(data.clone());
+}
+
+fn bytes_to_message(bytes: Vec<u8>) -> anyhow::Result<TcpMessage> {
+    // 确保字节数据的长度至少能容纳一个消息的最小长度
+    if bytes.len() < 9 {
+        return Err(anyhow::Error::msg("len error"));
+    }
+
+    // 解析消息各个字段
+    let package_sequence = bytes[0];
+    let equipment_type = bytes[1];
+    let equipment_number = bytes[2];
+    let message_type = bytes[3];
+    let message_length = bytes[4];
+
+    // 确保字节数据长度足够包含整个消息
+    let total_length = 5 + message_length as usize;
+    if bytes.len() < total_length {
+        return Err(anyhow::Error::msg("len error 1 "));
+    }
+
+    // 解析消息体
+    let message_body = bytes[5..total_length].to_vec();
+
+    let mut header_and_body = vec![0x55, 0xAA];
+
+
+     header_and_body.extend_from_slice(&message_body);
+
+    // 解析校验和
+    let checksum = calculate_checksum(&header_and_body);
+
+    let message_body = message_body
+        .iter()
+        .map(|body| TcpBody { data: *body })
+        .collect::<Vec<TcpBody>>();
+
+    Ok(TcpMessage {
+        package_sequence,
+        equipment_type,
+        equipment_number,
+        message_type,
+        message_length,
+        message_body,
+        checksum,
+    })
+}
+
+fn calculate_checksum(message_body: &[u8]) -> [u8; 4] {
+    let mut hasher = Hasher::new();
+    hasher.update(message_body);
+    hasher.finalize().to_be_bytes()
 }

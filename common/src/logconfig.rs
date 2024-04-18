@@ -1,6 +1,6 @@
 use crate::appconfig::CONFIG;
 use anyhow::Ok;
-use tracing_appender::non_blocking::{self, WorkerGuard};
+use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{
     fmt::time::ChronoLocal, layer::SubscriberExt, util::SubscriberInitExt, Layer, Registry,
 };

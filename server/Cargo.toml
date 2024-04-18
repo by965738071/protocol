@@ -30,6 +30,9 @@ once_cell.workspace = true
 jni = { workspace = true }
 toml = { workspace = true }
 
+#crc32
+crc32fast = { workspace = true }
+
 common = { path = "../common" }
 tracing = { workspace = true }
 

@@ -3,13 +3,12 @@ use syn::{parse_macro_input, Data, DeriveInput, Ident, Type};
 
 #[proc_macro_derive(Optional, attributes(optional))]
 pub fn optional(input: TokenStream) -> TokenStream {
-
     let input = parse_macro_input!(input as DeriveInput);
 
     let struct_vis_name = input.vis;
 
     let ident = input.ident;
- 
+
     let Data::Struct(data_struct) = input.data else {
         return syn::Error::new(ident.span(), "optional can only be applied to structs")
             .into_compile_error()
@@ -24,7 +23,7 @@ pub fn optional(input: TokenStream) -> TokenStream {
         .iter()
         .map(|field| {
             let field_vis_name = &field.vis;
-             
+
             let mut ident = field.ident.clone();
 
             let ty = &field.ty;

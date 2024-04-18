@@ -265,23 +265,20 @@ unsafe fn convert(param: WPARAM, lpdata: LPARAM) -> (Option<&'static str>, bool)
     }
 }
 
-
-
-
 fn main() {
-        start_listen(callback);
-        println!("start listen");
-    
-        // you can stop listen any time
-        std::thread::spawn(|| {
-            std::thread::sleep(Duration::new(111111111111, 0));
-            stop_listen();
-            println!("stop listen")
-        })
-        .join()
-        .unwrap();
-    }
-    
-    fn callback(event: Event) {
-        println!("Keyboard event: {:?}", event);
-    }
+    start_listen(callback);
+    println!("start listen");
+
+    // you can stop listen any time
+    std::thread::spawn(|| {
+        std::thread::sleep(Duration::new(111111111111, 0));
+        stop_listen();
+        println!("stop listen")
+    })
+    .join()
+    .unwrap();
+}
+
+fn callback(event: Event) {
+    println!("Keyboard event: {:?}", event);
+}
