@@ -43,7 +43,8 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
         .with_timer(timer.clone())
         .with_target(false)
         .with_writer(console_appender)
-        .with_line_number(true)
+        .with_ansi(true)
+        .json()
         .with_filter(tracing_subscriber::filter::LevelFilter::INFO);
 
     let file_appender = tracing_appender::rolling::daily(&log_config.path, &log_config.name);
@@ -52,9 +53,10 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
     let file_layer = tracing_subscriber::fmt::layer()
         .with_timer(timer)
         .with_target(false)
-        .with_ansi(false)
+        .with_ansi(true)
         .with_writer(no_blocking)
-        .with_line_number(true)
+        .json()
+      
         .with_filter(tracing_subscriber::filter::LevelFilter::INFO);
 
     Registry::default().with(fmt_layer).with(file_layer).init();

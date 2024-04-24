@@ -3,6 +3,7 @@ use syn::{parse_macro_input, Data, DeriveInput, Ident, Type};
 
 #[proc_macro_derive(Optional, attributes(optional))]
 pub fn optional(input: TokenStream) -> TokenStream {
+ 
     let input = parse_macro_input!(input as DeriveInput);
 
     let struct_vis_name = input.vis;

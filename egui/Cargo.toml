@@ -1,0 +1,13 @@
+[package]
+name = "egui"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+keywords.workspace = true
+documentation.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+eframe = {workspace = true}

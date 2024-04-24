@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server","macros"]
+members = ["client", "common", "fltk", "server","macros","egui","slint"]
+default-members = ["server"]
 
 [workspace.package]
 version = "0.1.0"
@@ -12,43 +13,49 @@ documentation = "gitee.com/by965738071/protocol"
 
 
 [workspace.dependencies]
+#http server
 axum = { version = "0", features = ["default", "ws"] }
 tower-http = { version = "0", features = ["cors"] }
+# tokio runtime
 tokio = { version = "1", features = ["full"] }
 tokio-stream = { version = "0" }
+tokio-util = { version = "0", features = ["full"] }
+futures = { version = "0" }
+#serializer
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
-
-tokio-util = { version = "0", features = ["full"] }
-anyhow = { version = "1" }
-log = { version = "0" }
-futures = { version = "0" }
 bytes = { version = "1" }
-log4rs = { version = "1" }
 hex = { version = "0" }
+#handler error
+anyhow = { version = "1" }
+#log
+log = { version = "0" }
+log4rs = { version = "1" }
+tracing = { version = "0", features = ["default", "log", "async-await", "max_level_info", "release_max_level_info"] }
+tracing-subscriber = { version = "0", features = ["fmt", "env-filter", "time", "local-time", "chrono","json"] }
+tracing-appender = { version = "0" }
+tracing-log = { version = "0" }
+
 once_cell = { version = "1" }
 #java ffi 
 jni = { version = "0", features = ["invocation"] }
 toml = { version = "0" }
-dioxus = { version = "0", features = ["router", "mobile", "desktop"] }
 reqwest = { version = "0", features = ["json"] }
 chrono = { version = "0", features = ["serde"] }
 async-recursion = { version = "1.1.0" }
 rusqlite = { version = "0", features = ["bundled-full"] }
-tracing = { version = "0", features = ["default", "log", "async-await", "max_level_info", "release_max_level_info"] }
-tracing-subscriber = { version = "0", features = ["fmt", "env-filter", "time", "local-time", "chrono"] }
-tracing-appender = { version = "0" }
-tracing-log = { version = "0" }
 r2d2 = { version = "0" }
 r2d2_sqlite = { version = "0", features = ["bundled"] }
-
 crc32fast = {version = "1"}
 
-smol = {version = "2"}
-
-#proc
+#proc macro
 quote = {version = "1"}
 syn = {version = "2",features = ["full"]}
+
+#gui
+eframe = {version = "0",features = ["default","serde"]}
+dioxus = { version = "0", features = ["router", "mobile", "desktop"] }
+slint = {version = "1"}
 
 [profile.release]
 opt-level = "s"
