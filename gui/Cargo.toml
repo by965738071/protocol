@@ -1,5 +1,5 @@
 [package]
-name = "egui"
+name = "gui"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
@@ -11,3 +11,6 @@ documentation.workspace = true
 
 [dependencies]
 eframe = {workspace = true}
+egui_extras = { workspace = true }
+egui-modal = {workspace = true}
+image = {workspace = true}

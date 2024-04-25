@@ -5,10 +5,12 @@ use serde::{Deserialize, Serialize};
 
 use std::{collections::HashMap, net::SocketAddr, sync::RwLock};
 use tokio::{net::TcpStream, sync::mpsc};
-use tokio_util::codec::{FramedRead, FramedWrite};
+use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
 
+use crate::ffi_cs::MyApp;
 use crate::tcpcodec::TcpMessage;
 use crate::tcpcodec::{MyCodec, TcpBody};
+
 
 // use crate::ffi_java::call_java_callback;
 
@@ -48,8 +50,8 @@ impl Server {
             tracing::info!("ip -> {} connected to server", addr);
 
             let (stream_reader, stream_writer) = stream.into_split();
-            let mut framed_reader = FramedRead::new(stream_reader, MyCodec);
-            let mut framed_writer = FramedWrite::new(stream_writer, MyCodec);
+            let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
+            let mut framed_writer = FramedWrite::new(stream_writer, LinesCodec::new());
 
             let (http_tx, mut http_rx) = mpsc::channel::<String>(10);
 
@@ -72,7 +74,7 @@ impl Server {
                                     match data {
                                         Some(data) =>{
                                             tracing::info!("ip -> {} received tcp message: ->{:?}", addr,&data);
-                                            //handler_revice_msg(addr,data).await;
+                                            handler_revice_msg(addr,data).await;
                                             //framed_writer.send(&data).await;
 
                                         },
@@ -97,11 +99,14 @@ impl Server {
                             Some(data) => {
                                 tracing::info!("ip -> {} received http message -> {}", addr,data);
 
-                                let hex_ret = hex::decode(&data) ;
+                                 if let Err(e) = framed_writer.send(&data).await {
+                                                     tracing::info!("ip-> {} send message ->{} error -> {}", addr, &data, e);
+                                        }
+                                /* let hex_ret = hex::decode(&data) ;
                                 match hex_ret {
                                     Ok(ret)=>{
 
-                                        let msg =  bytes_to_message(ret);
+                                         let msg =  bytes_to_message(ret);
                                         match msg {
                                             Ok(msg) => {
                                                  if let Err(e) = framed_writer.send(msg).await {
@@ -111,13 +116,18 @@ impl Server {
                                              Err(e) => {
                                                 tracing::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
                                             }
+                                        } 
+
+                                        if let Err(e) = framed_writer.send(ret).await {
+                                                     tracing::info!("ip-> {} send message ->{} error -> {}", addr, data, e);
                                         }
+
                                     },
                                     Err(err) => {
                                         tracing::info!("ip -> {} hex decode data error {}",addr,err);
                                     }
                                 }
-
+ */
 
 
 
@@ -176,8 +186,10 @@ pub async fn send_message_to_client(
     Ok(())
 }
 
-pub async fn handler_revice_msg(_addr: SocketAddr, data: String) {
+pub async fn handler_revice_msg(_addr: SocketAddr, msg: String) {
     // call_java_callback(data.clone());
+
+    MyApp::rust_send_message_to_csharp(&msg);
 }
 
 fn bytes_to_message(bytes: Vec<u8>) -> anyhow::Result<TcpMessage> {
@@ -204,8 +216,7 @@ fn bytes_to_message(bytes: Vec<u8>) -> anyhow::Result<TcpMessage> {
 
     let mut header_and_body = vec![0x55, 0xAA];
 
-
-     header_and_body.extend_from_slice(&message_body);
+    header_and_body.extend_from_slice(&message_body);
 
     // 解析校验和
     let checksum = calculate_checksum(&header_and_body);

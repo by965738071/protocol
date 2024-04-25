@@ -3,6 +3,15 @@ use crc32fast::Hasher;
 use serde::{Deserialize, Serialize};
 use tokio_util::codec::{Decoder, Encoder};
 
+impl AsRef<[u8]> for TcpMessage {
+    fn as_ref(&self) -> &[u8] {
+        unsafe {
+            let ptr = self as *const Self as *const u8;
+            std::slice::from_raw_parts(ptr, std::mem::size_of::<Self>())
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct TcpMessage {
     pub package_sequence: u8,

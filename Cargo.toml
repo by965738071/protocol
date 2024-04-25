@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server","macros","egui","slint"]
+members = ["client", "common", "fltk", "server","macros","gui","slint"]
 default-members = ["server"]
 
 [workspace.package]
@@ -14,48 +14,53 @@ documentation = "gitee.com/by965738071/protocol"
 
 [workspace.dependencies]
 #http server
-axum = { version = "0", features = ["default", "ws"] }
-tower-http = { version = "0", features = ["cors"] }
+axum = { version = "*", features = ["default", "ws"] }
+tower-http = { version = "*", features = ["cors"] }
 # tokio runtime
-tokio = { version = "1", features = ["full"] }
-tokio-stream = { version = "0" }
-tokio-util = { version = "0", features = ["full"] }
-futures = { version = "0" }
+tokio = { version = "*", features = ["full"] }
+tokio-stream = { version = "*" }
+tokio-util = { version = "*", features = ["full"] }
+futures = { version = "*" }
 #serializer
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1" }
-bytes = { version = "1" }
-hex = { version = "0" }
+serde = { version = "*", features = ["derive"] }
+serde_json = { version = "*" }
+bytes = { version = "*" }
+hex = { version = "*" }
 #handler error
-anyhow = { version = "1" }
+anyhow = { version = "*" }
 #log
-log = { version = "0" }
-log4rs = { version = "1" }
-tracing = { version = "0", features = ["default", "log", "async-await", "max_level_info", "release_max_level_info"] }
-tracing-subscriber = { version = "0", features = ["fmt", "env-filter", "time", "local-time", "chrono","json"] }
-tracing-appender = { version = "0" }
-tracing-log = { version = "0" }
+log = { version = "*" }
+log4rs = { version = "*" }
+tracing = { version = "*", features = ["default", "log", "async-await", "max_level_info", "release_max_level_info"] }
+tracing-subscriber = { version = "*", features = ["fmt", "env-filter", "time", "local-time", "chrono","json"] }
+tracing-appender = { version = "*" }
+tracing-log = { version = "*" }
 
-once_cell = { version = "1" }
+once_cell = { version = "*" }
 #java ffi 
-jni = { version = "0", features = ["invocation"] }
-toml = { version = "0" }
-reqwest = { version = "0", features = ["json"] }
-chrono = { version = "0", features = ["serde"] }
-async-recursion = { version = "1.1.0" }
-rusqlite = { version = "0", features = ["bundled-full"] }
-r2d2 = { version = "0" }
-r2d2_sqlite = { version = "0", features = ["bundled"] }
-crc32fast = {version = "1"}
+jni = { version = "*", features = ["invocation"] }
+toml = { version = "*" }
+reqwest = { version = "*", features = ["json"] }
+chrono = { version = "*", features = ["serde"] }
+async-recursion = { version = "*" }
+rusqlite = { version = "*", features = ["bundled-full"] }
+r2d2 = { version = "*" }
+r2d2_sqlite = { version = "*", features = ["bundled"] }
+crc32fast = {version = "*"}
 
 #proc macro
-quote = {version = "1"}
-syn = {version = "2",features = ["full"]}
+quote = {version = "*"}
+syn = {version = "*",features = ["full"]}
+
+#image
+image = {version = "*",features = ["default-formats"]}
 
 #gui
-eframe = {version = "0",features = ["default","serde"]}
-dioxus = { version = "0", features = ["router", "mobile", "desktop"] }
-slint = {version = "1"}
+eframe = {version = "*",features = ["default","serde"]}
+egui_extras = { version = "*", features = ["all_loaders"] }
+egui-modal = {version = "*"}
+dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
+slint = {version = "*"}
 
 [profile.release]
 opt-level = "s"
