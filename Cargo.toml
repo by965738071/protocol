@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server","macros","gui","slint"]
+members = ["client", "common", "fltk", "server", "macros", "gui", "slint"]
 default-members = ["server"]
 
 [workspace.package]
@@ -8,7 +8,7 @@ version = "0.1.0"
 authors = ["by"]
 edition = "2021"
 description = "by rust"
-keywords = ["tcp", "http", "server", "jni"]
+keywords = ["tcp", "http", "websocket", "jni", "csharp"]
 documentation = "gitee.com/by965738071/protocol"
 
 
@@ -20,6 +20,7 @@ tower-http = { version = "*", features = ["cors"] }
 tokio = { version = "*", features = ["full"] }
 tokio-stream = { version = "*" }
 tokio-util = { version = "*", features = ["full"] }
+tokio-tungstenite = { version = "*" }
 futures = { version = "*" }
 #serializer
 serde = { version = "*", features = ["derive"] }
@@ -31,8 +32,21 @@ anyhow = { version = "*" }
 #log
 log = { version = "*" }
 log4rs = { version = "*" }
-tracing = { version = "*", features = ["default", "log", "async-await", "max_level_info", "release_max_level_info"] }
-tracing-subscriber = { version = "*", features = ["fmt", "env-filter", "time", "local-time", "chrono","json"] }
+tracing = { version = "*", features = [
+    "default",
+    "log",
+    "async-await",
+    "max_level_info",
+    "release_max_level_info",
+] }
+tracing-subscriber = { version = "*", features = [
+    "fmt",
+    "env-filter",
+    "time",
+    "local-time",
+    "chrono",
+    "json",
+] }
 tracing-appender = { version = "*" }
 tracing-log = { version = "*" }
 
@@ -46,21 +60,21 @@ async-recursion = { version = "*" }
 rusqlite = { version = "*", features = ["bundled-full"] }
 r2d2 = { version = "*" }
 r2d2_sqlite = { version = "*", features = ["bundled"] }
-crc32fast = {version = "*"}
+crc32fast = { version = "*" }
 
 #proc macro
-quote = {version = "*"}
-syn = {version = "*",features = ["full"]}
+quote = { version = "*" }
+syn = { version = "*", features = ["full"] }
 
 #image
-image = {version = "*",features = ["default-formats"]}
+image = { version = "*", features = ["default-formats"] }
 
 #gui
-eframe = {version = "*",features = ["default","serde"]}
+eframe = { version = "*", features = ["default", "serde"] }
 egui_extras = { version = "*", features = ["all_loaders"] }
-egui-modal = {version = "*"}
+egui-modal = { version = "*" }
 dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
-slint = {version = "*"}
+slint = { version = "*" }
 
 [profile.release]
 opt-level = "s"

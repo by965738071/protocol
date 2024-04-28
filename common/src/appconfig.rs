@@ -24,6 +24,7 @@ impl Config {
 pub struct ServerConfig {
     pub tcp: String,
     pub http: String,
+    pub ws: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

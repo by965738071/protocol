@@ -15,7 +15,8 @@ use tokio::sync::{
     RwLock,
 };
 
-use crate::handle::{self, CLIENTS};
+use crate::tcp;
+
 
 pub static WEBSOCKETS: Lazy<RwLock<HashMap<String, UnboundedSender<axum::extract::ws::Message>>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
@@ -85,7 +86,7 @@ pub async fn hello() -> Html<&'static str> {
     "#,
     )
 }
-
+/* 
 pub async fn handler_web_socket(
     ws: WebSocketUpgrade,
     req: axum::http::Request<axum::body::Body>,
@@ -103,7 +104,7 @@ pub async fn handler_web_socket(
         tracing::info!("websocket server error: {:?}", error);
     })
     .on_upgrade(|socket| async move {
-        tracing::info!(" ip -> {} connected websocket", &origin);
+        tracing::info!(" ip -> {} connected websocket server", &origin);
         let (mut sender, mut revicer) = socket.split();
 
         let (tx, mut rx): (
@@ -119,7 +120,7 @@ pub async fn handler_web_socket(
                 if sender.send(msg).await.is_err() {
                     tracing::info!("websocket ip -> {:?} disconnected", &origin);
                     sender.close().await.unwrap();
-                    return;
+                    return
                 }
             }
         });
@@ -156,8 +157,8 @@ pub async fn handler_web_socket(
             }
         }
     })
-}
-
+} */
+/* 
 pub async fn info() -> Json<Vec<Client>> {
     let clients = CLIENTS.read().unwrap();
 
@@ -185,13 +186,14 @@ pub async fn msg(Json(Message { ip, r#type, msg }): Json<Message>) {
         Some(ip) => {
             let parse_result = ip.parse::<SocketAddr>();
             if let Ok(addr) = parse_result {
-                let send = handle::send_message_to_client(Some(addr), r#type, msg).await;
+                let send = tcp::send_message_to_client(Some(addr), r#type, msg).await;
                 tracing::info!("send data result {:?}", send);
             }
         }
         None => {
-            let send = handle::send_message_to_client(None, r#type, msg).await;
+            let send = tcp::send_message_to_client(None, r#type, msg).await;
             tracing::info!("send data result {:?}", send);
         }
     }
 }
+ */
