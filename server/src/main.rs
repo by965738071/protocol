@@ -11,33 +11,29 @@ pub mod tcp;
 pub mod tcpcodec;
 pub mod websocket;
 
-#[tokio::main]
-pub async fn main() -> anyhow::Result<()> {
+pub fn main() -> anyhow::Result<()> {
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+
     let _workd_guard = config_tracing_log()?;
     let server_config = &CONFIG.server;
     let tcp_addr = &server_config.tcp;
 
-     
     let http_addr = &server_config.http;
 
-  
     let ws_addr = &server_config.ws;
 
-   
-    tokio::spawn(async {
-        http_server(http_addr)
-            .await
-            .expect("start http server error");
-    });
+    tracing::info!("program running on pid ={}", std::process::id());
 
-   
-    tokio::spawn(async {
-        websocket_server(ws_addr)
-            .await
-            .expect("start ws server error");
-    });
+    runtime.spawn(http_server(http_addr));
 
-    tcp_server(tcp_addr).await?;
+    runtime.spawn(websocket_server(ws_addr));
+
+    runtime
+        .block_on(tcp_server(tcp_addr))
+        .expect("start tcp server error");
 
     Ok(())
 }

@@ -25,15 +25,15 @@ pub struct Websocket {}
 
 impl Websocket {
     pub async fn accept_connection(stream: TcpStream, addr: SocketAddr) -> anyhow::Result<()> {
-        let callback = |req: &Request,  response: Response| {
-            info!("Received a new ws handshake");
-            info!("The request's path is: {}", req.uri().path());
-            info!("The request's headers are:");
+        let callback = |req: &Request, response: Response| {
+            /* info!("Received a new ws handshake");
+                       info!("The request's path is: {}", req.uri().path());
+                       info!("The request's headers are:");
 
-            for (ref header, _value) in req.headers() {
-                info!("* {}: {:?}", header, _value);
-            }
-
+                       for (ref header, _value) in req.headers() {
+                           info!("* {}: {:?}", header, _value);
+                       }
+            */
             /* let headers = response.headers_mut();
             let header_value:HeaderValue = "".parse().unwrap();
             headers.append("MyCustomHeader", header_value); */
@@ -46,6 +46,7 @@ impl Websocket {
         let mut websockets = WEBSOCKETS.write().await;
 
         websockets.entry(addr.to_string()).or_insert_with(|| tx);
+        drop(websockets);
 
         let ws_stream = accept_hdr_async(stream, callback).await?;
         //let ws_stream = accept_async(stream).await?;
@@ -60,6 +61,11 @@ impl Websocket {
                     Err(err) => {
                         tracing::error!("send websocket msg error {}", err);
                         socket_writer.close().await.expect("close socket error");
+                        let mut websockets = WEBSOCKETS.write().await;
+
+                        websockets.remove(&addr.to_string());
+
+                        drop(websockets);
                         /* Some(CloseFrame {
                             code: CloseCode::Error,
                             reason: err.to_string().into(),
@@ -83,6 +89,6 @@ pub async fn send_msg(msg: &str) -> anyhow::Result<()> {
 
 pub async fn handle_msg(msg: Message) {
     if msg.is_text() || msg.is_binary() {
-        info!("Server on message: {:?}", &msg);
+        info!("websocket server receive message -> {:?}", &msg);
     }
 }
