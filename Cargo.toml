@@ -69,10 +69,17 @@ syn = { version = "*", features = ["full"] }
 #image
 image = { version = "*", features = ["default-formats"] }
 
+#uuid
+uuid = {version = "*",features = ["v4"]}
+
+
 #gui
 eframe = { version = "*", features = ["default", "serde"] }
 egui_extras = { version = "*", features = ["all_loaders"] }
 egui-modal = { version = "*" }
+egui_file = {version = "*"}
+egui-toast = {version =  "*"}
+egui-aesthetix = { version = "0.2", features = ["all_themes"] }
 dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
 slint = { version = "*" }
 

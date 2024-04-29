@@ -1,12 +1,35 @@
 //隐藏Windows上的控制台窗口
 #![windows_subsystem = "windows"]
 
+use app::Dashboard;
 use eframe::egui;
 use egui_modal::Modal;
 
+mod app;
+mod components;
+ 
+
 fn main() -> Result<(), eframe::Error> {
+
+    
+
+    let viewport = egui::ViewportBuilder::default()
+        .with_title("Dashboard Template")
+        .with_min_inner_size([1000.0, 435.0]);
+
+    let _ = eframe::run_native(
+        &format!("Dashboard v{}", "0.01"),
+        eframe::NativeOptions {
+            viewport,
+            centered: true,
+            ..Default::default()
+        },
+        Box::new(move |creation_context| Box::new(Dashboard::new(creation_context))),
+    );
+    Ok(())
+
     // 创建视口选项，设置视口的内部大小为320x240像素
-    let mut options = eframe::NativeOptions {
+    /* let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default().with_inner_size([1000.0, 500.0]),
         ..Default::default()
     };
@@ -22,7 +45,7 @@ fn main() -> Result<(), eframe::Error> {
             // 创建并返回一个实现了eframe::App trait的对象
             Box::new(MyApp::new(cc))
         }),
-    )
+    ) */
 }
 
 //导航枚举
