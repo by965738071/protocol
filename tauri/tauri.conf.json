@@ -1,0 +1,32 @@
+{
+  "productName": "tauri",
+  "version": "0.0.0",
+  "identifier": "com.tauri.productName",
+  "build": {
+    "frontendDist": "front"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "tauri",
+        "width": 800,
+        "height": 600
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "front/assets/icons/32x32.png",
+      "front/assets/icons/128x128.png",
+      "front/assets/icons/128x128@2x.png",
+      "front/assets/icons/icon.icns",
+      "front/assets/icons/icon.ico"
+    ]
+  }
+}

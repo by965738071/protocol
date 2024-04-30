@@ -15,16 +15,19 @@ fn main() -> Result<(), eframe::Error> {
 
     let viewport = egui::ViewportBuilder::default()
         .with_title("Dashboard Template")
-        .with_min_inner_size([1000.0, 435.0]);
+        .with_min_inner_size([800.0, 400.0]);
 
     let _ = eframe::run_native(
         &format!("Dashboard v{}", "0.01"),
         eframe::NativeOptions {
             viewport,
-            centered: true,
+            centered: false,
             ..Default::default()
         },
+
+
         Box::new(move |creation_context| Box::new(Dashboard::new(creation_context))),
+         
     );
     Ok(())
 

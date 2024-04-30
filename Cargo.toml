@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server", "macros", "gui", "slint"]
+members = ["client", "common", "fltk", "server", "macros", "gui", "slint","tauri" ]
 default-members = ["server"]
 
 [workspace.package]
@@ -80,8 +80,23 @@ egui-modal = { version = "*" }
 egui_file = {version = "*"}
 egui-toast = {version =  "*"}
 egui-aesthetix = { version = "0.2", features = ["all_themes"] }
+
+#dioxus
 dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
+
+
+#slint
 slint = { version = "*" }
+
+
+
+#tauri
+tauri = { version = "2.0.0-beta", features = [] }
+tauri-plugin-shell = "2.0.0-beta"
+
+ 
+
+
 
 [profile.release]
 opt-level = "s"
