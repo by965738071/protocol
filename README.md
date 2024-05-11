@@ -1,20 +1,42 @@
 # protocol
 
-#### 介绍
+使用rust tokio axum 实现tcp server ,websocket server  ,http server 
 
-http 协议与 tcp 协议 解析通信， 类似聊天, 只实现了 client 和 server 通信。
+## 特色
 
-将项目中的 http 与 tcp 通信抽离出来，做成了工具。
 
-#### 软件架构
 
-软件架构说明
+## 功能
 
-### rust
-### tokio
-### axum
 
-#### 安装教程
 
-1.  git clone https://gitee.com/by965738071/protocol
-2.  cargo r
+## 安装
+
+download project ,cd protocol ,cargo run -p servr 启动server 服务
+开启tcp,ws,http 服务
+
+ 
+## 贡献
+
+说明如何贡献到项目，包括问题报告、功能请求和代码贡献。
+
+## 版权
+
+说明项目的版权和许可证信息。
+
+## 联系方式
+
+提供联系方式，以便用户和贡献者与您取得联系。
+
+## 示例
+
+提供一个简单的示例或截图展示项目的效果。
+
+## 致谢
+
+感谢为项目做出贡献的人员或组织。
+
+## 许可证
+
+在此处包含项目的许可证信息。
+

@@ -1,6 +1,15 @@
 [workspace]
 resolver = "2"
-members = ["client", "common", "fltk", "server", "macros", "gui", "slint","tauri" ]
+members = [
+    "client",
+    "common",
+    "fltk",
+    "server",
+    "macros",
+    "gui",
+    "slint",
+    "tauri",
+]
 default-members = ["server"]
 
 [workspace.package]
@@ -15,7 +24,7 @@ documentation = "gitee.com/by965738071/protocol"
 [workspace.dependencies]
 #http server
 axum = { version = "*", features = ["default", "ws"] }
-tower-http = { version = "*", features = ["cors"] }
+tower-http = { version = "*", features = ["cors","tracing","trace"] }
 # tokio runtime
 tokio = { version = "*", features = ["full"] }
 tokio-stream = { version = "*" }
@@ -51,6 +60,7 @@ tracing-appender = { version = "*" }
 tracing-log = { version = "*" }
 
 once_cell = { version = "*" }
+
 #java ffi 
 jni = { version = "*", features = ["invocation"] }
 toml = { version = "*" }
@@ -70,15 +80,15 @@ syn = { version = "*", features = ["full"] }
 image = { version = "*", features = ["default-formats"] }
 
 #uuid
-uuid = {version = "*",features = ["v4"]}
+uuid = { version = "*", features = ["v4"] }
 
 
 #gui
 eframe = { version = "*", features = ["default", "serde"] }
 egui_extras = { version = "*", features = ["all_loaders"] }
 egui-modal = { version = "*" }
-egui_file = {version = "*"}
-egui-toast = {version =  "*"}
+egui_file = { version = "*" }
+egui-toast = { version = "*" }
 egui-aesthetix = { version = "0.2", features = ["all_themes"] }
 
 #dioxus
@@ -89,13 +99,13 @@ dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
 slint = { version = "*" }
 
 
-
 #tauri
 tauri = { version = "2.0.0-beta", features = [] }
 tauri-plugin-shell = "2.0.0-beta"
 
- 
-
+#orm
+sqlx = { version = "*", features = ["runtime-tokio", "macros"] }
+welds = { version = "*", features = ["sqlite"] }
 
 
 [profile.release]

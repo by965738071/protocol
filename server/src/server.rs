@@ -3,10 +3,10 @@ use axum::{
     routing::{get, post},
     Router,
 };
+use common::dbconfig::{build_sqlite_orm, ORM_SQLITE};
 
-use std::process;
 use tokio::net::TcpListener;
-use tower_http::cors::CorsLayer;
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
     let listener = TcpListener::bind(tcp_addr)
@@ -31,13 +31,26 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
 }
 
 pub async fn http_server(http_addr: &str) -> anyhow::Result<()> {
+    let init_orm = build_sqlite_orm().await?;
+    ORM_SQLITE.get_or_init(|| init_orm);
+
     let cors = CorsLayer::permissive();
     let app_router = Router::new()
         .route("/", get(http::hello))
+        .route("/orm", post(http::test_sqlite_orm))
         /* .route("/info", get(http::info))
         .route("/msg", post(http::msg))
         .route("/ws", get(http::handler_web_socket))*/
-        .layer(cors);
+        .layer(cors)
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(
+                    tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO),
+                )
+                .on_response(
+                    tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO),
+                ),
+        );
 
     let listener = TcpListener::bind(http_addr).await?;
     tracing::info!("HTTP server running on port:{}", http_addr);

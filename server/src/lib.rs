@@ -2,6 +2,7 @@
 pub mod ffi_cs;
 pub mod ffi_java;
 pub mod tcp;
+pub mod udp;
 pub mod http;
 pub mod log4rs;
 pub mod server;

@@ -6,17 +6,15 @@ use axum::{
     Json,
 };
 
+use common::dbconfig::ORM_SQLITE;
 use futures::{SinkExt, StreamExt, TryStreamExt};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
 use tokio::sync::{
-    mpsc::{self, UnboundedReceiver, UnboundedSender},
+    mpsc::{self, UnboundedSender},
     RwLock,
 };
-
-use crate::tcp;
-
 
 pub static WEBSOCKETS: Lazy<RwLock<HashMap<String, UnboundedSender<axum::extract::ws::Message>>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
@@ -33,6 +31,10 @@ pub struct Message {
     pub msg: String,
 }
 
+pub async fn test_sqlite_orm(Json(payload): Json<HashMap<String, String>>) -> Json<String> {
+    Json("🤣".to_string())
+}
+
 pub async fn hello() -> Html<&'static str> {
     Html(
         r#"
@@ -41,52 +43,16 @@ pub async fn hello() -> Html<&'static str> {
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Welcome to My Animated SVG Website</title>
-            <style>
-                body {
-                    font-family: Arial, sans-serif;
-                    background-color: #f0f0f0;
-                    margin: 0;
-                    padding: 0;
-                }
-                .container {
-                    width: 80%;
-                    margin: 100px auto;
-                    text-align: center;
-                }
-                #svg-container {
-                    width: 200px;
-                    height: 200px;
-                }
-                #hello-text {
-                    font-size: 24px;
-                    fill: #333;
-                    animation: moveIn 2s ease-in-out infinite alternate;
-                }
-                @keyframes moveIn {
-                    from {
-                        transform: translateX(-50px);
-                    }
-                    to {
-                        transform: translateX(50px);
-                    }
-                }
-            </style>
+            <title>😂</title>
         </head>
         <body>
-            <div class="container">
-                <div id="svg-container">
-                    <svg width="200" height="100" xmlns="http://www.w3.org/2000/svg">
-                        <text id="hello-text" x="10" y="50">Hello, World</text>
-                    </svg>
-                </div>
-            </div>
+            <h1 style = "text-align:center; font-size:130px">😂</h1>
         </body>
         </html>
     "#,
     )
 }
-/* 
+/*
 pub async fn handler_web_socket(
     ws: WebSocketUpgrade,
     req: axum::http::Request<axum::body::Body>,
@@ -158,7 +124,7 @@ pub async fn handler_web_socket(
         }
     })
 } */
-/* 
+/*
 pub async fn info() -> Json<Vec<Client>> {
     let clients = CLIENTS.read().unwrap();
 

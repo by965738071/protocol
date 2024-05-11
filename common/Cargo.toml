@@ -23,4 +23,6 @@ chrono = { workspace = true }
 r2d2 = { workspace = true }
 r2d2_sqlite = { workspace = true }
 
+welds = {workspace = true }
+sqlx = {workspace = true }
 macros = {path = "../macros"}

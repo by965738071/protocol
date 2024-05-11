@@ -7,6 +7,10 @@ use tracing_subscriber::{
 
 pub fn config_tracing() -> anyhow::Result<()> {
     let log_config = &CONFIG.log;
+
+
+    
+
     let timer = ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_string());
 
     let (console_appender, _guard) = tracing_appender::non_blocking(std::io::stdout());

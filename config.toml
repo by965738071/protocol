@@ -2,6 +2,7 @@
 tcp = "0.0.0.0:4100"
 http = "0.0.0.0:4200"
 ws = "0.0.0.0:4300"
+udp = "0.0.0.0:4100"
 
 [client]
 tcp = "127.0.0.1:4000"
@@ -11,12 +12,12 @@ path = "./logs"
 name = "app.log"
 
 [database.sqlite]
-url = "./db.sqlite"
+url = "sqlite://./db.sqlite"
 username = "q"
 password = "w"
 
 [database.mysql]
-url = "127.0.0.1:3306/test"
+url = "mysql://127.0.0.1:3306/test"
 username = ""
 password = ""
 

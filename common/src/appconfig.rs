@@ -25,6 +25,7 @@ pub struct ServerConfig {
     pub tcp: String,
     pub http: String,
     pub ws: String,
+    pub udp: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

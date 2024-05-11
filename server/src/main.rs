@@ -10,6 +10,7 @@ pub mod server;
 pub mod tcp;
 pub mod tcpcodec;
 pub mod websocket;
+pub mod udp;
 
 pub fn main() -> anyhow::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()
