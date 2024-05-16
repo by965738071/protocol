@@ -61,7 +61,7 @@ pub fn native_set_callback(env: JNIEnv, _obj: jobject, callback: jobject) {
 /// 回调 Test 对象的 { void onStateChanged(int state) } 函数
 pub fn call_java_callback(state: String) {
     let jni_callback = JNI_CALLBACK.get().unwrap();
-    call_jvm(&jni_callback, move |obj: &JObject, env: &mut JNIEnv| {
+    call_jvm(jni_callback, move |obj: &JObject, env: &mut JNIEnv| {
         let message = env.new_string(&state).unwrap();
 
         let args: &[JValue] = &[(&message).into()];

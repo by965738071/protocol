@@ -36,9 +36,9 @@ crc32fast = { workspace = true }
 common = { path = "../common" }
 tracing = { workspace = true }
 
-[lib]
-name = "protocol"
-crate-type = ["cdylib"]
+# [lib]
+# name = "protocol"
+# crate-type = ["cdylib"]
 
 
 

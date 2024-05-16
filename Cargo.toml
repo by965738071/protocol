@@ -1,14 +1,14 @@
 [workspace]
 resolver = "2"
 members = [
-    "client",
+   "dioxus-ui",
     "common",
     "fltk",
     "server",
     "macros",
-    "gui",
-    "slint",
-    "tauri",
+    "egui-ui",
+    "slint-ui",
+    "tauri-ui",
 ]
 default-members = ["server"]
 
