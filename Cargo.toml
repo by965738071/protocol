@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-   "dioxus-ui",
+    "dioxus-ui",
     "common",
     "fltk",
     "server",
@@ -24,7 +24,7 @@ documentation = "gitee.com/by965738071/protocol"
 [workspace.dependencies]
 #http server
 axum = { version = "*", features = ["default", "ws"] }
-tower-http = { version = "*", features = ["cors","tracing","trace"] }
+tower-http = { version = "*", features = ["cors", "tracing", "trace"] }
 # tokio runtime
 tokio = { version = "*", features = ["full"] }
 tokio-stream = { version = "*" }
@@ -67,9 +67,6 @@ toml = { version = "*" }
 reqwest = { version = "*", features = ["json"] }
 chrono = { version = "*", features = ["serde"] }
 async-recursion = { version = "*" }
-rusqlite = { version = "*", features = ["bundled-full"] }
-r2d2 = { version = "*" }
-r2d2_sqlite = { version = "*", features = ["bundled"] }
 crc32fast = { version = "*" }
 
 #proc macro
@@ -104,9 +101,11 @@ tauri = { version = "2.0.0-beta", features = [] }
 tauri-plugin-shell = "2.0.0-beta"
 
 #orm
-sqlx = { version = "*", features = ["runtime-tokio", "macros"] }
-welds = { version = "*", features = ["sqlite"] }
-
+sea-orm = { version = "*", features = [
+    "sqlx-sqlite",
+    "runtime-tokio-native-tls",
+    "macros",
+] }
 
 [profile.release]
 opt-level = "s"

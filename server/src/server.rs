@@ -31,9 +31,6 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
 }
 
 pub async fn http_server(http_addr: &str) -> anyhow::Result<()> {
-    let init_orm = build_sqlite_orm().await?;
-    ORM_SQLITE.get_or_init(|| init_orm);
-
     let cors = CorsLayer::permissive();
     let app_router = Router::new()
         .route("/", get(http::hello))

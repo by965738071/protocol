@@ -14,15 +14,11 @@ anyhow = { workspace = true }
 once_cell = { workspace = true }
 serde = { workspace = true }
 toml = { workspace = true }
-rusqlite = { workspace = true }
+
 tracing-subscriber = { workspace = true }
 tracing = { workspace = true }
 tracing-log = { workspace = true }
 tracing-appender = { workspace = true }
 chrono = { workspace = true }
-r2d2 = { workspace = true }
-r2d2_sqlite = { workspace = true }
 
-welds = {workspace = true }
-sqlx = {workspace = true }
 macros = {path = "../macros"}
