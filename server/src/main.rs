@@ -1,16 +1,16 @@
 use common::{appconfig::CONFIG, logconfig::config_tracing_log};
+
 use server::{http_server, tcp_server, websocket_server};
 
-// pub mod codec;
-pub mod ffi_cs;
-pub mod ffi_java;
+use crate::model::user;
+
+pub mod ffi;
 pub mod http;
-pub mod log4rs;
-pub mod server;
+
+pub mod model;
+
 pub mod tcp;
-pub mod tcpcodec;
 pub mod websocket;
-pub mod udp;
 
 pub fn main() -> anyhow::Result<()> {
     let runtime = tokio::runtime::Builder::new_multi_thread()

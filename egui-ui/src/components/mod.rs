@@ -2,6 +2,6 @@
 
 pub mod about;
 pub mod basic;
+pub mod login;
 pub mod notifications;
 pub mod settings;
-pub mod login;

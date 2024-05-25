@@ -1,8 +1,8 @@
 //! Application state and business logic.
 mod state;
 
-use crate::components::{self, login};
 use crate::components::notifications::NotificationBar;
+use crate::components::{self, login};
 use eframe::egui;
 use egui_aesthetix::{
     themes::{
@@ -85,11 +85,11 @@ impl eframe::App for Dashboard {
         // This builds the notifications bar at the bottom of the app
         // it must be drawn first so it stretches across the entire width of the app.
         self.notification_bar.ui(context, &self.state);
-        
+
         login::Login::default().update(context);
 
         // This builds the main side navigation panel
-         egui::SidePanel::left("main_side_panel")
+        egui::SidePanel::left("main_side_panel")
             .resizable(false)
             .frame(
                 egui::Frame::none()
@@ -169,6 +169,6 @@ impl eframe::App for Dashboard {
                         components::about::about_tab_ui(ui_central_panel);
                     }
                 }
-            }); 
+            });
     }
 }

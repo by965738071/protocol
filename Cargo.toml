@@ -7,7 +7,6 @@ members = [
     "server",
     "macros",
     "egui-ui",
-    "slint-ui",
     "tauri-ui",
 ]
 default-members = ["server"]
@@ -101,11 +100,15 @@ tauri = { version = "2.0.0-beta", features = [] }
 tauri-plugin-shell = "2.0.0-beta"
 
 #orm
-sea-orm = { version = "*", features = [
-    "sqlx-sqlite",
-    "runtime-tokio-native-tls",
-    "macros",
-] }
+# sea-orm = { version = "*", features = [
+#     "sqlx-sqlite",
+#     "runtime-tokio-native-tls",
+#     "macros",
+
+#     "debug-print",
+# ] }
+ormlite = {version = "*",features = ["chrono","sqlite"]}
+
 
 [profile.release]
 opt-level = "s"

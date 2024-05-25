@@ -8,8 +8,6 @@ pub struct Login {
     pub error: Option<String>,
 }
 
-
-
 impl Login {
     pub fn update(&mut self, ctx: &egui::Context) -> bool {
         let mut update = false;

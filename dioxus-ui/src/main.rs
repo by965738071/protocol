@@ -2,8 +2,7 @@
 use dioxus::{mobile::launch::launch_virtual_dom, prelude::*};
 
 fn main() {
-    
-     launch(App);
+    launch(App);
 }
 
 pub fn App() -> Element {

@@ -7,12 +7,8 @@ use egui_modal::Modal;
 
 mod app;
 mod components;
- 
 
 fn main() -> Result<(), eframe::Error> {
-
-    
-
     let viewport = egui::ViewportBuilder::default()
         .with_title("Dashboard Template")
         .with_min_inner_size([800.0, 400.0]);
@@ -24,10 +20,7 @@ fn main() -> Result<(), eframe::Error> {
             centered: false,
             ..Default::default()
         },
-
-
         Box::new(move |creation_context| Box::new(Dashboard::new(creation_context))),
-         
     );
     Ok(())
 

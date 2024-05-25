@@ -1,25 +1,29 @@
-use core::panic;
- 
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
+use once_cell::sync::OnceCell;
+use ormlite::{
+    sqlite::{Sqlite, SqliteConnectOptions, SqlitePoolOptions},
+    ConnectOptions, Pool,
+};
+use tracing_log::log;
+
 use crate::appconfig::CONFIG;
 
-//pub static SQLITE_POOL: OnceCell<Pool<SqliteConnectionManager>> = OnceCell::new();
-/* 
-pub static SQLITE: Lazy<Pool<SqliteConnectionManager>> = Lazy::new(build_sqlite_pool);
+pub static DB: OnceCell<Pool<Sqlite>> = OnceCell::new();
 
-pub static ORM_SQLITE: OnceCell<Box<dyn welds::Client>> = OnceCell::new();
+pub async fn build_pool_orm() -> anyhow::Result<()> {
+    let db_path = &CONFIG.database.sqlite.url;
+    let connect_options = SqliteConnectOptions::new()
+        .log_slow_statements(log::LevelFilter::Debug, Duration::from_secs(2))
+        .busy_timeout(Duration::from_secs(5))
+        .filename(db_path)
+        .log_statements(log::LevelFilter::Debug);
 
-pub fn build_sqlite_pool() -> Pool<SqliteConnectionManager> {
-    let url = &CONFIG.database.sqlite.url;
+    let sqlite_pool = SqlitePoolOptions::new().connect_lazy_with(connect_options);
 
-    let manager = SqliteConnectionManager::file(url);
-    Pool::builder().build(manager).unwrap()
-
-    // SQLITE_POOL.get_or_init(|| pool.clone());
+    DB.get_or_init(|| sqlite_pool);
+    Ok(())
 }
-
-pub async fn build_sqlite_orm() -> anyhow::Result<Box<dyn Client>> {
-    let url = &CONFIG.database.sqlite.url;
-    let client = welds::connections::connect(url).await?;
-    Ok(client)
-}
- */
