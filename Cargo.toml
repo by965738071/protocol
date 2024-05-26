@@ -23,7 +23,9 @@ documentation = "gitee.com/by965738071/protocol"
 [workspace.dependencies]
 #http server
 axum = { version = "*", features = ["default", "ws"] }
+axum-extra = {version = "*",features = ["typed-header"]}
 tower-http = { version = "*", features = ["cors", "tracing", "trace"] }
+jsonwebtoken = {version = "*"}
 # tokio runtime
 tokio = { version = "*", features = ["full"] }
 tokio-stream = { version = "*" }

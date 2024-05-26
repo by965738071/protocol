@@ -12,7 +12,7 @@ path = "./logs"
 name = "app.log"
 
 [database.sqlite]
-url = "sqlite://./db.sqlite"
+url = "database.sqlite"
 username = "q"
 password = "w"
 

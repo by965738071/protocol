@@ -1,145 +1,109 @@
-// use std::{collections::HashMap};
+use serde::Serialize;
+use std::fmt::Debug;
+use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
-// use axum::{
-//     response::{Html},
-//     Json,
-// };
+use axum::{
+    body::Body,
+    http::{header, HeaderValue, StatusCode},
+    response::{IntoResponse, Response},
+    routing::get,
+    Router,
+};
 
-// use once_cell::sync::Lazy;
-// use serde::{Deserialize, Serialize};
+use crate::model::hello;
+use crate::model::user::user_control::UserControl;
 
-// use tokio::sync::{
-//     mpsc::{UnboundedSender},
-//     RwLock,
-// };
+/// 数据统一返回格式
+#[derive(Debug, Serialize, Default)]
+pub struct ApiResponse<T> {
+    pub code: Option<i32>,
+    pub data: Option<T>,
+    pub msg: Option<String>,
+}
 
-// pub static WEBSOCKETS: Lazy<RwLock<HashMap<String, UnboundedSender<axum::extract::ws::Message>>>> =
-//     Lazy::new(|| RwLock::new(HashMap::new()));
+impl<T> IntoResponse for ApiResponse<T>
+where
+    T: Serialize + Send + Sync + Debug + 'static,
+{
+    fn into_response(self) -> Response {
+        let data = Self {
+            code: self.code,
+            data: self.data,
+            msg: self.msg,
+        };
+        match serde_json::to_string(&data) {
+            Ok(v) => Response::builder()
+                .status(StatusCode::OK)
+                .header(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_static("application/json;charset=UTF8"),
+                )
+                .body(Body::from(v))
+                .unwrap(),
+            Err(e) => Response::builder()
+                .status(StatusCode::INTERNAL_SERVER_ERROR)
+                .header(
+                    header::CONTENT_TYPE,
+                    HeaderValue::from_static("application/json;charset=UTF8"),
+                )
+                .body(Body::from(e.to_string()))
+                .unwrap(),
+        }
+    }
+}
 
-// #[derive(Debug, Clone, Serialize, Deserialize)]
-// pub struct Client {
-//     ip: String,
-// }
+impl<T: Serialize> From<Result<T, Box<dyn std::error::Error>>> for ApiResponse<T> {
+    fn from(value: Result<T, Box<dyn std::error::Error>>) -> Self {
+        match value {
+            Ok(t) => ApiResponse::success(Some(t), Some("success".to_string())),
+            Err(e) => ApiResponse::error(e.to_string()),
+        }
+    }
+}
 
-// #[derive(Debug, Clone, Serialize, Deserialize)]
-// pub struct Message {
-//     pub ip: Option<String>,
-//     pub r#type: String,
-//     pub msg: String,
-// }
+impl<T: Serialize> From<Result<T, ormlite::Error>> for ApiResponse<T> {
+    fn from(value: Result<T, ormlite::Error>) -> Self {
+        match value {
+            Ok(t) => ApiResponse::success(Some(t), Some("success".to_string())),
+            Err(e) => ApiResponse::error(e.to_string()),
+        }
+    }
+}
 
-// pub async fn test_sqlite_orm(Json(payload): Json<HashMap<String, String>>) -> Json<String> {
-//     Json("🤣".to_string())
-// }
+impl<T: Serialize> ApiResponse<T> {
+    pub fn success(data: Option<T>, msg: Option<String>) -> Self {
+        Self {
+            code: Some(200),
+            data,
+            msg,
+        }
+    }
+    pub fn error(err: String) -> Self {
+        Self {
+            code: Some(500),
+            data: None,
+            msg: Some(err.to_string()),
+        }
+    }
+}
 
-// /*
-// pub async fn handler_web_socket(
-//     ws: WebSocketUpgrade,
-//     req: axum::http::Request<axum::body::Body>,
-// ) -> Response {
-//     let origin: String = req
-//         .headers()
-//         .get("origin")
-//         .unwrap()
-//         .to_str()
-//         .unwrap()
-//         .to_string();
-//     let log_origin = origin.clone();
+pub async fn build_router() -> Router {
+    let cors = CorsLayer::permissive();
+    Router::new()
+        .layer(cors)
+        .route("/", get(hello))
+        .route("/test", get(UserControl::testdb))
+        .layer(logger())
+}
 
-//     ws.on_failed_upgrade(|error| {
-//         tracing::info!("websocket server error: {:?}", error);
-//     })
-//     .on_upgrade(|socket| async move {
-//         tracing::info!(" ip -> {} connected websocket server", &origin);
-//         let (mut sender, mut revicer) = socket.split();
+pub  fn logger(
+) -> TraceLayer<tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>>
+{
+    let trace_layer: TraceLayer<
+        tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>,
+    > = TraceLayer::new_for_http()
+        .make_span_with(tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO))
+        .on_response(tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO));
 
-//         let (tx, mut rx): (
-//             UnboundedSender<axum::extract::ws::Message>,
-//             UnboundedReceiver<axum::extract::ws::Message>,
-//         ) = mpsc::unbounded_channel();
-
-//         let mut websockets = WEBSOCKETS.write().await;
-//         websockets.entry(origin.clone()).or_insert(tx);
-
-//         tokio::spawn(async move {
-//             while let Some(msg) = rx.recv().await {
-//                 if sender.send(msg).await.is_err() {
-//                     tracing::info!("websocket ip -> {:?} disconnected", &origin);
-//                     sender.close().await.unwrap();
-//                     return
-//                 }
-//             }
-//         });
-
-//         while let Ok(Some(msg)) = revicer.try_next().await {
-//             match msg {
-//                 axum::extract::ws::Message::Text(text) => {
-//                     tracing::info!(
-//                         "receiver {} websocket string msg -> {:?}",
-//                         &log_origin,
-//                         text
-//                     );
-//                 }
-//                 axum::extract::ws::Message::Binary(binary) => {
-//                     tracing::info!(
-//                         "receiver {} websocket binary msg -> {:?}",
-//                         &log_origin,
-//                         binary
-//                     );
-//                 }
-//                 axum::extract::ws::Message::Ping(ping) => {
-//                     tracing::info!("receiver {} websocket ping msg -> {:?}", &log_origin, ping);
-//                 }
-//                 axum::extract::ws::Message::Pong(pong) => {
-//                     tracing::info!("receiver {} websocket pong msg -> {:?}", &log_origin, pong);
-//                 }
-//                 axum::extract::ws::Message::Close(close) => {
-//                     tracing::info!(
-//                         "receiver {} websocket close msg -> {:?}",
-//                         &log_origin,
-//                         close
-//                     );
-//                 }
-//             }
-//         }
-//     })
-// } */
-// /*
-// pub async fn info() -> Json<Vec<Client>> {
-//     let clients = CLIENTS.read().unwrap();
-
-//     let clients = clients.clone();
-
-//     let keys: Vec<_> = clients.keys().cloned().collect();
-
-//     let mut clients_json = vec![];
-
-//     for ele in keys {
-//         clients_json.push(Client { ip: ele });
-//     }
-//     Json(clients_json)
-// }
-
-// pub async fn msg(Json(Message { ip, r#type, msg }): Json<Message>) {
-//     tracing::info!(
-//         "send data -> type={:?} data={:?} to addr -> {:?}",
-//         &r#type,
-//         &msg,
-//         &ip
-//     );
-
-//     match ip {
-//         Some(ip) => {
-//             let parse_result = ip.parse::<SocketAddr>();
-//             if let Ok(addr) = parse_result {
-//                 let send = tcp::send_message_to_client(Some(addr), r#type, msg).await;
-//                 tracing::info!("send data result {:?}", send);
-//             }
-//         }
-//         None => {
-//             let send = tcp::send_message_to_client(None, r#type, msg).await;
-//             tracing::info!("send data result {:?}", send);
-//         }
-//     }
-// }
-//  */
+    trace_layer
+}

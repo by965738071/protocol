@@ -1,11 +1,8 @@
-use std::{
-    sync::{Arc, Mutex},
-    time::Duration,
-};
+use std::time::Duration;
 
 use once_cell::sync::OnceCell;
 use ormlite::{
-    sqlite::{Sqlite, SqliteConnectOptions, SqlitePoolOptions},
+    sqlite::{Sqlite, SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions},
     ConnectOptions, Pool,
 };
 use tracing_log::log;
@@ -20,6 +17,10 @@ pub async fn build_pool_orm() -> anyhow::Result<()> {
         .log_slow_statements(log::LevelFilter::Debug, Duration::from_secs(2))
         .busy_timeout(Duration::from_secs(5))
         .filename(db_path)
+        .journal_mode(SqliteJournalMode::Wal)
+        .pragma("synchronous", "off")
+        .pragma("key", "abcdefg")
+      
         .log_statements(log::LevelFilter::Debug);
 
     let sqlite_pool = SqlitePoolOptions::new().connect_lazy_with(connect_options);

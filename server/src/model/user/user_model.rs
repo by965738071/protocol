@@ -2,10 +2,11 @@ use common::dbconfig::DB;
 use ormlite::model::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Model)]
-pub struct User {
+#[derive(Debug, Model, Serialize)]
+#[ormlite(table = "users")]
+pub struct Users {
     #[ormlite(primary_key)]
-    pub user_id: i64,
+    pub user_id: Option<i64>,
     pub user_name: Option<String>,
     pub password: Option<String>,
 }
@@ -16,21 +17,21 @@ pub struct UserReqVo {
     pub password: Option<String>,
 }
 
-impl User {
+impl Users {
     /**
      * 查询所有用户
      */
-    pub async fn find_all() -> anyhow::Result<Vec<User>> {
+    pub async fn find_all() -> anyhow::Result<Vec<Users>> {
         let db = DB.get().unwrap();
-        let users = User::select().fetch_all(db).await?;
+        let users = Users::select().fetch_all(db).await?;
         Ok(users)
     }
     /**
      * 根据user_id 查找用户
      */
-    pub async fn find_by_user_id(user_id: i64) -> anyhow::Result<Option<User>> {
+    pub async fn find_by_user_id(user_id: i64) -> anyhow::Result<Option<Users>> {
         let db = DB.get().unwrap();
-        let user = User::select()
+        let user = Users::select()
             .where_("user_id=?")
             .bind(user_id)
             .fetch_optional(db)
@@ -40,9 +41,9 @@ impl User {
     /**
      * 根据user_name 查找用户
      */
-    pub async fn find_by_user_name(user_name: &str) -> anyhow::Result<Option<User>> {
+    pub async fn find_by_user_name(user_name: &str) -> anyhow::Result<Option<Users>> {
         let db = DB.get().unwrap();
-        let user = User::select()
+        let user = Users::select()
             .where_("user_name=?")
             .bind(user_name)
             .fetch_optional(db)
@@ -53,7 +54,7 @@ impl User {
     /**
      * 添加用户
      */
-    pub async fn add_user(user: User) -> anyhow::Result<User> {
+    pub async fn add_user(user: Users) -> anyhow::Result<Users> {
         let db = DB.get().unwrap();
         let result = user.insert(db).await?;
         Ok(result)
