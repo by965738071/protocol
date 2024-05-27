@@ -1,4 +1,6 @@
 pub mod user;
+pub mod role;
+
 use axum::response::Html;
 
 pub async fn hello() -> Html<&'static str> {

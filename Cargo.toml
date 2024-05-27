@@ -24,7 +24,8 @@ documentation = "gitee.com/by965738071/protocol"
 #http server
 axum = { version = "*", features = ["default", "ws"] }
 axum-extra = {version = "*",features = ["typed-header"]}
-tower-http = { version = "*", features = ["cors", "tracing", "trace"] }
+tower = {version = "*",features = []}
+tower-http = { version = "*", features = ["cors", "tracing", "trace","auth"] }
 jsonwebtoken = {version = "*"}
 # tokio runtime
 tokio = { version = "*", features = ["full"] }

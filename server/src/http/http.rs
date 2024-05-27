@@ -1,6 +1,11 @@
 use serde::Serialize;
-use std::fmt::Debug;
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use std::{fmt::Debug, sync::Arc};
+use tower::{Layer, Service, ServiceBuilder};
+use tower_http::{
+    auth::{AsyncRequireAuthorization, AsyncRequireAuthorizationLayer},
+    cors::CorsLayer,
+    trace::TraceLayer,
+};
 
 use axum::{
     body::Body,
@@ -12,6 +17,43 @@ use axum::{
 
 use crate::model::hello;
 use crate::model::user::user_control::UserControl;
+
+use super::middleware::MyAuth;
+
+pub async fn build_router() -> Router {
+    let cors = CorsLayer::permissive();
+    Router::new()
+        .layer(cors)
+        .route("/", get(hello))
+        .route("/test", get(UserControl::testdb))
+        .layer(auth_middleware())
+        .layer(logger())
+}
+
+pub fn auth_middleware(
+) -> tower::layer::util::Stack<AsyncRequireAuthorizationLayer<MyAuth>, tower::layer::util::Identity>
+{
+    let middleware: tower::layer::util::Stack<
+        AsyncRequireAuthorizationLayer<MyAuth>,
+        tower::layer::util::Identity,
+    > = ServiceBuilder::new()
+        .layer(AsyncRequireAuthorizationLayer::new(MyAuth))
+        .into_inner();
+
+    return middleware;
+}
+
+pub fn logger(
+) -> TraceLayer<tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>>
+{
+    let trace_layer: TraceLayer<
+        tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>,
+    > = TraceLayer::new_for_http()
+        .make_span_with(tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO))
+        .on_response(tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO));
+
+    trace_layer
+}
 
 /// 数据统一返回格式
 #[derive(Debug, Serialize, Default)]
@@ -85,25 +127,4 @@ impl<T: Serialize> ApiResponse<T> {
             msg: Some(err.to_string()),
         }
     }
-}
-
-pub async fn build_router() -> Router {
-    let cors = CorsLayer::permissive();
-    Router::new()
-        .layer(cors)
-        .route("/", get(hello))
-        .route("/test", get(UserControl::testdb))
-        .layer(logger())
-}
-
-pub  fn logger(
-) -> TraceLayer<tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>>
-{
-    let trace_layer: TraceLayer<
-        tower_http::classify::SharedClassifier<tower_http::classify::ServerErrorsAsFailures>,
-    > = TraceLayer::new_for_http()
-        .make_span_with(tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO))
-        .on_response(tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO));
-
-    trace_layer
 }

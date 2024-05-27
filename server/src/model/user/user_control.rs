@@ -3,16 +3,16 @@ use ormlite::{Acquire, Model};
 
 use crate::http::http::ApiResponse;
 
-use super::user_model::{UserReqVo, Users};
+use super::user_model::{UserReqVo, User};
 
 pub struct UserControl {
-    pub user: Users,
+    pub user: User,
 }
 
 impl UserControl {
-    pub async fn testdb() -> ApiResponse<Vec<Users>> {
+    pub async fn testdb() -> ApiResponse<Vec<User>> {
         let db = DB.get().unwrap();
-        let ret = Users::select()
+        let ret = User::select()
             .where_("user_id < ?")
             .bind(1000)
             .fetch_all(db)
