@@ -7,13 +7,13 @@ pub mod model;
 pub mod tcp;
 pub mod websocket;
 
-use axum::{routing::get, Router};
+ 
 
-use crate::{http::http::build_router, model::hello};
+use crate::http::http::build_router;
 
 use common::dbconfig::build_pool_orm;
 use tokio::net::TcpListener;
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+ 
 
 /**
  * TCP server
