@@ -1,11 +1,10 @@
+use axum::{extract::Request, Json};
 use common::dbconfig::DB;
-use ormlite::{Acquire, Model};
+use ormlite::Model;
 
- 
+use crate::http::http::{ApiResponse, Claims};
 
-use crate::http::http::ApiResponse;
-
-use super::user_model::{UserReqVo, User};
+use super::user_model::{LoginRequest, User};
 
 pub struct UserControl {
     pub user: User,
@@ -22,9 +21,15 @@ impl UserControl {
         ApiResponse::from(ret)
     }
 
-    pub async fn login() -> ApiResponse<String> {
-        
-        let token: Result<String, ormlite::Error> = Ok("".to_string());
-        ApiResponse::from(token)
+    pub async fn login(Json(payload): Json<LoginRequest>) -> ApiResponse<String> {
+        if payload.user_name.is_none() || payload.password.is_none() {
+            let result: ApiResponse<String> =ApiResponse::error_code("用户名或密码错误".to_string(), 401);
+            return result;
+        }
+        return ApiResponse::success(Some(String::new()),Some(String::new()))
+    }
+
+    pub async fn test_token(request: Request) {
+        let toek = request.extensions().get::<Claims>();
     }
 }

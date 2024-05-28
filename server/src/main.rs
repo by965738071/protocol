@@ -2,9 +2,7 @@ use common::{appconfig::CONFIG, logconfig::config_tracing_log};
 
 use server::{http_server, tcp_server, websocket_server};
 
-use crate::model::user;
-
-pub mod ffi;
+// pub mod ffi;
 pub mod http;
 
 pub mod model;

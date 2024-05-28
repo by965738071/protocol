@@ -2,7 +2,7 @@ use common::dbconfig::DB;
 use ormlite::model::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Model,Clone, Serialize,Deserialize)]
+#[derive(Debug, Model, Clone, Serialize, Deserialize)]
 #[ormlite(table = "user")]
 pub struct User {
     #[ormlite(primary_key)]
@@ -12,12 +12,18 @@ pub struct User {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct UserReqVo {
+pub struct LoginRequest {
     pub user_name: Option<String>,
     pub password: Option<String>,
 }
 
 impl User {
+    pub async fn login(payload: LoginRequest) -> anyhow::Result<Option<String>> {
+        let user = Self::find_by_user_name(payload.user_name.unwrap().as_str()).await?;
+        if let Some(u) = user {}
+        todo!()
+    }
+
     /**
      * 查询所有用户
      */

@@ -33,6 +33,7 @@ pub async fn build_router() -> Router {
         //.nest_service("/file", service)
         .route("/", get(hello))
         .route("/test", get(UserControl::testdb))
+        .route("/login", get(UserControl::login))
         .layer(
             ServiceBuilder::new()
                 .layer(
@@ -65,7 +66,7 @@ pub async fn build_router() -> Router {
                         }
                     },
                 ))
-                .layer(AsyncRequireAuthorizationLayer::new(MyAuth)),
+                //.layer(AsyncRequireAuthorizationLayer::new(MyAuth)),
         )
 }
 

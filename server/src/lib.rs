@@ -1,5 +1,5 @@
-// pub mod codec;
-pub mod ffi;
+
+// pub mod ffi;
 pub mod http;
 
 pub mod model;
@@ -7,17 +7,15 @@ pub mod model;
 pub mod tcp;
 pub mod websocket;
 
- 
-
 use crate::http::http::build_router;
 
 use common::dbconfig::build_pool_orm;
 use tokio::net::TcpListener;
- 
 
 /**
  * TCP server
  */
+
 pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
     let listener = TcpListener::bind(tcp_addr)
         .await
