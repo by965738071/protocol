@@ -2,7 +2,7 @@ use axum::{extract::Request, Json};
 use common::dbconfig::DB;
 use ormlite::Model;
 
-use crate::http::http::{ApiResponse, Claims};
+use crate::http::middle::{ApiResponse, Claims};
 
 use super::user_model::{LoginRequest, User};
 
@@ -23,10 +23,12 @@ impl UserControl {
 
     pub async fn login(Json(payload): Json<LoginRequest>) -> ApiResponse<String> {
         if payload.user_name.is_none() || payload.password.is_none() {
-            let result: ApiResponse<String> =ApiResponse::error_code("用户名或密码错误".to_string(), 401);
+            let result: ApiResponse<String> =
+                ApiResponse::error_code("用户名或密码错误".to_string(), 401);
             return result;
         }
-        return ApiResponse::success(Some(String::new()),Some(String::new()))
+        let login = User::login(payload).await;
+        ApiResponse::from(login)
     }
 
     pub async fn test_token(request: Request) {

@@ -1,6 +1,9 @@
 use common::dbconfig::DB;
+use jsonwebtoken::{EncodingKey, Header};
 use ormlite::model::*;
 use serde::{Deserialize, Serialize};
+
+use crate::http::middle::Claims;
 
 #[derive(Debug, Model, Clone, Serialize, Deserialize)]
 #[ormlite(table = "user")]
@@ -18,10 +21,27 @@ pub struct LoginRequest {
 }
 
 impl User {
-    pub async fn login(payload: LoginRequest) -> anyhow::Result<Option<String>> {
+    pub async fn login(payload: LoginRequest) -> anyhow::Result<String> {
         let user = Self::find_by_user_name(payload.user_name.unwrap().as_str()).await?;
-        if let Some(u) = user {}
-        todo!()
+        if let Some(u) = user {
+            if u.password.eq(&payload.password) {
+                let claims = Claims {
+                    user: u,
+                    roles: None,
+                    exp: None,
+                };
+
+                let token = jsonwebtoken::encode(
+                    &Header::default(),
+                    &claims,
+                    &EncodingKey::from_secret(b"secret"),
+                )?;
+                return Ok(token);
+            }
+            anyhow::bail!("用户名或密码错误")
+        } else {
+            anyhow::bail!("用户名或密码错误")
+        }
     }
 
     /**

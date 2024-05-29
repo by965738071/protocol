@@ -1,8 +1,20 @@
+use axum::error_handling::HandleErrorLayer;
+use axum::http::{Method, Response, Uri};
+use axum::routing::post;
+use axum::BoxError;
+
 use jsonwebtoken::{DecodingKey, Validation};
+
 use serde::{Deserialize, Serialize};
+use tower::retry::Policy;
+
+use core::panic;
+use std::any::Any;
 use std::pin::Pin;
 use std::{fmt::Debug, time::Duration};
 use tower::ServiceBuilder;
+
+use tower_http::catch_panic::CatchPanicLayer;
 use tower_http::{
     auth::AsyncRequireAuthorizationLayer,
     compression::CompressionLayer,
@@ -20,7 +32,7 @@ use crate::model::{role::role_model::Role, user::user_model::User};
 use axum::{
     body::Body,
     http::{header, HeaderName, HeaderValue, Request, StatusCode},
-    response::{IntoResponse, Response},
+    response::IntoResponse,
     routing::get,
     Router,
 };
@@ -33,48 +45,67 @@ pub async fn build_router() -> Router {
         //.nest_service("/file", service)
         .route("/", get(hello))
         .route("/test", get(UserControl::testdb))
-        .route("/login", get(UserControl::login))
+        .route("/login", post(UserControl::login))
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(
+                    tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO),
+                )
+                .on_response(
+                    tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO),
+                ),
+        )
+        .layer(CompressionLayer::new())
+        .layer(TimeoutLayer::new(Duration::new(1, 0)))
+        .layer(SetRequestIdLayer::new(
+            HeaderName::from_static("x-request-id"),
+            MakeRequestUuid,
+        ))
+        .layer(CorsLayer::permissive())
+        .layer(AsyncRequireAuthorizationLayer::new(MyAuth))
         .layer(
             ServiceBuilder::new()
-                .layer(
-                    TraceLayer::new_for_http()
-                        .make_span_with(
-                            tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO),
-                        )
-                        .on_response(
-                            tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO),
-                        ),
-                )
-                .layer(CompressionLayer::new())
-                .layer(TimeoutLayer::new(Duration::new(0, 200000)))
-                .layer(SetRequestIdLayer::new(
-                    HeaderName::from_static("x-request-id"),
-                    MakeRequestUuid,
-                ))
-                .layer(CorsLayer::permissive())
-                .layer(AsyncRequireAuthorizationLayer::new(
-                    |request: Request<Body>| async move {
-                        let url = request.uri().to_string();
-                        if url.eq("/login") || url.eq("/") {
-                            Ok(request)
-                        } else {
-                            let unauthorized_response = Response::builder()
-                                .status(StatusCode::UNAUTHORIZED)
-                                .body(Body::empty())
-                                .unwrap();
-                            Err(unauthorized_response)
-                        }
-                    },
-                ))
-                //.layer(AsyncRequireAuthorizationLayer::new(MyAuth)),
+                .layer(HandleErrorLayer::new(error_handler))
+                .timeout(Duration::from_secs(10)),
         )
+        .layer(CatchPanicLayer::custom(panic_handler))
+}
+
+async fn error_handler(method: Method, uri: Uri, error: BoxError) -> impl IntoResponse {
+    tracing::error!(" method:{} ,uri:{} ,server error: {:?}", method, uri, error);
+    let response: ApiResponse<()> = ApiResponse::error(error.to_string());
+    response
+}
+
+fn panic_handler(err: Box<dyn Any + Send + 'static>) -> Response<Body> {
+    let details = if let Some(s) = err.downcast_ref::<String>() {
+        s.clone()
+    } else if let Some(s) = err.downcast_ref::<&str>() {
+        s.to_string()
+    } else {
+        "Unknown panic message".to_string()
+    };
+
+    let body = serde_json::json!({
+        "error": {
+            "kind": "panic",
+            "details": details,
+        }
+    });
+    let body = serde_json::to_string(&body).unwrap();
+
+    Response::builder()
+        .status(StatusCode::INTERNAL_SERVER_ERROR)
+        .header(header::CONTENT_TYPE, "application/json;charset=utf8")
+        .body(Body::new(body))
+        .unwrap()
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct Claims {
-    user: User,
-    roles: Vec<Role>,
-    exp: i64,
+    pub user: User,
+    pub roles: Option<Vec<Role>>,
+    pub exp: Option<i64>,
 }
 
 /**
@@ -95,7 +126,10 @@ where
 
     fn authorize(&mut self, mut request: Request<B>) -> Self::Future {
         Box::pin(async move {
-            println!("request uri = {}", &request.uri().to_string());
+            let url_path = request.uri().path();
+            if url_path.eq("/login") || url_path.eq("/") {
+                return Ok(request);
+            }
             let token = request
                 .headers()
                 .get(header::AUTHORIZATION)
@@ -120,7 +154,7 @@ where
                         ApiResponse::error_code(err.to_string(), StatusCode::UNAUTHORIZED.as_u16());
                     let json = serde_json::to_string(&api_response);
                     let unauthorized_response = Response::builder()
-                        .header("content-type", "application/json;charset=utf8")
+                        .header(header::CONTENT_TYPE, "application/json;charset=utf8")
                         .status(StatusCode::UNAUTHORIZED)
                         .body(Body::new(json.unwrap()))
                         .unwrap();
@@ -146,7 +180,7 @@ impl<T> IntoResponse for ApiResponse<T>
 where
     T: Serialize + Send + Sync + Debug + 'static,
 {
-    fn into_response(self) -> Response {
+    fn into_response(self) -> axum::response::Response {
         let data = Self {
             code: self.code,
             data: self.data,
@@ -173,8 +207,17 @@ where
     }
 }
 
-impl<T: Serialize> From<Result<T, Box<dyn std::error::Error>>> for ApiResponse<T> {
-    fn from(value: Result<T, Box<dyn std::error::Error>>) -> Self {
+impl<T: Serialize> From<Result<T, ApiError>> for ApiResponse<T> {
+    fn from(value: Result<T, ApiError>) -> Self {
+        match value {
+            Ok(t) => ApiResponse::success(Some(t), Some("success".to_string())),
+            Err(e) => ApiResponse::error(e.0.to_string()),
+        }
+    }
+}
+
+impl<T: Serialize> From<anyhow::Result<T>> for ApiResponse<T> {
+    fn from(value: anyhow::Result<T>) -> Self {
         match value {
             Ok(t) => ApiResponse::success(Some(t), Some("success".to_string())),
             Err(e) => ApiResponse::error(e.to_string()),
@@ -188,6 +231,16 @@ impl<T: Serialize> From<Result<T, ormlite::Error>> for ApiResponse<T> {
             Ok(t) => ApiResponse::success(Some(t), Some("success".to_string())),
             Err(e) => ApiResponse::error(e.to_string()),
         }
+    }
+}
+
+impl<T: Debug> std::fmt::Display for ApiResponse<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "data:{:?},code:{:?},msg:{:?}",
+            self.data, self.code, self.msg
+        )
     }
 }
 
@@ -212,5 +265,35 @@ impl<T: Serialize> ApiResponse<T> {
             data: None,
             msg: Some(err.to_string()),
         }
+    }
+}
+
+pub struct ApiError(pub anyhow::Error);
+
+impl IntoResponse for ApiError {
+    fn into_response(self) -> axum::response::Response {
+        let resposne = ApiResponse {
+            code: Some(400),
+            data: Some(()),
+            msg: Some(self.0.to_string()),
+        };
+
+        Response::builder()
+            .status(StatusCode::BAD_REQUEST)
+            .header(
+                header::CONTENT_TYPE,
+                header::HeaderValue::from_static("application/json;charset=utf8"),
+            )
+            .body(Body::new(serde_json::to_string(&resposne).unwrap()))
+            .unwrap()
+    }
+}
+
+impl<E> From<E> for ApiError
+where
+    E: Into<anyhow::Error>,
+{
+    fn from(err: E) -> Self {
+        Self(err.into())
     }
 }
