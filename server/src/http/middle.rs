@@ -6,9 +6,6 @@ use axum::BoxError;
 use jsonwebtoken::{DecodingKey, Validation};
 
 use serde::{Deserialize, Serialize};
-use tower::retry::Policy;
-
-use core::panic;
 use std::any::Any;
 use std::pin::Pin;
 use std::{fmt::Debug, time::Duration};
@@ -46,6 +43,7 @@ pub async fn build_router() -> Router {
         .route("/", get(hello))
         .route("/test", get(UserControl::testdb))
         .route("/login", post(UserControl::login))
+        .route("/test_token", get(UserControl::test_token))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(
@@ -105,7 +103,7 @@ fn panic_handler(err: Box<dyn Any + Send + 'static>) -> Response<Body> {
 pub struct Claims {
     pub user: User,
     pub roles: Option<Vec<Role>>,
-    pub exp: Option<i64>,
+    pub exp: Option<usize>,
 }
 
 /**
@@ -146,7 +144,7 @@ where
 
             match token_data {
                 Ok(cliams) => {
-                    request.extensions_mut().insert(cliams);
+                    request.extensions_mut().insert(cliams.claims);
                     Ok(request)
                 }
                 Err(err) => {

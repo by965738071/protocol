@@ -28,7 +28,7 @@ impl User {
                 let claims = Claims {
                     user: u,
                     roles: None,
-                    exp: None,
+                    exp: Some(1748523690),
                 };
 
                 let token = jsonwebtoken::encode(

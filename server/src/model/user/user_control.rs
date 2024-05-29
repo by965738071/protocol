@@ -11,6 +11,7 @@ pub struct UserControl {
 }
 
 impl UserControl {
+    /// test db
     pub async fn testdb() -> ApiResponse<Vec<User>> {
         let db = DB.get().unwrap();
         let ret = User::select()
@@ -20,7 +21,7 @@ impl UserControl {
             .await;
         ApiResponse::from(ret)
     }
-
+    /// 登录接口
     pub async fn login(Json(payload): Json<LoginRequest>) -> ApiResponse<String> {
         if payload.user_name.is_none() || payload.password.is_none() {
             let result: ApiResponse<String> =
@@ -32,6 +33,7 @@ impl UserControl {
     }
 
     pub async fn test_token(request: Request) {
-        let toek = request.extensions().get::<Claims>();
+        let token = request.extensions().get::<Claims>();
+        println!("token = {:?}", token);
     }
 }

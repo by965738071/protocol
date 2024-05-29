@@ -13,7 +13,7 @@ documentation.workspace = true
 tokio = { workspace = true }
 tokio-tungstenite = { workspace = true }
 axum = { workspace = true }
-axum-extra = { workspce = true }
+#axum-extra = { workspce = true }
 tower = { workspace = true }
 tower-http = { workspace = true }
 jsonwebtoken = { workspace = true }
@@ -50,3 +50,4 @@ ormlite = { workspace = true }
 [features]
 ws = []
 http = []
+tcp = []
