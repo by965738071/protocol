@@ -6,9 +6,9 @@ use axum::BoxError;
 use jsonwebtoken::{DecodingKey, Validation};
 
 use serde::{Deserialize, Serialize};
-use tower::retry::Policy;
 
-use core::panic;
+use tower_http::services::ServeDir;
+
 use std::any::Any;
 use std::pin::Pin;
 use std::{fmt::Debug, time::Duration};
@@ -42,8 +42,10 @@ use crate::model::user::user_control::UserControl;
 
 pub async fn build_router() -> Router {
     Router::new()
-        .nest_service("/file", ServeDir::new("F:\\bxb\\other\\embedded\\protocol\\egui-ui\\pkg"))
-
+        .nest_service(
+            "/file",
+            ServeDir::new("F:\\bxb\\other\\embedded\\protocol\\egui-ui\\pkg"),
+        )
         .route("/", get(hello))
         .route("/test", get(UserControl::testdb))
         .route("/login", post(UserControl::login))
