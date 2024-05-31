@@ -2,16 +2,16 @@
 #![windows_subsystem = "windows"]
 
 use app::Dashboard;
-use eframe::egui;
 use egui_modal::Modal;
-
+use wasm_bindgen::prelude::wasm_bindgen;
 mod app;
 mod components;
-
+/*
+#[cfg(not(target_arch = "wasm32"))]
 fn main() -> Result<(), eframe::Error> {
     let viewport = egui::ViewportBuilder::default()
         .with_title("Dashboard Template")
-        .with_min_inner_size([800.0, 400.0]);
+        .with_min_inner_size([1500.0, 800.0]);
 
     let _ = eframe::run_native(
         &format!("Dashboard v{}", "0.01"),
@@ -42,6 +42,63 @@ fn main() -> Result<(), eframe::Error> {
             Box::new(MyApp::new(cc))
         }),
     ) */
+} */
+
+#[derive(Clone)]
+#[wasm_bindgen]
+pub struct WebHandle {
+    runner: eframe::WebRunner,
+}
+
+#[wasm_bindgen]
+impl WebHandle {
+    /// Installs a panic hook, then returns.
+    #[allow(clippy::new_without_default)]
+    #[wasm_bindgen(constructor)]
+    pub fn new() -> Self {
+  
+        eframe::WebLogger::init(log::LevelFilter::Debug).ok();
+
+        Self {
+            runner: eframe::WebRunner::new(),
+        }
+    }
+
+    /// Call this once from JavaScript to start your app.
+    #[wasm_bindgen]
+    pub async fn start(&self, canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
+        self.runner
+            .start(
+                canvas_id,
+                eframe::WebOptions::default(),
+                Box::new(|cc| Box::new(Dashboard::new(cc))),
+            )
+            .await
+    }
+
+    // The following are optional:
+
+    /// Shut down eframe and clean up resources.
+    #[wasm_bindgen]
+    pub fn destroy(&self) {
+        self.runner.destroy();
+    }
+
+    /// The JavaScript can check whether or not your app has crashed:
+    #[wasm_bindgen]
+    pub fn has_panicked(&self) -> bool {
+        self.runner.has_panicked()
+    }
+
+    #[wasm_bindgen]
+    pub fn panic_message(&self) -> Option<String> {
+        self.runner.panic_summary().map(|s| s.message())
+    }
+
+    #[wasm_bindgen]
+    pub fn panic_callstack(&self) -> Option<String> {
+        self.runner.panic_summary().map(|s| s.callstack())
+    }
 }
 
 //导航枚举

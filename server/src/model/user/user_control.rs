@@ -25,7 +25,7 @@ impl UserControl {
     pub async fn login(Json(payload): Json<LoginRequest>) -> ApiResponse<String> {
         if payload.user_name.is_none() || payload.password.is_none() {
             let result: ApiResponse<String> =
-                ApiResponse::error_code("用户名或密码错误".to_string(), 401);
+                ApiResponse::error_code("user_name or passowrd error ".to_string(), 401);
             return result;
         }
         let login = User::login(payload).await;

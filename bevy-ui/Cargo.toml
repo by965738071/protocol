@@ -1,0 +1,11 @@
+[package]
+name = "bevy-ui"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+keywords.workspace = true
+documentation.workspace = true
+
+[dependencies]
+bevy = { workspace = true }

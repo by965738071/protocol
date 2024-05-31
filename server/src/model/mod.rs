@@ -1,5 +1,5 @@
-pub mod user;
 pub mod role;
+pub mod user;
 
 use axum::response::Html;
 
