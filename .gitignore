@@ -1,4 +1,7 @@
 /target
+*pkg/*
+/egui-ui/pkg/*
+/egui-ui/pkg
 .log
 .vscode
 /server/target

@@ -1,14 +1,6 @@
 [workspace]
 resolver = "2"
-members = [
-    "dioxus-ui",
-    "common",
-    "fltk",
-    "server",
-    "macros",
-    "egui-ui",
-    "tauri-ui",
-]
+members = ["common", "server", "macros", "egui-ui", "tauri-ui", "bevy-ui"]
 default-members = ["server"]
 
 [workspace.package]
@@ -23,10 +15,10 @@ documentation = "gitee.com/by965738071/protocol"
 [workspace.dependencies]
 #http server
 axum = { version = "*", features = ["default", "ws"] }
-axum-extra = {version = "*",features = ["typed-header"]}
-tower = {version = "*",features = ["full"]}
+axum-extra = { version = "*", features = ["typed-header"] }
+tower = { version = "*", features = ["full"] }
 tower-http = { version = "*", features = ["full"] }
-jsonwebtoken = {version = "*"}
+jsonwebtoken = { version = "*" }
 # tokio runtime
 tokio = { version = "*", features = ["full"] }
 tokio-stream = { version = "*" }
@@ -79,42 +71,39 @@ syn = { version = "*", features = ["full"] }
 image = { version = "*", features = ["default-formats"] }
 
 #uuid
-uuid = { version = "*", features = ["v4"] }
+uuid = { version = "*", features = ["v4","js"] }
 
 
-#gui
-eframe = { version = "*", features = ["default", "serde"] }
-egui_extras = { version = "*", features = ["all_loaders"] }
+eframe = { version = "*", features = [
+    "default",
+    "serde",
+    "accesskit",
+    "default_fonts",
+    "glow",
+    "persistence",
+] }
+egui = { version = "*", features = ["default", "log", "serde"] }
+egui_glow = { version = "*", features = [] }
+egui_extras = { version = "*", features = [] }
 egui-modal = { version = "*" }
 egui_file = { version = "*" }
 egui-toast = { version = "*" }
 egui-aesthetix = { version = "0.2", features = ["all_themes"] }
-
-#dioxus
-dioxus = { version = "*", features = ["router", "mobile", "desktop"] }
-
-
-#slint
-slint = { version = "*" }
-
+wasm-bindgen = {version = "*"}
+wasm-bindgen-futures = {version = "*",features = []}
 
 #tauri
 tauri = { version = "2.0.0-beta", features = [] }
 tauri-plugin-shell = "2.0.0-beta"
 
-#orm
-# sea-orm = { version = "*", features = [
-#     "sqlx-sqlite",
-#     "runtime-tokio-native-tls",
-#     "macros",
+#[bevy]
+bevy = { version = "*", features = ["default"] }
 
-#     "debug-print",
-# ] }
-ormlite = {version = "*",features = ["chrono","sqlite"]}
+ormlite = { version = "*", features = ["chrono", "sqlite"] }
 
 
 [profile.release]
-opt-level = "s"
+opt-level = "s"   #gui
 lto = true
 strip = true
 codegen-units = 1

@@ -6,9 +6,7 @@ use axum::BoxError;
 use jsonwebtoken::{DecodingKey, Validation};
 
 use serde::{Deserialize, Serialize};
-use tower::retry::Policy;
-
-use core::panic;
+use tower_http::services::{ServeDir, ServeFile};
 use std::any::Any;
 use std::pin::Pin;
 use std::{fmt::Debug, time::Duration};
@@ -42,10 +40,12 @@ use crate::model::user::user_control::UserControl;
 
 pub async fn build_router() -> Router {
     Router::new()
-        //.nest_service("/file", service)
+        .nest_service("/file", ServeDir::new("F:\\bxb\\other\\embedded\\protocol\\egui-ui\\pkg"))
+
         .route("/", get(hello))
         .route("/test", get(UserControl::testdb))
         .route("/login", post(UserControl::login))
+        .route("/test_token", get(UserControl::test_token))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(
@@ -105,7 +105,7 @@ fn panic_handler(err: Box<dyn Any + Send + 'static>) -> Response<Body> {
 pub struct Claims {
     pub user: User,
     pub roles: Option<Vec<Role>>,
-    pub exp: Option<i64>,
+    pub exp: Option<usize>,
 }
 
 /**
@@ -127,7 +127,7 @@ where
     fn authorize(&mut self, mut request: Request<B>) -> Self::Future {
         Box::pin(async move {
             let url_path = request.uri().path();
-            if url_path.eq("/login") || url_path.eq("/") {
+            if url_path.eq("/login") || url_path.eq("/") || url_path.starts_with("/file") {
                 return Ok(request);
             }
             let token = request
@@ -146,7 +146,7 @@ where
 
             match token_data {
                 Ok(cliams) => {
-                    request.extensions_mut().insert(cliams);
+                    request.extensions_mut().insert(cliams.claims);
                     Ok(request)
                 }
                 Err(err) => {

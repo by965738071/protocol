@@ -6,7 +6,7 @@ use server::{http_server, tcp_server, websocket_server};
 pub mod http;
 
 pub mod model;
-
+pub mod keyboard;
 pub mod tcp;
 pub mod websocket;
 

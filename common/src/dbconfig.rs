@@ -20,7 +20,6 @@ pub async fn build_pool_orm() -> anyhow::Result<()> {
         .journal_mode(SqliteJournalMode::Wal)
         .pragma("synchronous", "off")
         .pragma("key", "abcdefg")
-      
         .log_statements(log::LevelFilter::Debug);
 
     let sqlite_pool = SqlitePoolOptions::new().connect_lazy_with(connect_options);
