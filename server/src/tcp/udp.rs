@@ -4,7 +4,7 @@
 //     let socket = UdpSocket::bind(addr).await?;
 
 //     socket.set_broadcast(true)?;
-//     tracing::info!("udp server running on {}",&addr);
+//     log::debug!("udp server running on {}",&addr);
 
 //     loop {
 //         let mut buf = [0; 1024];

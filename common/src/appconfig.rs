@@ -26,6 +26,13 @@ pub struct ServerConfig {
     pub http: String,
     pub ws: String,
     pub udp: String,
+    pub token: TokenConfig,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TokenConfig {
+    pub expire: i64,
+    pub secret: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

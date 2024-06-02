@@ -3,7 +3,7 @@ name = "egui-ui"
 version.workspace = true
 authors.workspace = true
 edition.workspace = true
-description.workspace = true
+#description.workspace = true
 keywords.workspace = true
 documentation.workspace = true
 
@@ -35,3 +35,6 @@ log = { workspace = true }
 
 [lib]
 crate-type = ["cdylib"]
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

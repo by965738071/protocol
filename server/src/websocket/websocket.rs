@@ -1,6 +1,7 @@
 use std::{collections::HashMap, net::SocketAddr};
 
 use futures::{SinkExt, StreamExt, TryStreamExt};
+use log::debug;
 use once_cell::sync::Lazy;
 use tokio::{
     net::TcpStream,
@@ -26,12 +27,12 @@ pub struct Websocket {}
 impl Websocket {
     pub async fn accept_connection(stream: TcpStream, addr: SocketAddr) -> anyhow::Result<()> {
         let callback = |req: &Request, response: Response| {
-            /* info!("Received a new ws handshake");
-                       info!("The request's path is: {}", req.uri().path());
-                       info!("The request's headers are:");
+            /* debug!("Received a new ws handshake");
+                       debug!("The request's path is: {}", req.uri().path());
+                       debug!("The request's headers are:");
 
                        for (ref header, _value) in req.headers() {
-                           info!("* {}: {:?}", header, _value);
+                           debug!("* {}: {:?}", header, _value);
                        }
             */
             /* let headers = response.headers_mut();
@@ -56,7 +57,7 @@ impl Websocket {
             while let Some(msg) = rx.recv().await {
                 match socket_writer.send(msg).await {
                     Ok(()) => {
-                        tracing::info!("websocket ip -> {:?} send msg  success", &addr);
+                        log::debug!("websocket ip -> {:?} send msg  success", &addr);
                     }
                     Err(err) => {
                         tracing::error!("send websocket msg error {}", err);
@@ -89,6 +90,6 @@ pub async fn send_msg(msg: &str) -> anyhow::Result<()> {
 
 pub async fn handle_msg(msg: Message) {
     if msg.is_text() || msg.is_binary() {
-        info!("websocket server receive message -> {:?}", &msg);
+        log::debug!("websocket server receive message -> {:?}", &msg);
     }
 }

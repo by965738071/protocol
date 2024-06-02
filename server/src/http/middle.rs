@@ -2,6 +2,7 @@ use axum::error_handling::HandleErrorLayer;
 use axum::http::{Method, Response, Uri};
 use axum::routing::post;
 use axum::BoxError;
+use common::appconfig::CONFIG;
 
 use jsonwebtoken::{DecodingKey, Validation};
 
@@ -37,26 +38,26 @@ use axum::{
     Router,
 };
 
-use crate::model::hello;
 use crate::model::user::user_control::UserControl;
 
 pub async fn build_router() -> Router {
+    let env = std::env::current_dir().unwrap();
+    println!("{}", env.as_path().to_str().unwrap());
+    let path = format!("{}\\egui-ui", &env.as_path().to_str().unwrap());
+    println!("path = {:?}", path);
     Router::new()
-        .nest_service(
-            "/file",
-            ServeDir::new("F:\\bxb\\other\\embedded\\protocol\\egui-ui\\pkg"),
-        )
-        .route("/", get(hello))
-        .route("/test", get(UserControl::testdb))
+        .nest_service("/file", ServeDir::new(path))
+        .route("/", get("hello"))
         .route("/login", post(UserControl::login))
-        .route("/test_token", get(UserControl::test_token))
+        .route("/add_user", post(UserControl::add_user))
+        .route("/find_page", post(UserControl::find_page))
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(
-                    tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO),
+                    tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::TRACE),
                 )
                 .on_response(
-                    tower_http::trace::DefaultOnResponse::new().level(tracing::Level::INFO),
+                    tower_http::trace::DefaultOnResponse::new().level(tracing::Level::TRACE),
                 ),
         )
         .layer(CompressionLayer::new())
@@ -130,6 +131,7 @@ where
 
     fn authorize(&mut self, mut request: Request<B>) -> Self::Future {
         Box::pin(async move {
+            let secret = &CONFIG.server.token.secret;
             let url_path = request.uri().path();
             if url_path.eq("/login") || url_path.eq("/") || url_path.starts_with("/file") {
                 return Ok(request);
@@ -144,7 +146,7 @@ where
             //decode token
             let token_data = jsonwebtoken::decode::<Claims>(
                 token,
-                &DecodingKey::from_secret(b"secret"),
+                &DecodingKey::from_secret(secret.as_bytes()),
                 &Validation::default(),
             );
 

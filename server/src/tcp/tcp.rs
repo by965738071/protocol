@@ -46,7 +46,7 @@ impl Server {
         addr: SocketAddr,
     ) -> anyhow::Result<()> {
         tokio::spawn(async move {
-            tracing::info!("ip -> {} connected to server", addr);
+            log::debug!("ip -> {} connected to server", addr);
 
             let (stream_reader, stream_writer) = stream.into_split();
             let mut framed_reader = FramedRead::new(stream_reader, LinesCodec::new());
@@ -72,22 +72,22 @@ impl Server {
                                                Ok(data) => {
                                                    match data {
                                                        Some(data) =>{
-                                                           tracing::info!("ip -> {} received tcp message: ->{:?}", addr,&data);
+                                                           log::debug!("ip -> {} received tcp message: ->{:?}", addr,&data);
                                                            handler_revice_msg(addr,data).await;
                                                            //framed_writer.send(&data).await;
 
                                                        },
                                                        None => {
-                                                           tracing::info!("ip -> {} disconnected server ", addr);
+                                                           log::debug!("ip -> {} disconnected server ", addr);
                                                            let mut write_clients = TCPCLIENTS.write().unwrap();
                                                            write_clients.remove(&addr.to_string());
-                                                           tracing::info!("ip -> {} by removed", addr);
+                                                           log::debug!("ip -> {} by removed", addr);
                                                            break;
                                                        }
                                                    }
                                                },
                                                Err(err) => {
-                                                   tracing::info!("ip -> {} error {}", addr, err);
+                                                   log::debug!("ip -> {} error {}", addr, err);
 
                                                }
                                            }
@@ -96,10 +96,10 @@ impl Server {
                                    result1 = http_rx.recv() => {
                                        match result1 {
                                            Some(data) => {
-                                               tracing::info!("ip -> {} received http message -> {}", addr,data);
+                                               log::debug!("ip -> {} received http message -> {}", addr,data);
 
                                                 if let Err(e) = framed_writer.send(&data).await {
-                                                                    tracing::info!("ip-> {} send message ->{} error -> {}", addr, &data, e);
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, &data, e);
                                                        }
                                                /* let hex_ret = hex::decode(&data) ;
                                                match hex_ret {
@@ -109,21 +109,21 @@ impl Server {
                                                        match msg {
                                                            Ok(msg) => {
                                                                 if let Err(e) = framed_writer.send(msg).await {
-                                                                    tracing::info!("ip-> {} send message ->{} error -> {}", addr, data, e);
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
                                                                 }
                                                             },
                                                             Err(e) => {
-                                                               tracing::info!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                                               log::debug!("ip-> {} send message ->{} error -> {}", addr, (data), e);
                                                            }
                                                        }
 
                                                        if let Err(e) = framed_writer.send(ret).await {
-                                                                    tracing::info!("ip-> {} send message ->{} error -> {}", addr, data, e);
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
                                                        }
 
                                                    },
                                                    Err(err) => {
-                                                       tracing::info!("ip -> {} hex decode data error {}",addr,err);
+                                                       log::debug!("ip -> {} hex decode data error {}",addr,err);
                                                    }
                                                }
                 */
@@ -132,7 +132,7 @@ impl Server {
 
                                            },
                                            None => {
-                                               tracing::info!("No data received, waiting...");
+                                               log::debug!("No data received, waiting...");
                                            }
                                        }
                                    }
@@ -158,14 +158,14 @@ pub async fn send_message_to_client(
         if let Some(cli) = client {
             match cli.write_tx.send(message) {
                 Ok(_) => {
-                    tracing::info!("ip -> {} send  addr msg success ", addr);
+                    log::debug!("ip -> {} send  addr msg success ", addr);
                 }
                 Err(e) => {
-                    tracing::info!("ip -> {} send msg  addr error  {}", addr, e);
+                    log::debug!("ip -> {} send msg  addr error  {}", addr, e);
                 }
             }
         } else {
-            tracing::info!("ip -> {} get client not found from cache pool", addr);
+            log::debug!("ip -> {} get client not found from cache pool", addr);
         }
     } else {
         for (key, client) in clients {
@@ -173,10 +173,10 @@ pub async fn send_message_to_client(
 
             match send_result {
                 Ok(_) => {
-                    tracing::info!("ip -> {} send msg success ", key);
+                    log::debug!("ip -> {} send msg success ", key);
                 }
                 Err(e) => {
-                    tracing::info!("ip -> {} send msg error  {}", key, e);
+                    log::debug!("ip -> {} send msg error  {}", key, e);
                 }
             }
         }

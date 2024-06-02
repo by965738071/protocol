@@ -100,7 +100,7 @@ tauri-plugin-shell = "2.0.0-beta"
 bevy = { version = "*", features = ["default"] }
 
 ormlite = { version = "*", features = ["chrono", "sqlite"] }
-
+sqlx= {version = "*",features = ["sqlite","runtime-tokio-rustls"]}
 
 [profile.release]
 opt-level = "s"   #gui

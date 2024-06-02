@@ -40,13 +40,13 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
 
     let (console_appender, guard1) = tracing_appender::non_blocking(std::io::stdout());
 
-    /* let fmt_layer = tracing_subscriber::fmt::layer()
-    .with_timer(timer.clone())
-    .with_target(false)
-    .with_writer(console_appender)
-    .with_ansi(true)
-    .json()
-    .with_filter(tracing_subscriber::filter::LevelFilter::INFO); */
+    let fmt_layer = tracing_subscriber::fmt::layer()
+        .with_timer(timer.clone())
+        .with_target(false)
+        .with_writer(console_appender)
+        .with_ansi(true)
+        .json()
+        .with_filter(tracing_subscriber::filter::LevelFilter::TRACE);
 
     let file_appender = tracing_appender::rolling::daily(&log_config.path, &log_config.name);
 
@@ -57,10 +57,16 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
         .with_ansi(true)
         .with_writer(no_blocking)
         .json()
-        .with_filter(tracing_subscriber::filter::LevelFilter::INFO);
+        .with_filter(tracing_subscriber::filter::LevelFilter::TRACE);
 
-    // Registry::default().with(fmt_layer).with(file_layer).init();
-    Registry::default().with(file_layer).init();
+        // let subscriber = tracing_subscriber::registry()
+        // .with(fmt_layer)
+        // .with(file_layer);
+
+    // tracing::subscriber::set_global_default(subscriber)?;
+
+
+    Registry::default().with(fmt_layer).with(file_layer).init();
 
     Ok((guard1, guard))
 }

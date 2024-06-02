@@ -53,7 +53,7 @@ pub fn native_set_callback(env: JNIEnv, _obj: jobject, callback: jobject) {
 
     // 添加到全局缓存
     let jni_callback_ret = JNI_CALLBACK.set(Mutex::new(Some(callback)));
-    info!("jni callback ret : {:?}", jni_callback_ret);
+    debug!("jni callback ret : {:?}", jni_callback_ret);
     //  let mut ptr_fn = JNI_CALLBACK.lock().unwrap();
     // *ptr_fn = Some(callback);
 }
@@ -67,10 +67,10 @@ pub fn call_java_callback(state: String) {
         let args: &[JValue] = &[(&message).into()];
         match env.call_method(obj, "onStateChanged", "(Ljava/lang/String;)V", args) {
             Ok(jvalue) => {
-                info!("callback succeed: {:?}", jvalue);
+                debug!("callback succeed: {:?}", jvalue);
             }
             Err(e) => {
-                info!("callback failed : {:?}", e);
+                debug!("callback failed : {:?}", e);
             }
         }
     });
@@ -102,15 +102,15 @@ where
             // 检查回调是否发生异常, 如果有异常发生,则打印并清空
             if let Ok(true) = env.exception_check() {
                 let a = env.exception_describe();
-                info!("a = {:?}", a);
+                debug!("a = {:?}", a);
                 let b = env.exception_clear();
-                info!("b = {:?}", b);
+                debug!("b = {:?}", b);
                 let c = env.throw_new("java/lang/Exception", "JNI抛出的异常！");
-                info!("c = {:?}", c);
+                debug!("c = {:?}", c);
             }
         }
         Err(e) => {
-            info!("jvm attach_current_thread failed: {:?}", e);
+            debug!("jvm attach_current_thread failed: {:?}", e);
         }
     }
 }
@@ -120,22 +120,22 @@ pub fn register_natives(jvm: &JavaVM, class_name: &str, methods: &[NativeMethod]
     let jni_version = env.get_version().unwrap();
     let version: jint = jni_version.into();
 
-    info!("JNI Version : {:#?} ", jni_version);
+    debug!("JNI Version : {:#?} ", jni_version);
 
     let clazz = match env.find_class(class_name) {
         Ok(clazz) => clazz,
         Err(e) => {
-            info!("java class not found : {:?}", e);
+            debug!("java class not found : {:?}", e);
             return JNI_ERR;
         }
     };
     let result = env.register_native_methods(clazz, methods);
 
     if result.is_ok() {
-        info!("register_natives : succeed");
+        debug!("register_natives : succeed");
         version
     } else {
-        info!("register_natives : failed ");
+        debug!("register_natives : failed ");
         JNI_ERR
     }
 }

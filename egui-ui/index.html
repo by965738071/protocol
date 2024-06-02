@@ -8,16 +8,27 @@
 </head>
 
 <style>
-  html, body { height: 100%; width: 100% }
+    html,
+    body {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        height: 100%;
+        width: 100%;
+        background-color: green;
+        overflow-x :hidden;
+        overflow-y :hidden;
+  
+    }
 </style>
 
 <body>
-    <canvas id="myCanvas"   >
+    <canvas id="myCanvas">
     </canvas>
 </body>
 <script type="module">
     ; (async () => {
-        const { default: initSync, WebHandle } = await import('./egui_ui.js')
+        const { default: initSync, WebHandle } = await import('./pkg/egui_ui.js')
         const { fibonacci } = await initSync()
         let webhandler = new WebHandle();
         webhandler.start("myCanvas");

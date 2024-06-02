@@ -20,7 +20,7 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
         .await
         .map_err(|e| tracing::error!("{}", e))
         .unwrap();
-    tracing::info!("TCP server running on port:{}", tcp_addr);
+    log::debug!("TCP server running on port:{}", tcp_addr);
 
     loop {
         match listener.accept().await {
@@ -29,11 +29,11 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
                     .handler_client(stream, addr)
                     .await;
                 if let Err(e) = result {
-                    tracing::info!("ip -> {}  handler error -> {}", addr, e);
+                    log::debug!("ip -> {}  handler error -> {}", addr, e);
                 }
             }
             Err(err) => {
-                tracing::info!("connection error {}", err);
+                log::debug!("connection error {}", err);
             }
         }
     }
@@ -47,7 +47,7 @@ pub async fn http_server(http_addr: &str) -> anyhow::Result<()> {
     let app_router = build_router().await;
 
     let listener = TcpListener::bind(http_addr).await?;
-    tracing::info!("HTTP server running on port:{}", http_addr);
+    log::debug!("HTTP server running on port:{}", http_addr);
     axum::serve(listener, app_router).await?;
     Ok(())
 }
@@ -57,7 +57,7 @@ pub async fn http_server(http_addr: &str) -> anyhow::Result<()> {
  */
 pub async fn websocket_server(ws_addr: &str) -> anyhow::Result<()> {
     let server = TcpListener::bind(ws_addr).await.unwrap();
-    tracing::info!("WEBSOCKET server running on port:{}", ws_addr);
+    log::debug!("WEBSOCKET server running on port:{}", ws_addr);
 
     while let Ok((stream, addr)) = server.accept().await {
         tokio::spawn(websocket::websocket::Websocket::accept_connection(

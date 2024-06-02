@@ -71,7 +71,11 @@ impl WebHandle {
             .start(
                 canvas_id,
                 eframe::WebOptions::default(),
-                Box::new(|cc| Box::new(Dashboard::new(cc))),
+                Box::new(|cc| {
+                    setup_custom_fonts(&cc.egui_ctx);
+                    Box::new(MyApp::new(cc))
+                }),
+                
             )
             .await
     }
@@ -236,7 +240,7 @@ impl MyApp {
 impl eframe::App for MyApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         //设置主题
-        ctx.set_visuals(egui::Visuals::light());
+        ctx.set_visuals(egui::Visuals::dark());
         // 在中央面板上显示egui界面
         egui::CentralPanel::default().show(ctx, |ui| {
             self.modal(ui);

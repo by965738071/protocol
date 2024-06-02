@@ -35,19 +35,27 @@ toml = { workspace = true }
 
 #crc32
 crc32fast = { workspace = true }
+chrono = { workspace = true }
 
 common = { path = "../common" }
 tracing = { workspace = true }
 
 #orm 
 ormlite = { workspace = true }
+sqlx = { workspace = true }
 
 # [lib]
 # name = "protocol"
 # crate-type = ["cdylib"]
 
-winapi = { version = "0", features = ["minwindef", "winuser", "errhandlingapi", "ntdef", "windef", "processthreadsapi"] }
-
+winapi = { version = "0", features = [
+    "minwindef",
+    "winuser",
+    "errhandlingapi",
+    "ntdef",
+    "windef",
+    "processthreadsapi",
+] }
 
 
 [features]

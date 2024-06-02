@@ -25,3 +25,5 @@ chrono = { workspace = true }
 
 macros = { path = "../macros" }
 ormlite = { workspace = true }
+sqlx = { workspace = true }
+log = { workspace = true }
