@@ -56,7 +56,6 @@ impl WebHandle {
     #[allow(clippy::new_without_default)]
     #[wasm_bindgen(constructor)]
     pub fn new() -> Self {
-  
         eframe::WebLogger::init(log::LevelFilter::Debug).ok();
 
         Self {
@@ -75,7 +74,6 @@ impl WebHandle {
                     setup_custom_fonts(&cc.egui_ctx);
                     Box::new(MyApp::new(cc))
                 }),
-                
             )
             .await
     }

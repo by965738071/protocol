@@ -1,0 +1,27 @@
+[package]
+name = "admin"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+keywords.workspace = true
+documentation.workspace = true
+
+[dependencies]
+rbatis = { workspace = true }
+tokio = { workspace = true }
+salvo = { workspace = true }
+jsonwebtoken = { workspace = true }
+tokio-stream = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+anyhow = { workspace = true }
+log = { workspace = true }
+futures = { workspace = true }
+once_cell.workspace = true
+
+chrono = { workspace = true }
+
+common = { path = "../common" }
+tracing = { workspace = true }

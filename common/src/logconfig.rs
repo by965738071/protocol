@@ -59,12 +59,11 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
         .json()
         .with_filter(tracing_subscriber::filter::LevelFilter::TRACE);
 
-        // let subscriber = tracing_subscriber::registry()
-        // .with(fmt_layer)
-        // .with(file_layer);
+    // let subscriber = tracing_subscriber::registry()
+    // .with(fmt_layer)
+    // .with(file_layer);
 
     // tracing::subscriber::set_global_default(subscriber)?;
-
 
     Registry::default().with(fmt_layer).with(file_layer).init();
 

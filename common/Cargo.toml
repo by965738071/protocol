@@ -24,6 +24,8 @@ tracing-appender = { workspace = true }
 chrono = { workspace = true }
 
 macros = { path = "../macros" }
-ormlite = { workspace = true }
-sqlx = { workspace = true }
 log = { workspace = true }
+rbs = { workspace = true }
+rbatis = { workspace = true }
+rbdc-sqlite = { workspace = true }
+redis = { workspace = true }
