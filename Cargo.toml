@@ -21,6 +21,9 @@ salvo = { version = "*", features = [
     "catch-panic",
     "websocket",
     "session",
+    "cors",
+    "jwt-auth",
+
 ] }
 
 jsonwebtoken = { version = "*" }
@@ -105,9 +108,9 @@ tauri-plugin-shell = "2.0.0-beta"
 bevy = { version = "*", features = ["default"] }
 
 #rbatis
-rbs = { version = "*"}
+rbs = { version = "*" }
 rbatis = { version = "*", features = ["debug_mode"] }
-rbdc-sqlite ={version = "*"}
+rbdc-sqlite = { version = "*" }
 
 #redis
 redis = { version = "*", features = ["tokio-comp"] }

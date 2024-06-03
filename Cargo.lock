@@ -7348,6 +7348,7 @@ version = "0.68.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f345e9d1bffcb0b5de5ca91e5ea67b3c9e7d53626bd336a685f853d40102679"
 dependencies = [
+ "salvo-cors",
  "salvo-jwt-auth",
  "salvo-oapi",
  "salvo-proxy",
@@ -7355,6 +7356,17 @@ dependencies = [
  "salvo-session",
  "salvo_core",
  "salvo_extra",
+]
+
+[[package]]
+name = "salvo-cors"
+version = "0.68.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f630a63b606f2b35525519dcf729313f4c0c51d32785d488c62c3c4fcd5e29b3"
+dependencies = [
+ "bytes",
+ "salvo_core",
+ "tracing",
 ]
 
 [[package]]
