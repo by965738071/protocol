@@ -6,3 +6,8 @@ use crate::config::api_response::ApiResult;
 pub fn login() -> ApiResult<String> {
     todo!()
 }
+
+#[handler]
+pub fn logout() -> ApiResult<()> {
+    todo!()
+}

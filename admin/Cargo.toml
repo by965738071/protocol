@@ -8,7 +8,10 @@ keywords.workspace = true
 documentation.workspace = true
 
 [dependencies]
+rbs = { workspace = true }
 rbatis = { workspace = true }
+rbdc-sqlite = { workspace = true }
+redis = { workspace = true }
 tokio = { workspace = true }
 salvo = { workspace = true }
 jsonwebtoken = { workspace = true }

@@ -7,6 +7,9 @@ use salvo::jwt_auth::{ConstDecoder, HeaderFinder, JwtAuth};
 use salvo::{conn::TcpListener, Listener, Router, Server};
 mod config;
 mod control;
+mod entity;
+mod vo;
+mod service;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
