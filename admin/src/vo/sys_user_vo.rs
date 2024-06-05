@@ -10,7 +10,7 @@ pub struct SysUserPageReqVo {
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct AddUserReqVo {
-    pub account: Option<String>,
+    pub user_name: Option<String>,
     pub password: Option<String>,
     pub name: Option<String>,
     pub roles: Option<Vec<i64>>,

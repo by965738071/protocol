@@ -28,7 +28,7 @@ impl UserService {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
         let sys_user = SysUser {
             user_id: None,
-            account: add_user.account,
+            user_name: add_user.user_name,
             password: add_user.password,
             name: add_user.name,
             state: Some(1),

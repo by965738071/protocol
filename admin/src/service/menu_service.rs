@@ -18,6 +18,12 @@ impl MenuService {
         Ok(())
     }
 
+    pub async fn del_menu(request: &mut Request) ->anyhow::Result<()> {
+        let menu_id = request.query::<i64>("menu_id").ok_or(anyhow::anyhow!("menu not found "))?;
+        SysMenu::delete_by_column(DB.get().unwrap(), "menu_id", menu_id).await?;
+        Ok(())
+    }
+
     pub async fn menu_page(request: &mut Request) -> anyhow::Result<Page<SysMenu>> {
         let menu_page_req = request.parse_json::<SysMenuPageReq>().await?;
         let page_req = PageRequest::new(menu_page_req.page_no.unwrap_or(1), menu_page_req.page_size.unwrap_or(10));

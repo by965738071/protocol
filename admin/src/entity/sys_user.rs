@@ -5,7 +5,7 @@ use chrono::{DateTime, Local};
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct SysUser {
     pub user_id: Option<i64>,
-    pub account: Option<String>,
+    pub user_name: Option<String>,
     pub password: Option<String>,
     pub name: Option<String>,
     pub state: Option<i32>,

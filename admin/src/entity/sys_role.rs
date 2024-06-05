@@ -21,7 +21,6 @@ impl_select_page!(SysRole{role_page(req:SysRolePageReq) =>
     if req.state !='':
         and state = #{req.state}
     if !sql.contains('count'):
-        ` order by create_time desc`"
+        ` order by create_time desc`
     "
-
 })
