@@ -13,5 +13,8 @@ pub struct AddUserReqVo {
     pub user_name: Option<String>,
     pub password: Option<String>,
     pub name: Option<String>,
+    pub phone: Option<String>,
+    pub admin: Option<i64>,
+    pub remark: Option<String>,
     pub roles: Option<Vec<i64>>,
 }

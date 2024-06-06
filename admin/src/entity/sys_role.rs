@@ -1,26 +1,26 @@
-use chrono::{DateTime, Local};
+#![allow(clippy::too_many_arguments)]
+
 use rbatis::impl_select_page;
+
 use crate::vo::sys_role_vo::SysRolePageReq;
 
 #[derive(Debug, serde::Serialize, serde::Deserialize, Clone)]
 pub struct SysRole {
     pub role_id: Option<i64>,
     pub role_name: Option<String>,
-    pub parent_id: Option<String>,
-    pub create_time: Option<DateTime<Local>>,
+    pub parent_id: Option<i64>,
+    pub create_time: Option<String>,
     pub state: Option<i64>,
     pub org_id: Option<i64>,
-
 }
-rbatis::crud!(SysRole{});
-impl_select_page!(SysRole{role_page(req:SysRolePageReq) => 
-
+rbatis::crud!(SysRole {});
+impl_select_page!(SysRole{role_page(req:SysRolePageReq) =>
     "`where org_id = #{org_id}`
-    if req.role_name !='':
-        and role_name = #{req.role_name}
-    if req.state !='':
-        and state = #{req.state}
-    if !sql.contains('count'):
-        ` order by create_time desc`
+        if req.role_name !='':
+            and role_name = #{req.role_name}
+        if req.state !='':
+            and state = #{req.state}
+        if !sql.contains('count'):
+            ` order by create_time desc`
     "
-})
+});

@@ -1,10 +1,11 @@
-use salvo::{async_trait, writing::Json, Depot, Request, Response, Writer};
+use salvo::{async_trait, Depot, Request, Response, Writer};
 use serde::Serialize;
+
+pub type ApiResponse<T> = Result<T, anyhow::Error>;
 
 /**
  * 统一返回ApiResponse
  */
-
 #[derive(Debug, Serialize, Default)]
 pub struct ApiResult<T> {
     pub code: Option<u16>,
@@ -15,8 +16,7 @@ pub struct ApiResult<T> {
 #[async_trait]
 impl<T: Sync + Send + Sized + Serialize> Writer for ApiResult<T> {
     async fn write(mut self, _req: &mut Request, depot: &mut Depot, res: &mut Response) {
-        //todo()
-        res.render(Json(self));
+        res.render(self);
     }
 }
 
@@ -68,8 +68,8 @@ impl<T: Serialize> ApiResult<T> {
 pub struct ApiError(pub anyhow::Error);
 
 impl<E> From<E> for ApiError
-where
-    E: Into<anyhow::Error>,
+    where
+        E: Into<anyhow::Error>,
 {
     fn from(err: E) -> Self {
         Self(err.into())

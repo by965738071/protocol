@@ -8,4 +8,4 @@ pub struct SysRoleMenu {
     pub menu_id: Option<i64>,
     pub create_time: Option<DateTime<Local>>,
 }
-crud!(SysRoleMenu{});
+crud!(SysRoleMenu {});

@@ -11,7 +11,7 @@ pub struct SysMenu {
     pub create_time: Option<DateTime<Local>>,
     pub org_id: Option<i64>,
 }
-rbatis::crud!(SysMenu{});
+rbatis::crud!(SysMenu {});
 impl_select_page!(SysMenu{select_page(name:Option<String>,org_id:Option<i64>) =>
     "`where org_id = #{org_id}`
     if name !='' :

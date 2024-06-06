@@ -11,7 +11,7 @@ pub struct SysRolePageReq {
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct AddRoleReq {
     pub role_name: Option<String>,
-    pub parent_id: Option<String>,
+    pub parent_id: Option<i64>,
     pub org_id: Option<i64>,
     pub menus: Option<Vec<i64>>,
 }
