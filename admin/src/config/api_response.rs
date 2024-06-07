@@ -1,30 +1,30 @@
+use salvo::writing::Json;
 use salvo::{async_trait, Depot, Request, Response, Writer};
 use serde::Serialize;
 
-pub type ApiResponse<T> = Result<T, anyhow::Error>;
-
-/**
- * 统一返回ApiResponse
- */
-#[derive(Debug, Serialize, Default)]
-pub struct ApiResult<T> {
-    pub code: Option<u16>,
-    pub data: Option<T>,
-    pub msg: Option<String>,
-}
+pub struct ApiWriter<T>(pub anyhow::Result<T>);
 
 #[async_trait]
-impl<T: Sync + Send + Sized + Serialize> Writer for ApiResult<T> {
-    async fn write(mut self, _req: &mut Request, depot: &mut Depot, res: &mut Response) {
-        res.render(self);
+impl<T: Serialize + Sync + Send> Writer for ApiResult<T> {
+    async fn write(self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
+        res.render(Json(self))
     }
 }
 
-impl<T: Serialize> From<Result<T, ApiError>> for ApiResult<T> {
-    fn from(value: Result<T, ApiError>) -> Self {
-        match value {
-            Ok(t) => ApiResult::success(Some(t), Some("success".to_string())),
-            Err(e) => ApiResult::error(e.0.to_string()),
+#[async_trait]
+impl<T: Serialize + Sync + Send> Writer for ApiWriter<T> {
+    async fn write(self, _req: &mut Request, _depot: &mut Depot, res: &mut Response) {
+        match self.0 {
+            Ok(data) => res.render(Json(ApiResult {
+                code: 200,
+                data: Some(data),
+                msg: "success".to_string(),
+            })),
+            Err(e) => res.render(Json(ApiResult::<()> {
+                code: 500,
+                data: None,
+                msg: e.to_string(),
+            })),
         }
     }
 }
@@ -32,46 +32,47 @@ impl<T: Serialize> From<Result<T, ApiError>> for ApiResult<T> {
 impl<T: Serialize> From<anyhow::Result<T>> for ApiResult<T> {
     fn from(value: anyhow::Result<T>) -> Self {
         match value {
-            Ok(t) => ApiResult::success(Some(t), Some("success".to_string())),
-            Err(e) => ApiResult::error(e.to_string()),
+            Ok(data) => ApiResult {
+                code: 200,
+                data: Some(data),
+                msg: "success".to_string(),
+            },
+            Err(e) => ApiResult {
+                code: 500,
+                data: None,
+                msg: e.to_string(),
+            },
         }
     }
 }
 
-impl<T: std::fmt::Debug> std::fmt::Display for ApiResult<T> {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "data:{:?},code:{:?},msg:{:?}",
-            self.data, self.code, self.msg
-        )
+impl<T> From<anyhow::Result<T>> for ApiWriter<T> {
+    fn from(result: anyhow::Result<T>) -> Self {
+        ApiWriter(result)
     }
 }
 
-impl<T: Serialize> ApiResult<T> {
-    pub fn success(data: Option<T>, msg: Option<String>) -> Self {
+#[derive(Debug, Serialize)]
+pub struct ApiResult<T> {
+    pub code: i32,
+    pub data: Option<T>,
+    pub msg: String,
+}
+
+impl<T: Serialize + Send + Sync + Sized> ApiResult<T> {
+    pub fn with_data(data: Option<T>) -> Self {
         Self {
-            code: Some(200),
+            code: 200,
             data,
-            msg,
+            msg: "success".to_string(),
         }
     }
-    pub fn error(err: String) -> Self {
+    #[allow(dead_code)]
+    pub fn with_data_msg(data: T, msg: &str) -> Self {
         Self {
-            code: Some(500),
-            data: None,
-            msg: Some(err.to_string()),
+            code: 0,
+            data: Some(data),
+            msg: msg.to_string(),
         }
-    }
-}
-
-pub struct ApiError(pub anyhow::Error);
-
-impl<E> From<E> for ApiError
-    where
-        E: Into<anyhow::Error>,
-{
-    fn from(err: E) -> Self {
-        Self(err.into())
     }
 }

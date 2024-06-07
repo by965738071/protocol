@@ -9,6 +9,6 @@ pub struct SysUserRole {
 }
 rbatis::crud!(SysUserRole {});
 
-rbatis::impl_select!(SysUserRole{get_user_role(user_id:i64,org_id:i64) ->Option => 
+rbatis::impl_select!(SysUserRole{get_user_role(user_id:i64,org_id:i64) ->Option =>
     "`where org_id = #{org_id} and user_id = #{user_id}`"
 });

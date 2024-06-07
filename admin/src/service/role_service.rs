@@ -38,7 +38,7 @@ impl RoleService {
                 &sys_role_menus,
                 sys_role_menus.len() as u64,
             )
-                .await?;
+            .await?;
         }
         Ok(())
     }

@@ -16,12 +16,12 @@ pub struct SysUser {
     pub org_id: Option<i64>,
 }
 rbatis::crud!(SysUser {});
-rbatis::impl_select_page!(SysUser{select_page(account:Option<String>,name:Option<String>,org_id:i64) =>
+rbatis::impl_select_page!(SysUser{select_page(user_name:Option<String>,name:Option<String>,org_id:i64) =>
     "`where org_id = #{org_id}`
-    if name != '':
+    if name != null:
       ` and name like #{'%'+name+'%'}`
-    if account != '':
-      ` and account like #{'%'+account+'%'}`
+    if account != null:
+      ` and user_name like #{'%'+user_name+'%'}`
     if !sql.contains('count'):
      ` order by create_time desc`"
 });

@@ -24,7 +24,7 @@ salvo = { version = "*", features = [
     "session",
     "cors",
     "jwt-auth",
-
+    "anyhow"
 ] }
 
 jsonwebtoken = { version = "*" }
@@ -41,6 +41,7 @@ bytes = { version = "*" }
 hex = { version = "*" }
 #handler error
 anyhow = { version = "*" }
+thiserror = {version = "*"}
 #log
 log = { version = "*" }
 log4rs = { version = "*" }

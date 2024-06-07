@@ -1,8 +1,6 @@
-use anyhow::anyhow;
 use chrono::Local;
 use rbatis::page::{Page, PageRequest};
 use salvo::{Depot, Request};
-use salvo::jwt_auth::JwtAuthDepotExt;
 
 use common::dbconfig::DB;
 
@@ -10,32 +8,22 @@ use crate::{
     entity::sys_user::SysUser,
     vo::sys_user_vo::{AddUserReqVo, SysUserPageReqVo},
 };
-use crate::config::claims::Claims;
 use crate::entity::sys_user_role::SysUserRole;
 
 pub struct UserService {}
 
 impl UserService {
-    pub async fn page(request: &mut Request,depot:&mut Depot) -> anyhow::Result<Page<SysUser>> {
-        let auth = depot.jwt_auth_data::<Claims>().ok_or( anyhow!("error"))?;
-        println!("{:?}",auth);
+    pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
         let payload = request.parse_json::<SysUserPageReqVo>().await?;
         let page_request = &PageRequest::new(
             payload.page_no.unwrap_or_default(),
             payload.page_size.unwrap_or(10),
         );
-        let page = SysUser::select_page(
-            DB.get().unwrap(),
-            page_request,
-            payload.account,
-            payload.name,
-            1,
-        )
-        .await?;
+        let page = SysUser::select_page(DB.get().unwrap(), page_request, payload.account, payload.name, 1).await?;
         Ok(page)
     }
 
-    pub async fn add_user(request: &mut Request,depot:&mut Depot) -> anyhow::Result<()> {
+    pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
         let sys_user = SysUser {
             user_id: None,
@@ -68,7 +56,7 @@ impl UserService {
         Ok(())
     }
 
-    pub async fn del_user(request: &mut Request,depot:&mut Depot) -> anyhow::Result<()> {
+    pub async fn del_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let value = request
             .query::<i64>("user_id")
             .ok_or_else(|| anyhow::anyhow!("user not found"))?;

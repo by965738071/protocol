@@ -1,11 +1,8 @@
-use once_cell::sync::{Lazy, OnceCell};
-
+use once_cell::sync::OnceCell;
 use rbatis::RBatis;
-
 
 use crate::appconfig::CONFIG;
 
-pub static GLOBAL_DB: Lazy<RBatis> = Lazy::new(RBatis::new);
 pub static DB: OnceCell<RBatis> = OnceCell::new();
 
 pub async fn build_pool_orm() -> anyhow::Result<()> {

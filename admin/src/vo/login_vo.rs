@@ -5,7 +5,7 @@ pub struct LoginReq {
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize, Clone)]
-struct MenuVo {
+pub struct MenuVo {
     pub id: Option<i64>,
     pub name: Option<String>,
     pub path: Option<String>,
