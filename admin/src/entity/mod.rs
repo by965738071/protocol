@@ -3,3 +3,8 @@ pub mod sys_role;
 pub mod sys_role_menu;
 pub mod sys_user;
 pub mod sys_user_role;
+pub mod device;
+pub mod sensor;
+pub mod after_sale;
+pub mod sensor_threshold;
+pub mod sys_org;

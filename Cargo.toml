@@ -41,7 +41,7 @@ bytes = { version = "*" }
 hex = { version = "*" }
 #handler error
 anyhow = { version = "*" }
-thiserror = {version = "*"}
+thiserror = { version = "*" }
 #log
 log = { version = "*" }
 log4rs = { version = "*" }
@@ -116,6 +116,8 @@ rbdc-sqlite = { version = "*" }
 
 #redis
 redis = { version = "*", features = ["tokio-comp"] }
+
+#wechat
 
 [profile.release]
 opt-level = "s"   #gui

@@ -4,7 +4,7 @@ use std::os::raw::c_char;
 use common::appconfig::CONFIG;
 use common::logconfig::config_tracing_log;
 
-use crate::{http_server, tcp_server};
+use crate::tcp_server;
 
 pub static mut CALLBACK: Option<extern "C" fn(*const c_char)> = None;
 
@@ -22,11 +22,11 @@ impl MyApp {
         let tcp_addr = &server_config.tcp;
         let http_addr = &server_config.http;
 
-        runtime.spawn(async {
+        /*runtime.spawn(async {
             http_server(http_addr)
                 .await
                 .expect("start http server error");
-        });
+        });*/
 
         runtime.block_on(async {
             tcp_server(tcp_addr).await.expect("start tcp server error");
@@ -49,6 +49,7 @@ pub extern "C" fn startServer() {
     println!("注册startServer");
     MyApp::start_server();
 }
+
 /**
  * 初始化 callback
  */

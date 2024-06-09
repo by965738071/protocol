@@ -2,6 +2,7 @@
 pub struct LoginReq {
     pub user_name: Option<String>,
     pub password: Option<String>,
+    pub org_id: Option<i64>,
 }
 
 #[derive(Debug, serde::Serialize, serde::Deserialize, Clone)]

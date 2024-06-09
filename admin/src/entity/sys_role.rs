@@ -1,6 +1,6 @@
 #![allow(clippy::too_many_arguments)]
 
-use rbatis::impl_select_page;
+use rbatis::{impl_select, impl_select_page};
 
 use crate::vo::sys_role_vo::SysRolePageReq;
 
@@ -23,4 +23,8 @@ impl_select_page!(SysRole{role_page(req:SysRolePageReq) =>
         if !sql.contains('count'):
             ` order by create_time desc`
     "
+});
+impl_select!(SysRole{ get_roles_by_user(user_id:i64) ->Option => "
+    select a.* from sys_role a left join sys_user_role b on a.role_id = b.role_id where user_id = #{user_id} 
+"
 });

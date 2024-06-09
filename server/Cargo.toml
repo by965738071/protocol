@@ -37,14 +37,6 @@ chrono = { workspace = true }
 common = { path = "../common" }
 tracing = { workspace = true }
 
-#orm 
-ormlite = { workspace = true }
-sqlx = { workspace = true }
-
-# [lib]
-# name = "protocol"
-# crate-type = ["cdylib"]
-
 winapi = { version = "0", features = [
     "minwindef",
     "winuser",

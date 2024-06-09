@@ -12,8 +12,8 @@ pub struct RoleService {}
 
 impl RoleService {
     pub async fn add_role(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
-        let mut add_role_req = request.parse_json::<AddRoleReq>().await?;
-        let mut sys_role = SysRole {
+        let add_role_req = request.parse_json::<AddRoleReq>().await?;
+        let sys_role = SysRole {
             role_id: None,
             role_name: add_role_req.role_name,
             parent_id: add_role_req.parent_id,
@@ -38,7 +38,7 @@ impl RoleService {
                 &sys_role_menus,
                 sys_role_menus.len() as u64,
             )
-            .await?;
+                .await?;
         }
         Ok(())
     }

@@ -1,12 +1,13 @@
+use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
-use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 
-use common::logconfig::config_tracing_log;
 use common::{appconfig::CONFIG, dbconfig::build_pool_orm};
+use common::logconfig::config_tracing_log;
 
 use crate::config::handler::{catcher_error, claims_auth_handler};
 use crate::control::menu_control::{add_menu, del_menu};
+use crate::control::org_control::{add_org, org_page};
 use crate::control::role_control::{add_role, del_role};
 use crate::control::user_control::{add_user, del_user, user_page};
 
@@ -15,6 +16,7 @@ mod control;
 mod entity;
 mod service;
 mod vo;
+mod wechat;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
@@ -38,7 +40,9 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/add_role").post(add_role))
                 .push(Router::with_path("/del_role").get(del_role))
                 .push(Router::with_path("/add_menu").post(add_menu))
-                .push(Router::with_path("/del_menu").get(del_menu)),
+                .push(Router::with_path("/del_menu").get(del_menu))
+                .push(Router::with_path("/add_org").post(add_org))
+                .push(Router::with_path("/org_page").post(org_page)),
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));

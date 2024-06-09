@@ -1,15 +1,11 @@
-// pub mod ffi;
-pub mod http;
+use tokio::net::TcpListener;
 
-pub mod model;
+// pub mod ffi;
+
 
 pub mod tcp;
 pub mod websocket;
 
-use crate::http::middle::build_router;
-
-use common::dbconfig::build_pool_orm;
-use tokio::net::TcpListener;
 
 /**
  * TCP server
@@ -39,18 +35,6 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
     }
 }
 
-/**
- * HTTP server
- */
-pub async fn http_server(http_addr: &str) -> anyhow::Result<()> {
-    build_pool_orm().await?;
-    let app_router = build_router().await;
-
-    let listener = TcpListener::bind(http_addr).await?;
-    log::debug!("HTTP server running on port:{}", http_addr);
-    axum::serve(listener, app_router).await?;
-    Ok(())
-}
 
 /**
  * WEBSOCKET server
@@ -64,6 +48,5 @@ pub async fn websocket_server(ws_addr: &str) -> anyhow::Result<()> {
             stream, addr,
         ));
     }
-
     Ok(())
 }

@@ -1,10 +1,10 @@
+use std::ffi::c_void;
 use std::sync::Mutex;
 
+use jni::{JavaVM, NativeMethod};
+use jni::JNIEnv;
 use jni::objects::{GlobalRef, JObject, JValue};
 use jni::sys::*;
-use jni::JNIEnv;
-use jni::{JavaVM, NativeMethod};
-use std::ffi::c_void;
 use tracing::info;
 
 pub static JVM_GLOBAL: once_cell::sync::OnceCell<Mutex<Option<JavaVM>>> =
@@ -53,7 +53,7 @@ pub fn native_set_callback(env: JNIEnv, _obj: jobject, callback: jobject) {
 
     // 添加到全局缓存
     let jni_callback_ret = JNI_CALLBACK.set(Mutex::new(Some(callback)));
-    debug!("jni callback ret : {:?}", jni_callback_ret);
+    log::debug!("jni callback ret : {:?}", jni_callback_ret);
     //  let mut ptr_fn = JNI_CALLBACK.lock().unwrap();
     // *ptr_fn = Some(callback);
 }
@@ -67,10 +67,10 @@ pub fn call_java_callback(state: String) {
         let args: &[JValue] = &[(&message).into()];
         match env.call_method(obj, "onStateChanged", "(Ljava/lang/String;)V", args) {
             Ok(jvalue) => {
-                debug!("callback succeed: {:?}", jvalue);
+                log::debug!("callback succeed: {:?}", jvalue);
             }
             Err(e) => {
-                debug!("callback failed : {:?}", e);
+                log::debug!("callback failed : {:?}", e);
             }
         }
     });
@@ -79,8 +79,8 @@ pub fn call_java_callback(state: String) {
 ///
 /// # 封装jvm调用
 pub fn call_jvm<F>(callback: &Mutex<Option<GlobalRef>>, run: F)
-where
-    F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
+    where
+        F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
 {
     let jvm_global = JVM_GLOBAL.get().unwrap();
 
@@ -102,15 +102,15 @@ where
             // 检查回调是否发生异常, 如果有异常发生,则打印并清空
             if let Ok(true) = env.exception_check() {
                 let a = env.exception_describe();
-                debug!("a = {:?}", a);
+                log::debug!("a = {:?}", a);
                 let b = env.exception_clear();
-                debug!("b = {:?}", b);
+                log::debug!("b = {:?}", b);
                 let c = env.throw_new("java/lang/Exception", "JNI抛出的异常！");
-                debug!("c = {:?}", c);
+                log::debug!("c = {:?}", c);
             }
         }
         Err(e) => {
-            debug!("jvm attach_current_thread failed: {:?}", e);
+            log::debug!("jvm attach_current_thread failed: {:?}", e);
         }
     }
 }
@@ -120,22 +120,22 @@ pub fn register_natives(jvm: &JavaVM, class_name: &str, methods: &[NativeMethod]
     let jni_version = env.get_version().unwrap();
     let version: jint = jni_version.into();
 
-    debug!("JNI Version : {:#?} ", jni_version);
+    log::debug!("JNI Version : {:#?} ", jni_version);
 
     let clazz = match env.find_class(class_name) {
         Ok(clazz) => clazz,
         Err(e) => {
-            debug!("java class not found : {:?}", e);
+            log::debug!("java class not found : {:?}", e);
             return JNI_ERR;
         }
     };
     let result = env.register_native_methods(clazz, methods);
 
     if result.is_ok() {
-        debug!("register_natives : succeed");
+        log::debug!("register_natives : succeed");
         version
     } else {
-        debug!("register_natives : failed ");
+        log::debug!("register_natives : failed ");
         JNI_ERR
     }
 }

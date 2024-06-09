@@ -11,18 +11,20 @@ use crate::config::api_response::ApiResult;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Claims {
-    pub user_id: i64,
-    pub roles: Vec<i64>,
-    pub exp: i64,
+    pub org_id: Option<i64>,
+    pub user_id: Option<i64>,
+    pub roles: Option<Vec<i64>>,
+    pub exp: Option<i64>,
 }
 
 impl Claims {
-    pub fn new(user_id: i64, roles: Vec<i64>) -> Self {
+    pub fn new(org_id: Option<i64>, user_id: Option<i64>, roles: Option<Vec<i64>>) -> Self {
         let exp = Local::now().timestamp() + CONFIG.server.token.expire * 60;
         Claims {
+            org_id,
             user_id,
             roles,
-            exp,
+            exp: Some(exp),
         }
     }
 }

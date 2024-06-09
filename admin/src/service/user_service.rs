@@ -8,6 +8,7 @@ use crate::{
     entity::sys_user::SysUser,
     vo::sys_user_vo::{AddUserReqVo, SysUserPageReqVo},
 };
+use crate::config::handler::Claims;
 use crate::entity::sys_user_role::SysUserRole;
 
 pub struct UserService {}
@@ -25,6 +26,7 @@ impl UserService {
 
     pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
+        let current_user = depot.get::<Claims>("claims").unwrap();
         let sys_user = SysUser {
             user_id: None,
             user_name: add_user.user_name,
@@ -34,8 +36,8 @@ impl UserService {
             admin: add_user.admin,
             remark: add_user.remark,
             state: Some(1),
-            create_time: Some(Local::now()),
-            org_id: Some(1),
+            create_time: Some(Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+            org_id: current_user.org_id,
         };
         let result = SysUser::insert(DB.get().unwrap(), &sys_user).await?;
         // add roles ;
