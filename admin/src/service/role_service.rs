@@ -2,8 +2,7 @@ use anyhow::anyhow;
 use chrono::Local;
 use salvo::{Depot, Request};
 
-use common::dbconfig::DB;
-
+use crate::DB;
 use crate::entity::sys_role::SysRole;
 use crate::entity::sys_role_menu::SysRoleMenu;
 use crate::vo::sys_role_vo::AddRoleReq;

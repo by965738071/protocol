@@ -1,9 +1,8 @@
 use rbatis::{Page, PageRequest};
 use salvo::{Depot, Request};
 
-use common::dbconfig::DB;
-
 use crate::config::handler::Claims;
+use crate::DB;
 use crate::entity::after_sale::AfterSale;
 use crate::vo::after_sale_vo::AfterSalePageReq;
 

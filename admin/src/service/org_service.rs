@@ -2,8 +2,7 @@ use chrono::Local;
 use rbatis::{Page, PageRequest};
 use salvo::{Depot, Request};
 
-use common::dbconfig::DB;
-
+use crate::DB;
 use crate::entity::sys_org::SysOrg;
 use crate::vo::sys_org_vo::{AddSysOrgReq, OrgPageReq};
 

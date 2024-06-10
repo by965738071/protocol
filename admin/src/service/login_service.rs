@@ -2,9 +2,9 @@ use jsonwebtoken::{EncodingKey, Header};
 use rbs::Value;
 use salvo::{Depot, Request};
 
-use common::{appconfig::CONFIG, dbconfig::DB};
+use common::appconfig::CONFIG;
 
-use crate::{config::handler::Claims, entity::sys_user::SysUser, vo::login_vo::LoginReq};
+use crate::{config::handler::Claims, DB, entity::sys_user::SysUser, vo::login_vo::LoginReq};
 use crate::entity::sys_role::SysRole;
 
 pub struct LoginService {}
@@ -19,7 +19,7 @@ impl LoginService {
         let mut users =
             SysUser::query_login_user(DB.get().unwrap(), login_req.user_name.unwrap(), login_req.org_id.unwrap()).await?;
         if users.len() != 1 {
-            return Err(anyhow::anyhow!("user error"));
+            return Err(anyhow::anyhow!("user or password not found "));
         }
         let user = users.pop().ok_or(anyhow::anyhow!("user error"))?;
 

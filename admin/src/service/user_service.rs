@@ -2,12 +2,7 @@ use chrono::Local;
 use rbatis::page::{Page, PageRequest};
 use salvo::{Depot, Request};
 
-use common::dbconfig::DB;
-
-use crate::{
-    entity::sys_user::SysUser,
-    vo::sys_user_vo::{AddUserReqVo, SysUserPageReqVo},
-};
+use crate::{DB, entity::sys_user::SysUser, vo::sys_user_vo::{AddUserReqVo, SysUserPageReqVo}};
 use crate::config::handler::Claims;
 use crate::entity::sys_user_role::SysUserRole;
 
@@ -15,12 +10,13 @@ pub struct UserService {}
 
 impl UserService {
     pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
+        let org_id = depot.get::<Claims>("claims").unwrap().org_id.unwrap();
         let payload = request.parse_json::<SysUserPageReqVo>().await?;
         let page_request = &PageRequest::new(
             payload.page_no.unwrap_or_default(),
             payload.page_size.unwrap_or(10),
         );
-        let page = SysUser::select_page(DB.get().unwrap(), page_request, payload.account, payload.name, 1).await?;
+        let page = SysUser::select_page(DB.get().unwrap(), page_request, payload.account, payload.name, org_id).await?;
         Ok(page)
     }
 
@@ -35,7 +31,7 @@ impl UserService {
             phone: add_user.phone,
             admin: add_user.admin,
             remark: add_user.remark,
-            state: Some(1),
+            state: Some(0),
             create_time: Some(Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
             org_id: current_user.org_id,
         };
@@ -47,7 +43,7 @@ impl UserService {
                 .map(|f| SysUserRole {
                     user_role_id: None,
                     user_id: result.last_insert_id.as_i64(),
-                    role_id: Some(f.clone()),
+                    role_id: Some(*f),
                     create_time: Some(Local::now()),
                 })
                 .collect();
@@ -62,8 +58,6 @@ impl UserService {
         let value = request
             .query::<i64>("user_id")
             .ok_or_else(|| anyhow::anyhow!("user not found"))?;
-
-        //TODO del role and menu ;
         SysUserRole::delete_by_column(DB.get().unwrap(), "user_id", value).await?;
         SysUser::delete_by_column(DB.get().unwrap(), "user_id", value).await?;
         Ok(())
