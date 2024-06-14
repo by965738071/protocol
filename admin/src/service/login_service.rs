@@ -6,6 +6,7 @@ use common::appconfig::CONFIG;
 
 use crate::{config::handler::Claims, DB, entity::sys_user::SysUser, vo::login_vo::LoginReq};
 use crate::entity::sys_role::SysRole;
+use crate::vo::login_vo::MenuVo;
 
 pub struct LoginService {}
 
@@ -23,16 +24,20 @@ impl LoginService {
         }
         let user = users.pop().ok_or(anyhow::anyhow!("user error"))?;
 
-        let roles = DB.get().unwrap().query_decode::<Vec<SysRole>>("select a.* from sys_role a left join sys_user_role b on a.role_id = b.role_id where user_id = ?", vec![Value::I64(user.user_id.unwrap())]).await?;
+        let role = DB.get().unwrap().query_decode::<SysRole>("select a.* from sys_role a left join sys_user_role b on a.role_id = b.role_id where user_id = ?", vec![Value::I64(user.user_id.unwrap())]).await?;
+
+        let menus = Self::get_login_menu(role.role_id).await?;
 
         if user.password.unwrap().eq(&login_req.password.unwrap()) {
             let secret = &CONFIG.server.token.secret;
-
-            let roles_ids = roles.iter().map(|f| f.role_id.unwrap()).collect::<Vec<i64>>();
-            let token = jsonwebtoken::encode(&Header::default(), &Claims::new(Some(1), user.user_id, Some(roles_ids)), &EncodingKey::from_secret(secret.as_bytes()))?;
+            let token = jsonwebtoken::encode(&Header::default(), &Claims::new(Some(1), user.user_id, role.role_id, menus), &EncodingKey::from_secret(secret.as_bytes()))?;
             return Ok(token);
         }
         Err(anyhow::anyhow!("user or password is error"))
+    }
+
+    async fn get_login_menu(role_id: Option<i64>) -> anyhow::Result<Option<Vec<MenuVo>>> {
+        todo!()
     }
 
     pub async fn logout(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {

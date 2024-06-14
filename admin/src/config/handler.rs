@@ -8,27 +8,31 @@ use serde::{Deserialize, Serialize};
 use common::appconfig::CONFIG;
 
 use crate::config::api_response::ApiResult;
+use crate::vo::login_vo::MenuVo;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Claims {
     pub org_id: Option<i64>,
     pub user_id: Option<i64>,
-    pub roles: Option<Vec<i64>>,
+    pub role: Option<i64>,
+    pub menus: Option<Vec<MenuVo>>,
     pub exp: Option<i64>,
 }
 
 impl Claims {
-    pub fn new(org_id: Option<i64>, user_id: Option<i64>, roles: Option<Vec<i64>>) -> Self {
+    pub fn new(org_id: Option<i64>, user_id: Option<i64>, role: Option<i64>, menus: Option<Vec<MenuVo>>) -> Self {
         let exp = Local::now().timestamp() + CONFIG.server.token.expire * 60;
         Claims {
             org_id,
             user_id,
-            roles,
+            role,
+            menus,
             exp: Some(exp),
         }
     }
 }
 
+/// panic error handler
 #[handler]
 pub async fn catcher_error(request: &mut Request, res: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
     let url = request.uri().path_and_query();
@@ -79,6 +83,7 @@ pub async fn catcher_error(request: &mut Request, res: &mut Response, depot: &mu
     }
 }
 
+/// auth handler
 #[handler]
 pub async fn claims_auth_handler(
     request: &mut Request,
@@ -130,4 +135,9 @@ pub async fn claims_auth_handler(
             msg: "no authorize".to_string(),
         }))
     }
+}
+
+/// permission handler
+pub async fn handler_permission(request: &mut Request, depot: &mut Depot, response: &mut Response, ctrl: &mut FlowCtrl) {
+    let request_url = request.uri().path();
 }
