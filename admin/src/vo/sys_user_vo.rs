@@ -2,10 +2,9 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct SysUserPageReqVo {
-    pub page_no: Option<u64>,
-    pub page_size: Option<u64>,
-    pub account: Option<String>,
-    pub name: Option<String>,
+    pub page_no: Option<i64>,
+    pub page_size: Option<i64>,
+    pub user_name: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

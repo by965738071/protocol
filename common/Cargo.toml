@@ -25,7 +25,4 @@ chrono = { workspace = true }
 
 macros = { path = "../macros" }
 log = { workspace = true }
-rbs = { workspace = true }
-rbatis = { workspace = true }
-rbdc-sqlite = { workspace = true }
 redis = { workspace = true }

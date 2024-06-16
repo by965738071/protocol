@@ -1,9 +1,9 @@
-use rbatis::Page;
-use salvo::{handler, Depot, Request};
+use salvo::{Depot, handler, Request};
 
 use crate::{
     config::api_response::ApiResult, entity::sys_user::SysUser, service::user_service::UserService,
 };
+use crate::entity::Page;
 
 #[handler]
 pub async fn user_page(request: &mut Request, depot: &mut Depot) -> ApiResult<Page<SysUser>> {

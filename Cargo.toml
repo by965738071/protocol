@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-members = ["common", "macros", "admin"]
+members = ["common", "macros", "admin", "server"]
 default-members = ["admin"]
 
 [workspace.package]
@@ -109,16 +109,21 @@ tauri-plugin-shell = "2.0.0-beta"
 #[bevy]
 bevy = { version = "*", features = ["default"] }
 
-#rbatis
-rbs = { version = "*" }
-rbatis = { version = "*", features = ["debug_mode"] }
-rbdc-sqlite = { version = "*" }
 
+sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
 #redis
 redis = { version = "*", features = ["tokio-comp"] }
 
 #wechat
 
+winapi = { version = "0", features = [
+    "minwindef",
+    "winuser",
+    "errhandlingapi",
+    "ntdef",
+    "windef",
+    "processthreadsapi",
+] }
 [profile.release]
 opt-level = "s"   #gui
 lto = true

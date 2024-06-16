@@ -1,29 +1,28 @@
-use chrono::Local;
-use rbatis::{Page, PageRequest};
 use salvo::{Depot, Request};
 
-use crate::DB;
+use crate::entity::{PaginationOptions, query_page};
 use crate::entity::sys_org::SysOrg;
-use crate::vo::sys_org_vo::{AddSysOrgReq, OrgPageReq};
+use crate::vo::sys_org_vo::OrgPageReq;
 
 pub struct OrgService {}
 
 impl OrgService {
     pub async fn add_org(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
-        let org_req = request.parse_json::<AddSysOrgReq>().await?;
-        let org = SysOrg {
-            org_id: None,
-            org_name: org_req.org_name,
-            create_time: Some(Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
-            remark: None,
-        };
-        SysOrg::insert(DB.get().unwrap(), &org).await?;
+        /* let org_req = request.parse_json::<AddSysOrgReq>().await?;
+         let org = SysOrg {
+             org_id: None,
+             org_name: org_req.org_name,
+             create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
+             remark: None,
+         };
+         SysOrg::insert(DB.get().unwrap(), &org).await?;*/
         Ok(())
     }
-    pub async fn org_page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysOrg>> {
+    pub async fn org_page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<crate::entity::Page<SysOrg>> {
         let page_req = request.parse_json::<OrgPageReq>().await?;
-        let req_page = PageRequest::new(page_req.page_no.unwrap_or(1), page_req.page_size.unwrap_or(10));
-        let page = SysOrg::org_page(DB.get().unwrap(), &req_page, page_req.org_name).await?;
-        Ok(page)
+       
+        let pageinate = PaginationOptions { page_no: Some(1), page_size: Some(10) };
+        let pages = query_page::<SysOrg>("select * from sys_org", &pageinate).await?;
+        Ok(pages)
     }
 }

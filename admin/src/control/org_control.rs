@@ -1,4 +1,3 @@
-use rbatis::Page;
 use salvo::{Depot, handler, Request};
 
 use crate::config::api_response::ApiResult;
@@ -14,7 +13,7 @@ pub async fn add_org(request: &mut Request, depot: &mut Depot) -> ApiResult<()> 
 
 /// 组织机构列表分页
 #[handler]
-pub async fn org_page(request: &mut Request, depot: &mut Depot) -> ApiResult<Page<SysOrg>> {
+pub async fn org_page(request: &mut Request, depot: &mut Depot) -> ApiResult<crate::entity::Page<SysOrg>> {
     let page = OrgService::org_page(request, depot).await;
     ApiResult::from(page)
 }

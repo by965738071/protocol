@@ -1,14 +1,14 @@
 use once_cell::sync::OnceCell;
-use rbatis::RBatis;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
+use sqlx::{ConnectOptions, Sqlite};
 
 use common::appconfig::CONFIG;
 use common::logconfig::config_tracing_log;
 
 use crate::config::handler::{catcher_error, claims_auth_handler};
-use crate::control::index_control::{login, logout};
+use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
 use crate::control::role_control::{add_role, del_role};
@@ -21,20 +21,22 @@ mod service;
 mod vo;
 mod wechat;
 
-pub static DB: OnceCell<RBatis> = OnceCell::new();
+
+pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();
 
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
     let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
-
-    //init database;
     let db_path = &CONFIG.database.sqlite.url;
-    let rbatis = RBatis::new();
-    rbatis
-        .link(rbdc_sqlite::driver::SqliteDriver {}, db_path)
-        .await?;
-    DB.get_or_init(|| rbatis);
+    let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
+        .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
+        .log_statements(log::LevelFilter::Debug)
+        .filename(db_path.replace("sqlite://", ""));
+
+    let sqlx_pool = sqlx::sqlite::SqlitePoolOptions::new().connect_with(sqlite_connect).await?;
+    SQLX.get_or_init(|| sqlx_pool);
+
 
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
@@ -45,15 +47,16 @@ pub async fn main() -> anyhow::Result<()> {
         .push(
             Router::new()
                 .hoop(claims_auth_handler)
-                .push(Router::with_path("/add_user").post(add_user))
-                .push(Router::with_path("/del_user").get(del_user))
-                .push(Router::with_path("/page_user").post(user_page))
-                .push(Router::with_path("/add_role").post(add_role))
-                .push(Router::with_path("/del_role").get(del_role))
-                .push(Router::with_path("/add_menu").post(add_menu))
-                .push(Router::with_path("/del_menu").get(del_menu))
-                .push(Router::with_path("/add_org").post(add_org))
-                .push(Router::with_path("/org_page").post(org_page)),
+                .push(Router::with_path("/user/tree_menu").post(user_tree_menu))
+                .push(Router::with_path("/user/add_user").post(add_user))
+                .push(Router::with_path("/user/del_user").get(del_user))
+                .push(Router::with_path("/user/page_user").post(user_page))
+                .push(Router::with_path("/role/add_role").post(add_role))
+                .push(Router::with_path("/role/del_role").get(del_role))
+                .push(Router::with_path("/menu/add_menu").post(add_menu))
+                .push(Router::with_path("/menu/del_menu").get(del_menu))
+                .push(Router::with_path("/org/add_org").post(add_org))
+                .push(Router::with_path("/org/page_org").post(org_page))
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));

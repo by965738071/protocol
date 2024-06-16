@@ -1,27 +1,20 @@
 use anyhow::anyhow;
-use chrono::Local;
 use salvo::{Depot, Request};
-
-use crate::DB;
-use crate::entity::sys_role::SysRole;
-use crate::entity::sys_role_menu::SysRoleMenu;
-use crate::vo::sys_role_vo::AddRoleReq;
 
 pub struct RoleService {}
 
 impl RoleService {
     pub async fn add_role(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
-        let add_role_req = request.parse_json::<AddRoleReq>().await?;
+        /*let add_role_req = request.parse_json::<AddRoleReq>().await?;
         let sys_role = SysRole {
             role_id: None,
             role_name: add_role_req.role_name,
             parent_id: add_role_req.parent_id,
-            create_time: Some(Local::now().format("%Y-%m-%d %H:%M:%S").to_string()),
+            create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
             state: Some(1),
             org_id: Some(1),
         };
         let result = SysRole::insert(DB.get().unwrap(), &sys_role).await?;
-        // insert menus
         if let Some(menus) = add_role_req.menus {
             let sys_role_menus = menus
                 .iter()
@@ -29,7 +22,8 @@ impl RoleService {
                     role_menu_id: None,
                     role_id: Some(result.last_insert_id.as_i64().unwrap()),
                     menu_id: Some(*f),
-                    create_time: Some(Local::now()),
+                    org_id: None,
+                    create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
                 })
                 .collect::<Vec<SysRoleMenu>>();
             SysRoleMenu::insert_batch(
@@ -38,7 +32,7 @@ impl RoleService {
                 sys_role_menus.len() as u64,
             )
                 .await?;
-        }
+        }*/
         Ok(())
     }
 
@@ -47,7 +41,7 @@ impl RoleService {
             .query::<i64>("role_id")
             .ok_or(anyhow!("role not found"))?;
         //TODO  if some user using role   stop delete;
-        let _ = SysRole::delete_by_column(DB.get().unwrap(), "role_id", role).await;
+        /* let _ = SysRole::delete_by_column(DB.get().unwrap(), "role_id", role).await;*/
         Ok(())
     }
 }

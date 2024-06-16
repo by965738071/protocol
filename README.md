@@ -1,21 +1,16 @@
 # protocol
 
-使用rust tokio axum 实现tcp server ,websocket server  ,http server 
+使用rust tokio axum 实现tcp server ,websocket server ,http server
 
 ## 特色
 
-
-
 ## 功能
-
-
 
 ## 安装
 
 download project ,cd protocol ,cargo run -p servr 启动server 服务
-开启tcp,ws,http 服务
+开启tcp,ws
 
- 
 ## 贡献
 
 说明如何贡献到项目，包括问题报告、功能请求和代码贡献。
@@ -39,4 +34,3 @@ download project ,cd protocol ,cargo run -p servr 启动server 服务
 ## 许可证
 
 在此处包含项目的许可证信息。
-

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use common::appconfig::CONFIG;
 
 use crate::config::api_response::ApiResult;
-use crate::vo::login_vo::MenuVo;
+use crate::vo::sys_menu_vo::MenuVo;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Claims {

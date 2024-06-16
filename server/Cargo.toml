@@ -37,17 +37,5 @@ chrono = { workspace = true }
 common = { path = "../common" }
 tracing = { workspace = true }
 
-winapi = { version = "0", features = [
-    "minwindef",
-    "winuser",
-    "errhandlingapi",
-    "ntdef",
-    "windef",
-    "processthreadsapi",
-] }
+winapi = { workspace = true }
 
-
-[features]
-ws = []
-http = []
-tcp = []
