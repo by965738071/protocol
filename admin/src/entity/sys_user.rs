@@ -1,6 +1,6 @@
 #![allow(clippy::too_many_arguments)]
 
-use sqlx::{Execute, Executor, FromRow, Sqlite};
+use sqlx::{Executor, FromRow};
 
 use crate::entity::{Page, PaginationOptions};
 use crate::SQLX;
@@ -31,11 +31,11 @@ impl SysUser {
     }
     pub async fn query_page(org_id: i64, payload: SysUserPageReqVo) -> anyhow::Result<Page<SysUser>> {
         let paginate_option = PaginationOptions { page_no: payload.page_no, page_size: payload.page_size };
-        let mut builder = sqlx::QueryBuilder::<Sqlite>::new("select * from sys_user where org_id=");
-        let builder_query = builder.push_bind(org_id);
-        let sql = builder_query.build().sql();
-        println!("{}", sql);
-        let pages = super::query_page::<SysUser>(sql, &paginate_option).await?;
+        let mut sql = format!(r#"select * from sys_user where org_id ={}"#, org_id);
+        if payload.user_name.is_some() {
+            sql.push_str(&format!(" and user_name like '%{}%'", payload.user_name.unwrap()));
+        }
+        let pages = super::fetch_page::<SysUser>(&sql, &paginate_option).await?;
         Ok(pages)
     }
 }

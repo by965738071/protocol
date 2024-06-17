@@ -45,6 +45,7 @@ async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::From
     // 构建带有 LIMIT 和 OFFSET 的分页查询语句
     let paginated_query = format!("{} LIMIT {} OFFSET {}", query, options.page_size.unwrap_or(10), offset);
     // 执行查询
+    println!("分页sql = {}",&paginated_query);
     let items: Vec<T> = sqlx::query_as(&paginated_query)
         .fetch_all(db)
         .await?;
@@ -52,7 +53,7 @@ async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::From
     Ok(items)
 }
 
-pub async fn query_page<T: Serialize + Debug + Send + Sync + Unpin + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow>>(query: &str, options: &PaginationOptions) -> anyhow::Result<Page<T>> {
+pub async fn fetch_page<T: Serialize + Debug + Send + Sync + Unpin + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow>>(query: &str, options: &PaginationOptions) -> anyhow::Result<Page<T>> {
     // 获取总记录数
     let total_count = fetch_total_count(query).await?;
 
@@ -62,7 +63,7 @@ pub async fn query_page<T: Serialize + Debug + Send + Sync + Unpin + for<'r> sql
     let page = Page {
         items,
         total_count,
-        page_count: (total_count + options.page_size.unwrap_or(1) - 1) / options.page_size.unwrap_or(10),
+        page_count: (total_count + options.page_size.unwrap_or(10) - 1) / options.page_size.unwrap_or(10),
     };
 
     Ok(page)

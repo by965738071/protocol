@@ -1,5 +1,6 @@
 use sqlx::{FromRow, Sqlite};
 
+use crate::entity::Page;
 use crate::SQLX;
 use crate::vo::sys_menu_vo::MenuVo;
 
@@ -15,6 +16,10 @@ pub struct SysMenu {
 
 
 impl SysMenu {
+    pub async fn query_page() -> anyhow::Result<Page<SysMenu>> {
+        
+        todo!()
+    }
     pub async fn query_menus(role_id: Option<i64>) -> anyhow::Result<Option<Vec<MenuVo>>> {
         let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
         let result = sqlx::query_as::<Sqlite, SysMenu>(

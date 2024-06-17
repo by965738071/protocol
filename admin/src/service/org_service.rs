@@ -1,6 +1,6 @@
 use salvo::{Depot, Request};
 
-use crate::entity::{PaginationOptions, query_page};
+use crate::entity::{fetch_page, PaginationOptions};
 use crate::entity::sys_org::SysOrg;
 use crate::vo::sys_org_vo::OrgPageReq;
 
@@ -22,7 +22,7 @@ impl OrgService {
         let page_req = request.parse_json::<OrgPageReq>().await?;
        
         let pageinate = PaginationOptions { page_no: Some(1), page_size: Some(10) };
-        let pages = query_page::<SysOrg>("select * from sys_org", &pageinate).await?;
+        let pages = fetch_page::<SysOrg>("select * from sys_org", &pageinate).await?;
         Ok(pages)
     }
 }

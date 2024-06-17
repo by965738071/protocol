@@ -15,7 +15,6 @@ impl<'a> UserService<'a> {
     }
     pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
         let org_id = depot.get::<Claims>("claims").unwrap().org_id.unwrap();
-
         let payload = request.parse_json::<SysUserPageReqVo>().await?;
         let pages = SysUser::query_page(org_id, payload).await?;
         Ok(pages)
