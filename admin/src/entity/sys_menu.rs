@@ -12,12 +12,13 @@ pub struct SysMenu {
     pub permission: Option<String>,
     pub path: Option<String>,
     pub create_time: Option<String>,
+    pub url: Option<String>,
+    pub r#type: Option<u8>,
 }
 
 
 impl SysMenu {
     pub async fn query_page() -> anyhow::Result<Page<SysMenu>> {
-        
         todo!()
     }
     pub async fn query_menus(role_id: Option<i64>) -> anyhow::Result<Option<Vec<MenuVo>>> {
@@ -45,8 +46,10 @@ async fn build_menu_tree(mut menu_items: Vec<SysMenu>) -> Vec<MenuVo> {
                 let node = MenuVo {
                     id: menu.menu_id,
                     parent_id: menu.parent_id,
+                    url: menu.url,
                     name: menu.menu_name,
                     path: menu.path,
+                    r#type: menu.r#type,
                     children,
                 };
                 subtree.push(node);

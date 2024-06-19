@@ -1,4 +1,4 @@
-use salvo::{Depot, handler, Request, Response};
+use salvo::{Depot, handler, Request};
 
 use crate::config::api_response::ApiResult;
 use crate::config::handler::Claims;
@@ -6,7 +6,7 @@ use crate::service::login_service::LoginService;
 use crate::vo::sys_menu_vo::MenuVo;
 
 #[handler]
-pub async fn login(request: &mut Request, depot: &mut Depot, response: &mut Response) -> ApiResult<String> {
+pub async fn login(request: &mut Request, depot: &mut Depot) -> ApiResult<String> {
     let login_result = LoginService::login(request, depot).await;
     return ApiResult::from(login_result);
 }
@@ -18,8 +18,8 @@ pub async fn logout(request: &mut Request, depot: &mut Depot) -> ApiResult<()> {
 }
 
 #[handler]
-pub async fn user_tree_menu(request: &mut Request, depot: &mut Depot) -> ApiResult<Option<Vec<MenuVo>>> {
+pub async fn user_tree_menu(depot: &mut Depot) -> ApiResult<Option<Vec<MenuVo>>> {
     let claims = depot.get::<Claims>("claims").unwrap();
-    let menu = LoginService::get_login_menu(claims.role).await;
+    let menu = LoginService::get_login_menu(claims.role_id).await;
     ApiResult::from(menu)
 }

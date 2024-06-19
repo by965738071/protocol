@@ -7,7 +7,7 @@ use sqlx::{ConnectOptions, Sqlite};
 use common::appconfig::CONFIG;
 use common::logconfig::config_tracing_log;
 
-use crate::config::handler::{catcher_error, claims_auth_handler};
+use crate::config::handler::{catcher_error, handler_auth, handler_permission};
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
@@ -46,7 +46,8 @@ pub async fn main() -> anyhow::Result<()> {
         .push(Router::with_path("/logout").post(logout))
         .push(
             Router::new()
-                .hoop(claims_auth_handler)
+                .hoop(handler_auth)
+                .hoop(handler_permission)
                 .push(Router::with_path("/user/tree_menu").post(user_tree_menu))
                 .push(Router::with_path("/user/add_user").post(add_user))
                 .push(Router::with_path("/user/del_user").get(del_user))

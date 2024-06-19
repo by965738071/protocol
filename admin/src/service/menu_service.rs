@@ -10,8 +10,8 @@ use crate::vo::sys_menu_vo::SysMenuPageReq;
 pub struct MenuService {}
 
 impl MenuService {
-    pub async fn add_menu(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
-        let mut menu = request.parse_json::<SysMenu>().await?;
+    pub async fn add_menu(request: &mut Request) -> anyhow::Result<()> {
+        let   menu = request.parse_json::<SysMenu>().await?;
         let db = SQLX.get().unwrap();
         let format = Local::now().format(DATE_FORMAT).to_string();
         let _result = sqlx::query(r#"INSERT INTO sys_menu(parent_id,menu_name,permission,path,create_time)VALUES(?,?,?,?,?)"#)
@@ -23,7 +23,7 @@ impl MenuService {
         Ok(())
     }
 
-    pub async fn del_menu(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn del_menu(request: &mut Request) -> anyhow::Result<()> {
         let menu_id = request
             .query::<i64>("menu_id")
             .ok_or(anyhow::anyhow!("menu not found "))?;

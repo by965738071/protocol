@@ -9,7 +9,9 @@ pub struct SysMenuPageReq {
 pub struct MenuVo {
     pub id: Option<i64>,
     pub name: Option<String>,
+    pub url:Option<String>,
     pub path: Option<String>,
     pub parent_id: Option<i64>,
+    pub r#type:Option<u8>,
     pub children: Vec<MenuVo>,
 }

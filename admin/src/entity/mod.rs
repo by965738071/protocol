@@ -1,8 +1,6 @@
-use std::error::Error;
 use std::fmt::Debug;
 
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 
 use crate::SQLX;
 

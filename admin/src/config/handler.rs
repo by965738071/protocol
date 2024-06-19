@@ -1,20 +1,32 @@
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use chrono::Local;
 use jsonwebtoken::{DecodingKey, Validation};
+use once_cell::sync::Lazy;
 use salvo::{Depot, FlowCtrl, handler, Request, Response};
 use salvo::http::StatusCode;
 use salvo::writing::Json;
 use serde::{Deserialize, Serialize};
+use tokio::sync::RwLock;
 
 use common::appconfig::CONFIG;
 
 use crate::config::api_response::ApiResult;
 use crate::vo::sys_menu_vo::MenuVo;
 
+pub static MEMORY_CACHE: Lazy<RwLock<HashMap<String, String>>> = Lazy::new(|| {
+    let mut hash = HashMap::new();
+    hash.insert("1".to_string(), "1".to_string());
+    RwLock::new(hash)
+});
+
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Claims {
     pub org_id: Option<i64>,
     pub user_id: Option<i64>,
-    pub role: Option<i64>,
+    pub role_id: Option<i64>,
     pub menus: Option<Vec<MenuVo>>,
     pub exp: Option<i64>,
 }
@@ -25,14 +37,14 @@ impl Claims {
         Claims {
             org_id,
             user_id,
-            role,
+            role_id: role,
             menus,
             exp: Some(exp),
         }
     }
 }
 
-/// panic error handler
+/// panic catch handler
 #[handler]
 pub async fn catcher_error(request: &mut Request, res: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
     let url = request.uri().path_and_query();
@@ -85,59 +97,89 @@ pub async fn catcher_error(request: &mut Request, res: &mut Response, depot: &mu
 
 /// auth handler
 #[handler]
-pub async fn claims_auth_handler(
-    request: &mut Request,
-    response: &mut Response,
-    depot: &mut Depot,
-    ctrl: &mut FlowCtrl,
-) {
+pub async fn handler_auth(request: &mut Request, response: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
     let token = request.headers().get("authorization");
 
     if let Some(header_value) = token {
         let token_string = header_value.to_str().unwrap().replace("Bearer ", "");
         if token_string.is_empty() {
-            ctrl.skip_rest();
-            response.status_code = Some(StatusCode::UNAUTHORIZED);
-            response.render(Json(ApiResult::<()> {
-                code: 401,
-                data: None,
-                msg: "not token".to_string(),
-            }))
+            return_no_auth_reresponse(response, ctrl, "no authorize".to_string())
         } else {
-            let secret = &CONFIG.server.token.secret;
-            let result = jsonwebtoken::decode::<Claims>(
-                &token_string,
-                &DecodingKey::from_secret(secret.as_bytes()),
-                &Validation::default(),
-            );
-            match result {
-                Ok(claims_data) => {
-                    depot.insert("claims", claims_data.claims);
-                    ctrl.call_next(request, depot, response).await;
+            let guard = MEMORY_CACHE.read().await;
+            let real_token = guard.get(&token_string);
+            if let Some(real) = real_token {
+                let secret = &CONFIG.server.token.secret;
+                let result = jsonwebtoken::decode::<Claims>(
+                    real,
+                    &DecodingKey::from_secret(secret.as_bytes()),
+                    &Validation::default(),
+                );
+                match result {
+                    Ok(claims_data) => {
+                        depot.insert("claims", claims_data.claims);
+                        ctrl.call_next(request, depot, response).await;
+                    }
+                    Err(e) => {
+                        return_no_auth_reresponse(response, ctrl, e.to_string())
+                    }
                 }
-                Err(e) => {
-                    ctrl.skip_rest();
-                    response.status_code = Some(StatusCode::UNAUTHORIZED);
-                    response.render(Json(ApiResult::<()> {
-                        code: 401,
-                        data: None,
-                        msg: e.to_string(),
-                    }))
-                }
+            } else {
+                return_no_auth_reresponse(response, ctrl, "no_auth".to_string())
             }
         }
     } else {
-        ctrl.skip_rest();
-        response.status_code = Some(StatusCode::UNAUTHORIZED);
-        response.render(Json(ApiResult::<()> {
-            code: 401,
-            data: None,
-            msg: "no authorize".to_string(),
-        }))
+        return_no_auth_reresponse(response, ctrl, "no_auth".to_string())
     }
 }
 
+fn return_no_auth_reresponse(response: &mut Response, ctrl: &mut FlowCtrl, msg: String) {
+    ctrl.skip_rest();
+    response.status_code = Some(StatusCode::UNAUTHORIZED);
+    response.render(Json(ApiResult::<()> {
+        code: 401,
+        data: None,
+        msg,
+    }))
+}
+
 /// permission handler
-pub async fn handler_permission(request: &mut Request, depot: &mut Depot, response: &mut Response, ctrl: &mut FlowCtrl) {
-    let request_url = request.uri().path();
+#[handler]
+pub async fn handler_permission(request: &mut Request, response: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
+    let url_path = request.uri().path();
+    let claims_ret = depot.get::<Claims>("claims");
+    //查询当前用户是否在用农户角色列表中
+    if let Ok(claims) = claims_ret {
+        let option_menu = &claims.menus;
+        if let Some(menu) = option_menu {
+            if !is_url_exist(menu, url_path) {
+                ctrl.skip_rest();
+                response.status_code = Some(StatusCode::FORBIDDEN);
+                response.render(Json(ApiResult::<()> {
+                    code: 403,
+                    data: None,
+                    msg: "not permission".to_string(),
+                }))
+            }
+        } else {
+            ctrl.skip_rest();
+            response.status_code = Some(StatusCode::FORBIDDEN);
+            response.render(Json(ApiResult::<()> {
+                code: 403,
+                data: None,
+                msg: "not permission".to_string(),
+            }))
+        }
+    }
+}
+
+fn is_url_exist(menus: &Vec<MenuVo>, url: &str) -> bool {
+    for menu in menus {
+        if url.starts_with(&menu.url.clone().unwrap()) {
+            return true;
+        }
+        if is_url_exist(&menu.children, url) {
+            return true;
+        }
+    }
+    false
 }
