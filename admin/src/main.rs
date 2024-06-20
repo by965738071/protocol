@@ -1,8 +1,11 @@
+use std::time::Duration;
+
 use once_cell::sync::OnceCell;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use sqlx::{ConnectOptions, Sqlite};
+use sqlx::sqlite::SqliteSynchronous;
 
 use common::appconfig::CONFIG;
 use common::logconfig::config_tracing_log;
@@ -31,6 +34,13 @@ pub async fn main() -> anyhow::Result<()> {
     let db_path = &CONFIG.database.sqlite.url;
     let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
         .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
+        .busy_timeout(Duration::from_secs(5))
+        .synchronous(SqliteSynchronous::Off)
+        .page_size(32768)
+        .pragma("cache_size", "100000")
+        .pragma("temp_store", "memory")
+        .foreign_keys(true)
+
         .log_statements(log::LevelFilter::Debug)
         .filename(db_path.replace("sqlite://", ""));
 
