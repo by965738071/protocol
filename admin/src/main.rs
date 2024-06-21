@@ -8,7 +8,6 @@ use sqlx::{ConnectOptions, Sqlite};
 use sqlx::sqlite::SqliteSynchronous;
 
 use common::appconfig::CONFIG;
-use common::logconfig::config_tracing_log;
 
 use crate::config::handler::{catcher_error, handler_auth, handler_permission};
 use crate::control::login_control::{login, logout, user_tree_menu};
@@ -28,9 +27,13 @@ mod wechat;
 pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();
 
 
+// #[global_allocator]
+// static GLOBAL: MiMalloc = MiMalloc;
+
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
-    let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
+    console_subscriber::Builder::default().init();
+    // let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
     let db_path = &CONFIG.database.sqlite.url;
     let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
         .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
@@ -40,7 +43,6 @@ pub async fn main() -> anyhow::Result<()> {
         .pragma("cache_size", "100000")
         .pragma("temp_store", "memory")
         .foreign_keys(true)
-
         .log_statements(log::LevelFilter::Debug)
         .filename(db_path.replace("sqlite://", ""));
 

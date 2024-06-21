@@ -26,3 +26,4 @@ chrono = { workspace = true }
 macros = { path = "../macros" }
 log = { workspace = true }
 redis = { workspace = true }
+console-subscriber = { workspace = true }

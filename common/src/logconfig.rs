@@ -1,12 +1,15 @@
-use crate::appconfig::CONFIG;
 use anyhow::Ok;
 use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{
-    fmt::time::ChronoLocal, layer::SubscriberExt, util::SubscriberInitExt, Layer, Registry,
+    fmt::time::ChronoLocal, Layer, layer::SubscriberExt, Registry, util::SubscriberInitExt,
 };
+
+use crate::appconfig::CONFIG;
 
 pub fn config_tracing() -> anyhow::Result<()> {
     let log_config = &CONFIG.log;
+
+
 
     let timer = ChronoLocal::new("%Y-%m-%d %H:%M:%S%.3f".to_string());
 

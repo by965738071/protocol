@@ -28,7 +28,7 @@ impl LoginService {
                         let secret = &CONFIG.server.token.secret;
                         let token = jsonwebtoken::encode(&Header::default(), &Claims::new(login_req.org_id, user.user_id, role.role_id, Some(menu)), &EncodingKey::from_secret(secret.as_bytes()))?;
                         let mut cache = MEMORY_CACHE.write().await;
-                        let id = format!("{}_{}", user.user_name.unwrap(),Uuid::new_v4().to_string();)
+                        let id = format!("{}_{}", user.user_name.unwrap(),Uuid::new_v4().to_string());
                         cache.insert(id.clone(), token);
                         drop(cache);
                         return Ok(id);

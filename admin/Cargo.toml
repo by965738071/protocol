@@ -8,6 +8,7 @@ keywords.workspace = true
 documentation.workspace = true
 
 [dependencies]
+mimalloc = { workspace = true }
 sqlx = { workspace = true }
 redis = { workspace = true }
 tokio = { workspace = true }
@@ -21,10 +22,15 @@ anyhow = { workspace = true }
 thiserror = { workspace = true }
 log = { workspace = true }
 futures = { workspace = true }
-once_cell.workspace = true
+once_cell = { workspace = true }
 
 chrono = { workspace = true }
 
 common = { path = "../common" }
 tracing = { workspace = true }
 uuid = { workspace = true }
+
+console-subscriber = {workspace = true}
+
+
+
