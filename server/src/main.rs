@@ -1,11 +1,12 @@
-use common::{appconfig::CONFIG, logconfig::config_tracing_log};
 use server::{tcp_server, websocket_server};
+use server::config::app_config::CONFIG;
+use server::config::log_config::config_tracing_log;
 
-// pub mod ffi;
-
-
-pub mod keyboard;
 pub mod ffi;
+
+pub mod config;
+pub mod keyboard;
+
 pub mod tcp;
 pub mod websocket;
 
@@ -20,7 +21,7 @@ pub fn main() -> anyhow::Result<()> {
     if std::env::var_os("RUST_LOG").is_none() {
         std::env::set_var(
             "RUST_LOG",
-            "example_print_request_response=debug,tower_http=debug,sqlx=debug,axum=debug",
+            "tower_http=debug,sqlx=debug,salvo=debug",
         );
     }
     let server_config = &CONFIG.server;

@@ -2,10 +2,9 @@ use jsonwebtoken::{EncodingKey, Header};
 use salvo::{Depot, Request};
 use uuid::Uuid;
 
-use common::appconfig::CONFIG;
-
-use crate::{config::handler::Claims, entity::sys_user::SysUser, vo::login_vo::LoginReq};
-use crate::config::handler::MEMORY_CACHE;
+use crate::{config::handler_config::Claims, entity::sys_user::SysUser, vo::login_vo::LoginReq};
+use crate::config::app_config::CONFIG;
+use crate::config::handler_config::MEMORY_CACHE;
 use crate::entity::sys_menu::SysMenu;
 use crate::entity::sys_role::SysRole;
 use crate::vo::sys_menu_vo::MenuVo;
@@ -28,7 +27,7 @@ impl LoginService {
                         let secret = &CONFIG.server.token.secret;
                         let token = jsonwebtoken::encode(&Header::default(), &Claims::new(login_req.org_id, user.user_id, role.role_id, Some(menu)), &EncodingKey::from_secret(secret.as_bytes()))?;
                         let mut cache = MEMORY_CACHE.write().await;
-                        let id = format!("{}_{}", user.user_name.unwrap(),Uuid::new_v4().to_string());
+                        let id = format!("{}_{}", user.user_name.unwrap(), Uuid::new_v4().to_string());
                         cache.insert(id.clone(), token);
                         drop(cache);
                         return Ok(id);

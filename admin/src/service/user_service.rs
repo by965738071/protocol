@@ -2,7 +2,7 @@ use salvo::{Depot, Request};
 use sqlx::{Pool, Sqlite};
 
 use crate::{entity::sys_user::SysUser, SQLX, vo::sys_user_vo::SysUserPageReqVo};
-use crate::config::handler::Claims;
+use crate::config::handler_config::Claims;
 use crate::entity::Page;
 
 pub struct UserService<'a> {

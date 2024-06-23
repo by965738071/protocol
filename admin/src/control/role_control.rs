@@ -1,6 +1,6 @@
 use salvo::{handler, Depot, Request};
 
-use crate::config::api_response::ApiResult;
+use crate::config::api_config::ApiResult;
 use crate::service::role_service::RoleService;
 
 #[handler]

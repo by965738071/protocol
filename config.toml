@@ -4,11 +4,14 @@ http = "0.0.0.0:4200"
 ws = "0.0.0.0:4300"
 udp = "0.0.0.0:4100"
 
+[server.file]
+path = "egui-ui"
+
 [server.token]
 #过期时间 分钟
 expire = 1440
 #密钥
-secret = "abcdefghijklmnopqrstuvwxyz" 
+secret = "abcdefghijklmnopqrstuvwxyz"
 
 [client]
 tcp = "127.0.0.1:4000"

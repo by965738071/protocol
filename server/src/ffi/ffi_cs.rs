@@ -1,9 +1,8 @@
 use std::ffi::CString;
 use std::os::raw::c_char;
 
-use common::appconfig::CONFIG;
-use common::logconfig::config_tracing_log;
-
+use crate::config::app_config::CONFIG;
+use crate::config::log_config::config_tracing_log;
 use crate::tcp_server;
 
 pub static mut CALLBACK: Option<extern "C" fn(*const c_char)> = None;

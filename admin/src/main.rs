@@ -4,12 +4,13 @@ use once_cell::sync::OnceCell;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
+use salvo::prelude::StaticDir;
 use sqlx::{ConnectOptions, Sqlite};
 use sqlx::sqlite::SqliteSynchronous;
 
-use common::appconfig::CONFIG;
-
-use crate::config::handler::{catcher_error, handler_auth, handler_permission};
+use crate::config::app_config::CONFIG;
+use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
+use crate::config::log_config::config_tracing_log;
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
@@ -32,8 +33,14 @@ pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
-    console_subscriber::Builder::default().init();
-    // let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
+    std::env::set_var(
+        "RUST_LOG",
+        "tower_http=debug,sqlx=debug,salvo=debug,tokio=debug",
+    );
+
+
+    //console_subscriber::Builder::default().init();
+    let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
     let db_path = &CONFIG.database.sqlite.url;
     let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
         .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
@@ -52,8 +59,12 @@ pub async fn main() -> anyhow::Result<()> {
 
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
+    let file_path = &CONFIG.server.file.path;
+    let static_file_path = format!("{}\\{}", std::env::current_dir()?.as_path().to_str().unwrap(), file_path);
+    println!("{static_file_path}");
     let acceptor = TcpListener::new(http_addr).bind().await;
     let router = Router::with_hoop(cors_handler)
+        .push(Router::with_path("<**path>").get(StaticDir::new([static_file_path]).auto_list(true)))
         .push(Router::with_path("/login").post(login))
         .push(Router::with_path("/logout").post(logout))
         .push(

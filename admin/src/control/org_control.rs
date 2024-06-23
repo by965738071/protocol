@@ -1,6 +1,6 @@
 use salvo::{Depot, handler, Request};
 
-use crate::config::api_response::ApiResult;
+use crate::config::api_config::ApiResult;
 use crate::entity::sys_org::SysOrg;
 use crate::service::org_service::OrgService;
 

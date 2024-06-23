@@ -1,7 +1,7 @@
 use salvo::{Depot, handler, Request};
 
-use crate::config::api_response::ApiResult;
-use crate::config::handler::Claims;
+use crate::config::api_config::ApiResult;
+use crate::config::handler_config::Claims;
 use crate::service::login_service::LoginService;
 use crate::vo::sys_menu_vo::MenuVo;
 

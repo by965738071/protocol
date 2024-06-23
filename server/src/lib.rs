@@ -1,10 +1,10 @@
 use tokio::net::TcpListener;
 
-// pub mod ffi;
-
-
+pub mod ffi;
 pub mod tcp;
 pub mod websocket;
+pub mod keyboard;
+pub mod config;
 
 
 /**
@@ -21,7 +21,7 @@ pub async fn tcp_server(tcp_addr: &str) -> anyhow::Result<()> {
     loop {
         match listener.accept().await {
             Ok((stream, addr)) => {
-                let result = crate::tcp::tcp::Server::new()
+                let result = tcp::tcp::Server::new()
                     .handler_client(stream, addr)
                     .await;
                 if let Err(e) = result {

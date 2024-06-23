@@ -1,9 +1,11 @@
 //隐藏Windows上的控制台窗口
 #![windows_subsystem = "windows"]
 
-use app::Dashboard;
 use egui_modal::Modal;
 use wasm_bindgen::prelude::wasm_bindgen;
+
+use app::Dashboard;
+
 mod app;
 mod components;
 /*
@@ -72,7 +74,7 @@ impl WebHandle {
                 eframe::WebOptions::default(),
                 Box::new(|cc| {
                     setup_custom_fonts(&cc.egui_ctx);
-                    Box::new(MyApp::new(cc))
+                    Box::new(Dashboard::new(cc))
                 }),
             )
             .await

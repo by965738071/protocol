@@ -1,7 +1,7 @@
 use std::{collections::HashMap, net::SocketAddr};
 
 use futures::{SinkExt, StreamExt, TryStreamExt};
-use log::debug;
+
 use once_cell::sync::Lazy;
 use tokio::{
     net::TcpStream,

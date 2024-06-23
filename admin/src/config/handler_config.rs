@@ -10,9 +10,8 @@ use salvo::writing::Json;
 use serde::{Deserialize, Serialize};
 use tokio::sync::RwLock;
 
-use common::appconfig::CONFIG;
-
-use crate::config::api_response::ApiResult;
+use crate::config::api_config::ApiResult;
+use crate::config::app_config::CONFIG;
 use crate::vo::sys_menu_vo::MenuVo;
 
 pub static MEMORY_CACHE: Lazy<RwLock<HashMap<String, String>>> = Lazy::new(|| {

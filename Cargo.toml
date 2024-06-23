@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-members = ["common", "macros", "admin", "server"]
+members = ["macros", "admin", "egui-ui"]
 default-members = ["admin"]
 
 [workspace.package]
@@ -50,8 +50,6 @@ tracing = { version = "*", features = [
     "default",
     "log",
     "async-await",
-    "max_level_info",
-    "release_max_level_info",
 ] }
 tracing-subscriber = { version = "*", features = [
     "fmt",
