@@ -1,5 +1,4 @@
 use serde::{Deserialize, Serialize};
-
 use tokio_util::codec::{Decoder, Encoder};
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -58,7 +57,7 @@ impl Decoder for CustomCodec {
 
                         let length = msg_len + 7;
 
-                        let body = frame[7..length].to_vec();
+                        let _body = frame[7..length].to_vec();
 
                         let check_sum = frame[length..length + 2].to_vec();
 
@@ -102,8 +101,8 @@ impl Encoder<Vec<u8>> for CustomCodec {
 }
 
 pub fn to_hex_string(data: &[u8]) -> String {
-    let s = hex::encode(data);
-    s
+    hex::encode(data)
+
     // data.iter()
     //     .map(|b| format!("{:02X}", b))
     //     .collect::<Vec<_>>()

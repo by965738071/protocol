@@ -1,42 +1,38 @@
-use eframe::egui::{self, Color32, TextEdit};
+use eframe::egui::{self};
+use egui::Vec2;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Login {
-    pub homeserver: String,
     pub username: String,
     pub password: String,
-    pub error: Option<String>,
 }
 
 impl Login {
-    pub fn update(&mut self, ctx: &egui::Context) -> bool {
+    pub fn login_ui(&mut self, ctx: &egui::Context) -> bool {
         let mut update = false;
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(ui.available_height() / 3.0);
             ui.vertical_centered(|ui| {
-                //ui.style_mut() .visuals .widgets .noninteractive .bg_stroke .color = egui::Color32::TRANSPARENT;
                 ui.group(|ui| {
-                    //ui.reset_style();
-                    if let Some(ref error) = self.error {
-                        ui.colored_label(Color32::from_rgb(255, 0, 0), error);
-                    }
-                    ui.set_max_width(300.0);
-                    ui.vertical(|ui| {
-                        ui.heading("Log in");
-                        ui.label("Homeserver:");
-                        ui.add(
-                            TextEdit::singleline(&mut self.homeserver)
-                                .hint_text("https://example.net"),
-                        );
-                        ui.label("Username:");
-                        ui.add(TextEdit::singleline(&mut self.username).hint_text("alice"));
-                        ui.label("Password:");
-                        ui.add(TextEdit::singleline(&mut self.password).password(true));
-                        if ui.button("Log in").clicked() {
-                            update = true;
-                        }
-                    })
-                })
+                    ui.set_max_width(400f32);
+                    ui.spacing_mut().item_spacing = Vec2 { x: 30f32, y: 30f32 };
+                    ui.heading(egui::RichText::new("XXX系统平台"));
+
+                    ui.label("用 户 名 称:");
+                    let username_text_edit = egui::TextEdit::singleline(&mut self.username);
+                    let username_ouput = username_text_edit.show(ui);
+
+                    ui.label("密 码:");
+                    let password_text_edit = egui::TextEdit::singleline(&mut self.password).password(true);
+                    let password_output = password_text_edit.show(ui);
+
+
+                    if ui.button("登 录").clicked() {
+                        update = true;
+                    };
+                    ui.add_space(30f32);
+                });
             });
         });
         update

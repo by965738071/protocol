@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-members = ["macros", "admin", "egui-ui"]
+members = ["macros", "admin", "egui-ui", "bevy-ui","server"]
 default-members = ["admin"]
 
 [workspace.package]
@@ -18,11 +18,8 @@ mimalloc = { version = "*", features = ["secure"] }
 #http server
 salvo = { version = "*", features = [
     "serve-static",
-    "oapi",
     "logging",
     "catch-panic",
-    "websocket",
-    "session",
     "cors",
     "jwt-auth",
     "anyhow"
@@ -45,7 +42,7 @@ anyhow = { version = "*" }
 thiserror = { version = "*" }
 #log
 log = { version = "*" }
-log4rs = { version = "*" }
+
 tracing = { version = "*", features = [
     "default",
     "log",

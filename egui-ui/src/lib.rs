@@ -1,57 +1,48 @@
 //隐藏Windows上的控制台窗口
 #![windows_subsystem = "windows"]
 
+use egui::Vec2;
 use egui_modal::Modal;
 use wasm_bindgen::prelude::wasm_bindgen;
 
-use app::Dashboard;
+use crate::components::login::Login;
 
 mod app;
 mod components;
-/*
 #[cfg(not(target_arch = "wasm32"))]
-fn main() -> Result<(), eframe::Error> {
+pub fn start() -> Result<(), eframe::Error> {
+     
+
     let viewport = egui::ViewportBuilder::default()
-        .with_title("Dashboard Template")
+        .with_title("XXX平台")
         .with_min_inner_size([1500.0, 800.0]);
-
-    let _ = eframe::run_native(
-        &format!("Dashboard v{}", "0.01"),
-        eframe::NativeOptions {
-            viewport,
-            centered: false,
-            ..Default::default()
-        },
-        Box::new(move |creation_context| Box::new(Dashboard::new(creation_context))),
-    );
-    Ok(())
-
     // 创建视口选项，设置视口的内部大小为320x240像素
-    /* let mut options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1000.0, 500.0]),
+    let options = eframe::NativeOptions {
+        viewport,
         ..Default::default()
     };
-
+    
     // 运行egui应用程序
     eframe::run_native(
-        "My egui App", // 应用程序的标题
+        "XXX  平台", // 应用程序的标题
         options,       // 视口选项
         Box::new(|cc| {
-            setup_custom_fonts(&cc.egui_ctx);
+            //setup_custom_fonts(&cc.egui_ctx);
             // 为我们提供图像支持
-            egui_extras::install_image_loaders(&cc.egui_ctx);
+           // egui_extras::install_image_loaders(&cc.egui_ctx);
             // 创建并返回一个实现了eframe::App trait的对象
+    
             Box::new(MyApp::new(cc))
         }),
-    ) */
-} */
-
+    )
+}
+#[cfg(target_arch = "wasm32")]
 #[derive(Clone)]
 #[wasm_bindgen]
 pub struct WebHandle {
     runner: eframe::WebRunner,
 }
-
+#[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 impl WebHandle {
     /// Installs a panic hook, then returns.
@@ -74,7 +65,7 @@ impl WebHandle {
                 eframe::WebOptions::default(),
                 Box::new(|cc| {
                     setup_custom_fonts(&cc.egui_ctx);
-                    Box::new(Dashboard::new(cc))
+                    Box::new(MyApp::new(cc))
                 }),
             )
             .await
@@ -107,6 +98,7 @@ impl WebHandle {
 
 //导航枚举
 enum Page {
+    LOGIN,
     Test,
     Settings,
 }
@@ -120,15 +112,18 @@ struct MyApp {
 impl MyApp {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         // 结构体赋初值
-        Self { page: Page::Test }
+        Self { page: Page::LOGIN }
     }
 
     fn left_ui(&mut self, ui: &mut egui::Ui) {
         ui.vertical_centered_justified(|ui| {
+            ui.add_space(20.0f32);
+
             if ui.button("测试").clicked() {
                 self.page = Page::Test;
             }
 
+            ui.add_space(20.0f32);
             if ui.button("设置").clicked() {
                 self.page = Page::Settings;
             }
@@ -143,11 +138,11 @@ impl MyApp {
             Page::Settings => {
                 //...
             }
+            Page::LOGIN => {}
         }
     }
-    fn test_ui(&mut self, ui: &mut egui::Ui) {
-        ui.image(egui::include_image!("../assets/icon.png"));
-    }
+    fn test_ui(&mut self, ui: &mut egui::Ui) {}
+
 
     fn main_ui(&mut self, ui: &mut egui::Ui) {
         egui::TopBottomPanel::top("top_panel")
@@ -158,7 +153,6 @@ impl MyApp {
                     ui.vertical_centered(|ui| {
                         ui.heading("标题栏");
                     });
-                    ui.label("标题栏内容");
                 });
             });
 
@@ -206,7 +200,6 @@ impl MyApp {
             });
             egui::ScrollArea::vertical().show(ui, |ui| {
                 ui.label("主面板内容");
-
                 self.show_page(ui);
             });
         });
@@ -240,12 +233,53 @@ impl MyApp {
 impl eframe::App for MyApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         //设置主题
-        ctx.set_visuals(egui::Visuals::dark());
-        // 在中央面板上显示egui界面
-        egui::CentralPanel::default().show(ctx, |ui| {
-            self.modal(ui);
-            self.main_ui(ui);
+        let mut username = String::from("hello");
+        let mut password = String::from("");
+      
+        egui::CentralPanel::default().show(&ctx,|ui| {
+           
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 0.0;
+                ui.label("Advanced usage of ");
+                ui.code("TextEdit");
+                ui.label(".");
+                
+            });
+           
+
         });
+        
+        /* ctx.set_visuals(egui::Visuals::light());
+         // 在中央面板上显示egui界面
+         egui::CentralPanel::default().show(ctx, |ui| {
+             // Login::default().login_ui(ctx);
+             let mut update = false;
+             egui::CentralPanel::default().show(ctx, |ui| {
+                 ui.add_space(ui.available_height() / 3.0);
+                 ui.vertical_centered(|ui| {
+                     ui.group(|ui| {
+                         ui.set_max_width(400f32);
+                         ui.spacing_mut().item_spacing = Vec2 { x: 30f32, y: 30f32 };
+                         ui.heading(egui::RichText::new("XXX系统平台"));
+ 
+                         ui.label("用 户 名 称:");
+                         let username_text_edit = egui::TextEdit::multiline(&mut username);
+                         let username_ouput = username_text_edit.show(ui);
+ 
+                         ui.label("密 码:");
+                         let password_text_edit = egui::TextEdit::singleline(&mut  password).password(true);
+                         let password_output = password_text_edit.show(ui);
+ 
+ 
+                         if ui.button("登 录").clicked() {
+                             update = true;
+                         };
+                         ui.add_space(30f32);
+                     });
+                 });
+             });
+             
+         });*/
     }
 }
 

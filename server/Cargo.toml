@@ -23,7 +23,6 @@ anyhow = { workspace = true }
 log = { workspace = true }
 futures = { workspace = true }
 bytes.workspace = true
-log4rs.workspace = true
 hex.workspace = true
 once_cell.workspace = true
 #java ffi 

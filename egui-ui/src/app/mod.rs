@@ -1,18 +1,21 @@
 //! Application state and business logic.
-mod state;
+use std::collections::BTreeMap;
+use std::rc::Rc;
 
-use crate::components::notifications::NotificationBar;
-use crate::components::{self, login};
 use eframe::egui;
 use egui_aesthetix::{
+    Aesthetix,
     themes::{
         CarlDark, NordDark, NordLight, StandardDark, StandardLight, TokyoNight, TokyoNightStorm,
     },
-    Aesthetix,
 };
+
 pub use state::{ApplicationState, Tab};
-use std::collections::BTreeMap;
-use std::rc::Rc;
+
+use crate::components::{self};
+use crate::components::notifications::NotificationBar;
+
+mod state;
 
 /// Holds application state and implements the business logic.
 #[derive(Debug)]
@@ -68,8 +71,8 @@ impl Dashboard {
                 (Tab::Debug, "🐞  Debug"),
                 (Tab::About, "ℹ  About"),
             ]
-            .into_iter()
-            .collect(),
+                .into_iter()
+                .collect(),
             themes,
             notification_bar: NotificationBar::new(),
         }
@@ -86,7 +89,6 @@ impl eframe::App for Dashboard {
         // it must be drawn first so it stretches across the entire width of the app.
         self.notification_bar.ui(context, &self.state);
 
-        login::Login::default().update(context);
 
         // This builds the main side navigation panel
         egui::SidePanel::left("main_side_panel")
@@ -137,7 +139,7 @@ impl eframe::App for Dashboard {
                             .get(&self.state.active_tab)
                             .expect("Could not fetch the current active tab name"),
                     )
-                    .size(25.0),
+                        .size(25.0),
                 );
 
                 match self.state.active_tab {

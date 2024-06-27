@@ -1,7 +1,6 @@
 use std::{collections::HashMap, net::SocketAddr};
 
 use futures::{SinkExt, StreamExt, TryStreamExt};
-
 use once_cell::sync::Lazy;
 use tokio::{
     net::TcpStream,
@@ -17,7 +16,6 @@ use tokio_tungstenite::{
         Message,
     },
 };
-use tracing::info;
 
 pub static WEBSOCKETS: Lazy<RwLock<HashMap<String, UnboundedSender<Message>>>> =
     Lazy::new(|| RwLock::new(HashMap::new()));
@@ -41,8 +39,7 @@ impl Websocket {
             Ok(response)
         };
 
-        let (tx, mut rx): (UnboundedSender<Message>, UnboundedReceiver<Message>) =
-            mpsc::unbounded_channel();
+        let (tx, mut rx): (UnboundedSender<Message>, UnboundedReceiver<Message>) = mpsc::unbounded_channel();
 
         let mut websockets = WEBSOCKETS.write().await;
 
