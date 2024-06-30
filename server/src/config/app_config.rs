@@ -14,11 +14,6 @@ pub struct Config {
     pub client: ClientConfig,
 }
 
-impl Config {
-    pub fn get_server() -> ServerConfig {
-        CONFIG.server.clone()
-    }
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {

@@ -12,6 +12,7 @@ use tokio::sync::RwLock;
 
 use crate::config::api_config::ApiResult;
 use crate::config::app_config::CONFIG;
+use crate::service::{CLAIMS, get_login_user};
 use crate::vo::sys_menu_vo::MenuVo;
 
 pub static MEMORY_CACHE: Lazy<RwLock<HashMap<String, String>>> = Lazy::new(|| {
@@ -47,7 +48,7 @@ impl Claims {
 #[handler]
 pub async fn catcher_error(request: &mut Request, res: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
     let url = request.uri().path_and_query();
-    let user = depot.get::<Claims>("claims");
+    let user = get_login_user(depot).await;
     tracing::error!("error: url = {:?}, user = {:?} ",url, user);
     if let Some(status_code) = res.status_code {
         match status_code {
@@ -115,7 +116,7 @@ pub async fn handler_auth(request: &mut Request, response: &mut Response, depot:
                 );
                 match result {
                     Ok(claims_data) => {
-                        depot.insert("claims", claims_data.claims);
+                        depot.insert(CLAIMS, claims_data.claims);
                         ctrl.call_next(request, depot, response).await;
                     }
                     Err(e) => {
@@ -145,7 +146,7 @@ fn return_no_auth_reresponse(response: &mut Response, ctrl: &mut FlowCtrl, msg: 
 #[handler]
 pub async fn handler_permission(request: &mut Request, response: &mut Response, depot: &mut Depot, ctrl: &mut FlowCtrl) {
     let url_path = request.uri().path();
-    let claims_ret = depot.get::<Claims>("claims");
+    let claims_ret = get_login_user(depot).await;
     //查询当前用户是否在用农户角色列表中
     if let Ok(claims) = claims_ret {
         let option_menu = &claims.menus;

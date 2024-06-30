@@ -12,13 +12,9 @@ pub struct Config {
     pub database: DatabaseConfig,
     pub log: LogConfig,
     pub client: ClientConfig,
+    pub wechat_config: WechatConfig,
 }
 
-impl Config {
-    pub fn get_server() -> ServerConfig {
-        CONFIG.server.clone()
-    }
-}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
@@ -70,6 +66,21 @@ pub struct LogConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ClientConfig {
     pub tcp: String,
+}
+
+
+/// 微信sdk配置
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WechatConfig {
+    pub app_id: String,         // 应用id
+    pub secret: String,         // 密钥
+    pub token: String,          // token,在接口配置时填写的token,用于sigine验证
+    // pub msg_type: MessageFormat,    // 消息格式
+    // pub encrypt_mode: EncryptMode   // 加密方式
+    pub mch_id: String,      //商户id
+    pub private_key: String, //商户证书私钥
+    pub certificate: String, //商户证书路径
+    pub secret_key: String,  //API 秘钥
 }
 
 pub fn parse() -> Result<Config> {

@@ -1,9 +1,10 @@
+use anyhow::anyhow;
 use salvo::{Depot, Request};
 use sqlx::{Pool, Sqlite};
 
 use crate::{entity::sys_user::SysUser, SQLX, vo::sys_user_vo::SysUserPageReqVo};
-use crate::config::handler_config::Claims;
 use crate::entity::Page;
+use crate::service::get_login_org;
 
 pub struct UserService<'a> {
     db: Option<&'a Pool<Sqlite>>,
@@ -14,10 +15,14 @@ impl<'a> UserService<'a> {
         UserService { db: SQLX.get() }
     }
     pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
-        let org_id = depot.get::<Claims>("claims").unwrap().org_id.unwrap();
-        let payload = request.parse_json::<SysUserPageReqVo>().await?;
-        let pages = SysUser::query_page(org_id, payload).await?;
-        Ok(pages)
+        let org_id = get_login_org(depot).await?;
+        if let Some(org) = org_id {
+            let payload = request.parse_json::<SysUserPageReqVo>().await?;
+            let pages = SysUser::query_page(org, payload).await?;
+            Ok(pages)
+        } else {
+            Err(anyhow!("org is null"))
+        }
     }
 
     pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {

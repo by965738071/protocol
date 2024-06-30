@@ -7,6 +7,7 @@ use crate::config::app_config::CONFIG;
 use crate::config::handler_config::MEMORY_CACHE;
 use crate::entity::sys_menu::SysMenu;
 use crate::entity::sys_role::SysRole;
+use crate::service::get_login_user_role;
 use crate::vo::sys_menu_vo::MenuVo;
 
 pub struct LoginService {}
@@ -21,7 +22,7 @@ impl LoginService {
         if let Some(user) = users {
             let role = SysRole::query_role(user.user_id, user.org_id).await?;
             if let Some(role) = role {
-                let menus = Self::get_login_menu(role.role_id).await?;
+                let menus = Self::get_login_menu(depot).await?;
                 if let Some(menu) = menus {
                     if user.password.unwrap().eq(&login_req.password.unwrap()) {
                         let secret = &CONFIG.server.token.secret;
@@ -42,7 +43,8 @@ impl LoginService {
         Err(anyhow::anyhow!("login error "))
     }
 
-    pub async fn get_login_menu(role_id: Option<i64>) -> anyhow::Result<Option<Vec<MenuVo>>> {
+    pub async fn get_login_menu(depot: &mut Depot) -> anyhow::Result<Option<Vec<MenuVo>>> {
+        let role_id = get_login_user_role(depot).await?;
         SysMenu::query_menus(role_id).await
     }
 
