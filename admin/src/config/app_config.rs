@@ -74,7 +74,7 @@ pub struct ClientConfig {
 pub struct WechatConfig {
     pub app_id: String,         // 应用id
     pub secret: String,         // 密钥
-    pub token: String,          // token,在接口配置时填写的token,用于sigine验证
+    // pub token: String,          // token,在接口配置时填写的token,用于sigine验证
     // pub msg_type: MessageFormat,    // 消息格式
     // pub encrypt_mode: EncryptMode   // 加密方式
     pub mch_id: String,      //商户id

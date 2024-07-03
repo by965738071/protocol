@@ -39,3 +39,12 @@ split = "\n"
 #字节序	0	1	2	3	4	5	6	7	…	n+6	n+7	n+8	n+9	n+10
 #数据	0x55	0xAA	0~0xFF							0x0D	0x0A
 split = ["header:{len=2,value=0x550xAA }", "type:{len=1,value=}"]
+
+
+[wechat_config]
+app_id = "wx4f4bc4dec97d474b"
+secret = "tiihtNczf5v6AKRyjwEUhQ=="
+mch_id = ""
+private_key = ""
+certificate = ""
+secret_key = ""

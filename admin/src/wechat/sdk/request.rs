@@ -29,10 +29,18 @@ impl HttpClient {
             client
         })
     }
-    /// post方式提交数据
-    /// url:
-    /// param:
-    pub async fn post<T: Serialize + ?Sized, R: DeserializeOwned + ?Sized>(&self, url: &str, params: &T) -> anyhow::Result<R> {
+
+    pub async fn post<T: Serialize + ?Sized>(&self, url: &str, params: &T) -> anyhow::Result<String> {
+        let response = self.client.post(url).json(params).send().await?;
+        if response.status().is_success() {
+            let resp = response.text().await?;
+            Ok(resp)
+        } else {
+            Err(anyhow!("response is not success "))
+        }
+    }
+
+    pub async fn post_entry<T: Serialize + ?Sized, R: DeserializeOwned + ?Sized>(&self, url: &str, params: &T) -> anyhow::Result<R> {
         let response = self.client.post(url).json(params).send().await?;
         if response.status().is_success() {
             let resp = response.json::<R>().await?;
@@ -52,6 +60,14 @@ impl HttpClient {
         return Err(anyhow!("response is not success"));
     }
 
+    pub async fn get_entry<T: DeserializeOwned>(&self, url: &str) -> anyhow::Result<T> {
+        let response = self.client.get(url).send().await?;
+        if response.status().is_success() {
+            let t = response.json::<T>().await?;
+            return Ok(t);
+        }
+        return Err(anyhow!("get entry error"));
+    }
     /// get方法
     pub async fn get(&self, url: &str) -> anyhow::Result<String> {
         let response = self.client.get(url).send().await?;

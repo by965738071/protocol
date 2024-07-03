@@ -4,11 +4,12 @@
 use std::collections::HashMap;
 use std::io::Cursor;
 
-use byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use crypto::{aes, blockmodes, buffer};
 use crypto::buffer::{BufferResult, ReadBuffer, WriteBuffer};
 use crypto::digest::Digest;
 use crypto::sha1::Sha1;
+
+use byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 
 use crate::AesCrypt;
 use crate::WechatResult as Result;
@@ -62,7 +63,7 @@ impl WeChatCrypto {
         &self,
         xml: &str,
         query_params: &HashMap<String, String>,
-    ) -> Result<String> {
+    ) -> anyhow::Result<String> {
         //随机数
         let nonce = get_hash_value(query_params, "nonce");
         //时间缀
