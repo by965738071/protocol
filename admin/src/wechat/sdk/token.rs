@@ -60,7 +60,7 @@ pub async fn get_session_key(code: String) -> anyhow::Result<SessionKey> {
     let app_id = &CONFIG.wechat_config.app_id;
     let secret = &CONFIG.wechat_config.secret;
     let url = format!("{}?appid={}&secret={}&js_code={}&grant_type=authorization_code", CODE2SESSION, app_id, secret, code);
-    let result = client.get(CODE2SESSION).await?;
+    let result = client.get(&url).await?;
     let session_key = serde_json::from_str::<SessionKey>(&result)?;
     Ok(session_key)
 }

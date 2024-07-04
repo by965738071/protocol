@@ -36,7 +36,7 @@ bytes = { workspace = true }
 console-subscriber = { workspace = true }
 toml = { workspace = true }
 #wechat
-base64 = { workspace = true }
+wechat-pay-rust-sdk = { workspace = true }
 quick-xml = { workspace = true }
 
 

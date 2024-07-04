@@ -124,7 +124,7 @@ winapi = { version = "0", features = [
 ] }
 
 #wechat
-base64 = { version = "*" }
+wechat-pay-rust-sdk = { version = "*", features = ["default", "tracing", "tracing-subscriber"] }
 
 quick-xml = { version = "*", features = ["async-tokio", "serde"] }
 [profile.release]

@@ -1,4 +1,3 @@
-use anyhow::Result;
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 
@@ -81,9 +80,12 @@ pub struct WechatConfig {
     pub private_key: String, //商户证书私钥
     pub certificate: String, //商户证书路径
     pub secret_key: String,  //API 秘钥
+    pub serial_no: String,
+    pub v3_key: String,
+    pub notify_url: String,
 }
 
-pub fn parse() -> Result<Config> {
+pub fn parse() -> anyhow::Result<Config> {
     let contents = std::fs::read_to_string(CONFIG_FILE_NAME)?;
     let app_config = toml::from_str::<Config>(&contents)?;
     Ok(app_config)
