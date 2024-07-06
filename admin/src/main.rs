@@ -23,6 +23,7 @@ mod entity;
 mod service;
 mod vo;
 mod wechat;
+mod dishes;
 
 
 pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();

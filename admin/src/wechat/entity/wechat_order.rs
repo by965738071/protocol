@@ -22,39 +22,43 @@ pub struct WechatOrder {
 }
 
 impl WechatOrder {
-    pub async fn insert_order(&self, open_id: &str, prepay_id: &str, out_trade_no: String, amount: i32) -> anyhow::Result<()> {
+    async fn insert_order(&self) -> anyhow::Result<()> {
         let db = SQLX.get().ok_or(anyhow::anyhow!("sqlx error"))?;
         let result = sqlx::query(r#"insert into wechat_order(open_id,out_trade_no,transaction_id,prepay_id,amount,status,create_time)values(?,?,?,?,?,?)"#)
-            .bind(open_id).bind(out_trade_no).bind(prepay_id).bind(amount).bind(OrderStatus::get_value(OrderStatus::NOPAY)).bind(Local::now().format(DATE_FORMAT).to_string()).execute(db).await?;
-        log::debug!("create order result = {:?}",result);
+            .bind(&self.open_id).bind(&self.out_trade_no).bind(&self.prepay_id).bind(self.amount).bind(OrderStatus::get_value(OrderStatus::NOPAY)).bind(Local::now().format(DATE_FORMAT).to_string()).execute(db).await?;
+        log::info!("create order result = {:?}", result);
         Ok(())
     }
-
-
-    pub async fn new() -> anyhow::Result<WechatPay> {
-        let app_id = &CONFIG.wechat_config.app_id;
-        let mac_id = &CONFIG.wechat_config.mch_id;
-        let private_key = &CONFIG.wechat_config.private_key;
-        let serial_no = &CONFIG.wechat_config.serial_no;
-        let v3_key = &CONFIG.wechat_config.v3_key;
-        let notify_url = &CONFIG.wechat_config.notify_url;
-        let wechat_pay = WechatPay::new(app_id, mac_id, private_key, serial_no, v3_key, notify_url);
-        Ok(wechat_pay)
-    }
-
-    pub async fn create_order(&self, description: &str, amount: i32, open_id: &str) -> anyhow::Result<MicroResponse> {
-        let out_trade_no = Local::now().to_string();
-        let response = Self::new().await?.micro_pay(MicroParams::new(description, &out_trade_no, AmountInfo::from(amount), PayerInfo::from(open_id))).await?;
-        // insert order
-        if response.prepay_id.is_some() {
-            self.insert_order(open_id, &response.prepay_id.clone().unwrap(), out_trade_no, amount).await?;
-        }
-        
-        Ok(response)
-    }
-    pub async fn test() {}
 }
 
+fn get_wechat_pay() -> anyhow::Result<WechatPay> {
+    let app_id = &CONFIG.wechat_config.app_id;
+    let mac_id = &CONFIG.wechat_config.mch_id;
+    let private_key = &CONFIG.wechat_config.private_key;
+    let serial_no = &CONFIG.wechat_config.serial_no;
+    let v3_key = &CONFIG.wechat_config.v3_key;
+    let notify_url = &CONFIG.wechat_config.notify_url;
+    let wechat_pay = WechatPay::new(app_id, mac_id, private_key, serial_no, v3_key, notify_url);
+    Ok(wechat_pay)
+}
+
+pub async fn create_order(
+    description: &str,
+    amount: i32,
+    open_id: &str,
+) -> anyhow::Result<MicroResponse> {
+    let out_trade_no = Local::now().to_string();
+    let response = get_wechat_pay()?
+        .micro_pay(MicroParams::new(
+            description,
+            &out_trade_no,
+            AmountInfo::from(amount),
+            PayerInfo::from(open_id),
+        ))
+        .await?;
+    // insert order
+    Ok(response)
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum OrderStatus {
@@ -71,22 +75,12 @@ pub enum OrderStatus {
 }
 impl OrderStatus {
     pub fn get_value(order_status: OrderStatus) -> i32 {
-        return match order_status {
-            OrderStatus::NOPAY => {
-                1
-            }
-            OrderStatus::PAYED => {
-                2
-            }
-            OrderStatus::UNFINISHED => {
-                3
-            }
-            OrderStatus::FINISHED => {
-                4
-            }
-            OrderStatus::REFUND => {
-                5
-            }
-        };
+        match order_status {
+            OrderStatus::NOPAY => 1,
+            OrderStatus::PAYED => 2,
+            OrderStatus::UNFINISHED => 3,
+            OrderStatus::FINISHED => 4,
+            OrderStatus::REFUND => 5,
+        }
     }
 }
