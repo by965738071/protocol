@@ -1,12 +1,13 @@
 use std::time::Duration;
 
+use control::dish_control;
 use once_cell::sync::OnceCell;
-use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
-use sqlx::{ConnectOptions, Sqlite};
+use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use sqlx::sqlite::SqliteSynchronous;
+use sqlx::{ConnectOptions, Sqlite};
 
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
@@ -23,11 +24,8 @@ mod entity;
 mod service;
 mod vo;
 mod wechat;
-mod dishes;
-
 
 pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();
-
 
 // #[global_allocator]
 // static GLOBAL: MiMalloc = MiMalloc;
@@ -38,7 +36,6 @@ pub async fn main() -> anyhow::Result<()> {
         "RUST_LOG",
         "tower_http=debug,sqlx=debug,salvo=debug,tokio=debug",
     );
-
 
     //console_subscriber::Builder::default().init();
     let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
@@ -54,14 +51,19 @@ pub async fn main() -> anyhow::Result<()> {
         .log_statements(log::LevelFilter::Debug)
         .filename(db_path.replace("sqlite://", ""));
 
-    let sqlx_pool = sqlx::sqlite::SqlitePoolOptions::new().connect_with(sqlite_connect).await?;
+    let sqlx_pool = sqlx::sqlite::SqlitePoolOptions::new()
+        .connect_with(sqlite_connect)
+        .await?;
     SQLX.get_or_init(|| sqlx_pool);
-
 
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
     let file_path = &CONFIG.server.file.path;
-    let static_file_path = format!("{}\\{}", std::env::current_dir()?.as_path().to_str().unwrap(), file_path);
+    let static_file_path = format!(
+        "{}\\{}",
+        std::env::current_dir()?.as_path().to_str().unwrap(),
+        file_path
+    );
     println!("{static_file_path}");
     let acceptor = TcpListener::new(http_addr).bind().await;
     let router = Router::with_hoop(cors_handler)
@@ -82,6 +84,9 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/menu/del_menu").get(del_menu))
                 .push(Router::with_path("/org/add_org").post(add_org))
                 .push(Router::with_path("/org/page_org").post(org_page))
+                .push(Router::with_path("/dish/add").post(dish_control::add))
+                .push(Router::with_path("/dish/edit").post(dish_control::edit))
+                .push(Router::with_path("/dish/query_page").post(dish_control::query_page)),
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));

@@ -1,10 +1,10 @@
 #![allow(clippy::too_many_arguments)]
 
-use sqlx::{Executor, FromRow};
+use sqlx::FromRow;
 
 use crate::entity::{Page, PaginationOptions};
-use crate::SQLX;
 use crate::vo::sys_user_vo::SysUserPageReqVo;
+use crate::SQLX;
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize, FromRow)]
 pub struct SysUser {
@@ -21,19 +21,34 @@ pub struct SysUser {
 }
 
 impl SysUser {
-    pub async fn query_user(user_name: Option<String>, org_id: Option<i64>) -> anyhow::Result<Option<SysUser>> {
+    pub async fn query_user(
+        user_name: Option<String>,
+        org_id: Option<i64>,
+    ) -> anyhow::Result<Option<SysUser>> {
         let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
-        let user = sqlx::query_as::<_, SysUser>("select * from sys_user where user_name = ? and org_id = ?")
-            .bind(user_name)
-            .bind(org_id)
-            .fetch_optional(db).await?;
+        let user = sqlx::query_as::<_, SysUser>(
+            "select * from sys_user where user_name = ? and org_id = ?",
+        )
+        .bind(user_name)
+        .bind(org_id)
+        .fetch_optional(db)
+        .await?;
         Ok(user)
     }
-    pub async fn query_page(org_id: i64, payload: SysUserPageReqVo) -> anyhow::Result<Page<SysUser>> {
-        let paginate_option = PaginationOptions { page_no: payload.page_no, page_size: payload.page_size };
+    pub async fn query_page(
+        org_id: i64,
+        payload: SysUserPageReqVo,
+    ) -> anyhow::Result<Page<SysUser>> {
+        let paginate_option = PaginationOptions {
+            page_no: payload.page_no,
+            page_size: payload.page_size,
+        };
         let mut sql = format!(r#"select * from sys_user where org_id ={}"#, org_id);
         if payload.user_name.is_some() {
-            sql.push_str(&format!(" and user_name like '%{}%'", payload.user_name.unwrap()));
+            sql.push_str(&format!(
+                " and user_name like '%{}%'",
+                payload.user_name.unwrap()
+            ));
         }
         let pages = super::fetch_page::<SysUser>(&sql, &paginate_option).await?;
         Ok(pages)

@@ -9,8 +9,11 @@ pub mod sys_role;
 pub mod sys_role_menu;
 pub mod sys_user;
 pub mod sys_user_role;
-
 pub mod sys_org;
+
+pub mod dish_type;
+pub mod dish;
+pub mod shop;
 
 #[derive(Serialize, Deserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Page<T: Sync + Send> {
