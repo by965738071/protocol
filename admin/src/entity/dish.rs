@@ -1,6 +1,6 @@
 use chrono::Local;
 use serde::{Deserialize, Serialize};
-use sqlx::{sqlite::SqliteQueryResult, QueryBuilder, Sqlite};
+use sqlx::{Execute, QueryBuilder, Sqlite, sqlite::SqliteQueryResult};
 
 use crate::{service::DATE_FORMAT, SQLX};
 
@@ -49,15 +49,15 @@ impl Dish {
             r#"insert into dish(dish_name,dish_price,
         dish_picture,dish_type_id,shop_id,org_id,create_time)values(?,?,?,?,?,?,?)"#,
         )
-        .bind(&self.dish_name)
-        .bind(self.dish_price)
-        .bind(&self.dish_picture)
-        .bind(self.dish_type_id)
-        .bind(self.shop_id)
-        .bind(self.org_id)
-        .bind(&self.create_time)
-        .execute(db)
-        .await?;
+            .bind(&self.dish_name)
+            .bind(self.dish_price)
+            .bind(&self.dish_picture)
+            .bind(self.dish_type_id)
+            .bind(self.shop_id)
+            .bind(self.org_id)
+            .bind(&self.create_time)
+            .execute(db)
+            .await?;
         log::info!("添加菜品结果：{:?}", result);
         Ok(())
     }
@@ -66,32 +66,26 @@ impl Dish {
         let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
 
         let mut query_builder = QueryBuilder::<Sqlite>::new("update dish set ");
-  
+
         if let Some(ref dish_name) = self.dish_name {
-            query_builder.push(" dish_name=").push_bind(dish_name);
-            query_builder.push(",");
+            query_builder.push(&format!(" dish_name = '{dish_name}',"));
         }
         if let Some(ref dish_picture) = self.dish_picture {
-            query_builder.push(" dish_picture=").push_bind(dish_picture);
-            query_builder.push(",");
+            query_builder.push(&format!("dish_picture= '{dish_picture}',"));
         }
         if let Some(dish_price) = self.dish_price {
-            query_builder.push(" dish_price=").push_bind(dish_price);
-            query_builder.push(",");
+            query_builder.push(&format!(" dish_price='{dish_price}',"));
         }
 
         if let Some(dish_type_id) = self.dish_type_id {
-            query_builder.push(" dish_type_id=").push_bind(dish_type_id);
-            query_builder.push(",");
+            query_builder.push(&format!(" dish_type_id='{dish_type_id}',"));
         }
-        let sql: String = query_builder
-            .sql()
-            .chars()
-            .take(query_builder.sql().len() - 1)
-            .collect();
-        println!("编辑菜品sql = {:?}", &sql);
 
-        let result = sqlx::query(&sql).execute(db).await?;
+        let mut builder_sql = query_builder.build().sql().trim_end_matches(",").to_string();
+        if let Some(dish_id) = self.dish_id {
+            builder_sql.push_str(&format!(" where dish_id = {dish_id}"));
+        }
+        let result = sqlx::query(&builder_sql).execute(db).await?;
         Ok(result)
     }
 }
