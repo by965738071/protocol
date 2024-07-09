@@ -1,17 +1,19 @@
 use std::time::Duration;
 
-use control::dish_control;
 use once_cell::sync::OnceCell;
+use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
-use salvo::{conn::TcpListener, Listener, Router, Server, Service};
-use sqlx::sqlite::SqliteSynchronous;
 use sqlx::{ConnectOptions, Sqlite};
+use sqlx::sqlite::SqliteSynchronous;
+
+use control::dish_control;
 
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
 use crate::config::log_config::config_tracing_log;
+use crate::control::dish_type_control;
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
@@ -64,7 +66,7 @@ pub async fn main() -> anyhow::Result<()> {
         std::env::current_dir()?.as_path().to_str().unwrap(),
         file_path
     );
-    println!("{static_file_path}");
+
     let acceptor = TcpListener::new(http_addr).bind().await;
     let router = Router::with_hoop(cors_handler)
         .push(Router::with_path("<**path>").get(StaticDir::new([static_file_path]).auto_list(true)))
@@ -84,9 +86,14 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/menu/del_menu").get(del_menu))
                 .push(Router::with_path("/org/add_org").post(add_org))
                 .push(Router::with_path("/org/page_org").post(org_page))
+                // 菜品
                 .push(Router::with_path("/dish/add").post(dish_control::add))
                 .push(Router::with_path("/dish/edit").post(dish_control::edit))
-                .push(Router::with_path("/dish/query_page").post(dish_control::query_page)),
+                .push(Router::with_path("/dish/query_page").post(dish_control::query_page))
+                //菜品分类
+                .push(Router::with_path("/dish_type/add").post(dish_type_control::add))
+                .push(Router::with_path("/dish_type/edit").post(dish_type_control::edit))
+                .push(Router::with_path("/dish_type/query_page").post(dish_type_control::query_page))
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));

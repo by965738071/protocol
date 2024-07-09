@@ -1,11 +1,13 @@
 use chrono::Local;
-use salvo::{Depot, Request};
+use salvo::{http::request, Depot, Request};
+use sqlx::{query, sqlite::SqliteQueryResult};
 
 use crate::{
     config::api_config::ApiResult,
     entity::{dish::Dish, fetch_page, Page, PaginationOptions},
     service::get_login_user,
     vo::dish_vo::{DishAddReq, DishEditReq, DishQueryPageReq, DishQueryPageRet},
+    SQLX,
 };
 
 use super::{ContextHolder, DATE_FORMAT};
@@ -17,21 +19,28 @@ impl DishService {
         let user = get_login_user(depot).await?;
         let dish_add_req = request.parse_json::<DishAddReq>().await?;
 
-        let dish = Dish::new(
-            dish_add_req.dish_name,
-            dish_add_req.dish_price,
-            dish_add_req.dish_picture,
-            dish_add_req.dish_type_id,
-            dish_add_req.shop_id,
-            user.org_id,
-        )
-        .await;
-        dish.add().await?;
+        let dish = Dish {
+            dish_id: None,
+            dish_name: dish_add_req.dish_name,
+            dish_price: dish_add_req.dish_price,
+            dish_picture: dish_add_req.dish_picture,
+            dish_type_id: dish_add_req.dish_type_id,
+            shop_id: dish_add_req.shop_id,
+            create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
+            org_id: user.org_id,
+        };
+
+        //如果一个店铺添加过这个菜品，则提示
+        let exist_dish = dish.query_by_dish_name_and_shop_id().await?;
+        if exist_dish.is_some() {
+            return Err(anyhow::anyhow!("dish name is exist"));
+        }
+        let result = dish.add().await?;
+        log::info!("添加菜品结果：{:?}", result);
         Ok(())
     }
-    pub async fn edit(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn edit(request: &mut Request, _depot: &mut Depot) -> anyhow::Result<()> {
         let dish_edit_req = request.parse_json::<DishEditReq>().await?;
-
         let dish = Dish {
             dish_id: dish_edit_req.dish_id,
             dish_name: dish_edit_req.dish_name,
@@ -40,9 +49,11 @@ impl DishService {
             dish_type_id: dish_edit_req.dish_type_id,
             shop_id: None,
             org_id: None,
-            create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
+            create_time: None,
         };
-        
+        if dish.dish_id.is_none() {
+            return Err(anyhow::anyhow!("dish_id is none"));
+        }
         dish.edit().await?;
         Ok(())
     }
@@ -88,5 +99,16 @@ impl DishService {
         };
         let page = fetch_page::<DishQueryPageRet>(&sql, &option).await?;
         Ok(page)
+    }
+
+    pub async fn query_by_dish_id(request: &mut Request) -> anyhow::Result<Option<Dish>> {
+        let dish_id: Option<i64> = request.query::<i64>("dish_id");
+
+        let dish = Dish {
+            dish_id,
+            ..Default::default()
+        };
+        let dish = dish.query_by_dish_id().await?;
+        Ok(dish)
     }
 }
