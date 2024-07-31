@@ -1,7 +1,6 @@
 use eframe::egui::{self};
 use egui::Vec2;
 use serde::{Deserialize, Serialize};
-use crate::ApplicationState;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Login {
@@ -11,10 +10,15 @@ pub struct Login {
 
 impl Login {
     pub fn new() -> Login {
-        Login { username: String::new(), password: String::new() }
+        Login {
+            username: String::new(),
+            password: String::new(),
+        }
     }
-    pub fn login_ui(&mut self, ctx: &egui::Context) -> bool {
-        let mut update = false;
+    pub fn login_ui<F>(&mut self, ctx: &egui::Context, callback: F)
+    where
+        F: FnOnce(bool),
+    {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(ui.available_height() / 3.0);
             ui.vertical_centered(|ui| {
@@ -25,19 +29,16 @@ impl Login {
 
                     ui.label("用 户 名 称:");
                     let response = ui.text_edit_singleline(&mut self.username);
-             
 
                     ui.label("密 码:");
                     ui.text_edit_singleline(&mut self.password);
-
+                    ui.add_space(30f32);
 
                     if ui.button("登 录").clicked() {
-                           
+                        callback(true);
                     };
-                    ui.add_space(30f32);
                 });
             });
         });
-        update
     }
 }

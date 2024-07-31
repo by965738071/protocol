@@ -1,16 +1,12 @@
 //隐藏Windows上的控制台窗口
 #![windows_subsystem = "windows"]
 
-use egui::Vec2;
-use egui_file::State;
-use egui_modal::Modal;
-use wasm_bindgen::prelude::wasm_bindgen;
 use crate::components::index::index::Index;
 use crate::components::login::login::Login;
+
 // mod app;
 
 mod components;
-
 
 #[cfg(not(target_arch = "wasm32"))]
 pub fn start() -> Result<(), eframe::Error> {
@@ -26,78 +22,12 @@ pub fn start() -> Result<(), eframe::Error> {
     // 运行egui应用程序
     eframe::run_native(
         "XXX  平台", // 应用程序的标题
-        options,       // 视口选项
+        options,     // 视口选项
         Box::new(|cc| {
             setup_custom_fonts(&cc.egui_ctx);
             Ok(Box::new(Application::new(cc)))
         }),
     )
-}
-#[cfg(target_arch = "wasm32")]
-#[derive(Clone)]
-#[wasm_bindgen]
-pub struct WebHandle {
-    runner: eframe::WebRunner,
-}
-#[cfg(target_arch = "wasm32")]
-#[wasm_bindgen]
-impl WebHandle {
-    /// Installs a panic hook, then returns.
-    #[allow(clippy::new_without_default)]
-    #[wasm_bindgen(constructor)]
-    pub fn new() -> Self {
-        eframe::WebLogger::init(log::LevelFilter::Debug).ok();
-
-        Self {
-            runner: eframe::WebRunner::new(),
-        }
-    }
-
-    /// Call this once from JavaScript to start your app.
-    #[wasm_bindgen]
-    pub async fn start(&self, canvas_id: &str) -> Result<(), wasm_bindgen::JsValue> {
-        self.runner
-            .start(
-                canvas_id,
-                eframe::WebOptions::default(),
-                Box::new(|cc| {
-                    setup_custom_fonts(&cc.egui_ctx);
-                    Box::new(Application::new(cc))
-                }),
-            )
-            .await
-    }
-
-    // The following are optional:
-
-    /// Shut down eframe and clean up resources.
-    #[wasm_bindgen]
-    pub fn destroy(&self) {
-        self.runner.destroy();
-    }
-
-    /// The JavaScript can check whether or not your app has crashed:
-    #[wasm_bindgen]
-    pub fn has_panicked(&self) -> bool {
-        self.runner.has_panicked()
-    }
-
-    #[wasm_bindgen]
-    pub fn panic_message(&self) -> Option<String> {
-        self.runner.panic_summary().map(|s| s.message())
-    }
-
-    #[wasm_bindgen]
-    pub fn panic_callstack(&self) -> Option<String> {
-        self.runner.panic_summary().map(|s| s.callstack())
-    }
-}
-
-//导航枚举
-enum Page {
-    LOGIN,
-    Test,
-    Settings,
 }
 #[derive(Clone)]
 pub enum ApplicationState {
@@ -149,69 +79,6 @@ impl Application {
     }
 }*/
 
-
-
-/*fn main_ui(&mut self, ui: &mut egui::Ui) {
-    egui::TopBottomPanel::top("top_panel")
-        .resizable(true)
-        .min_height(32.0)
-        .show_inside(ui, |ui| {
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.vertical_centered(|ui| {
-                    ui.heading("标题栏");
-                });
-            });
-        });
-
-    egui::SidePanel::left("left_panel")
-        .resizable(true)
-        .default_width(150.0)
-        .width_range(80.0..=200.0)
-        .show_inside(ui, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.heading("左导航栏");
-            });
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                self.left_ui(ui);
-            });
-        });
-
-    egui::SidePanel::right("right_panel")
-        .resizable(true)
-        .default_width(150.0)
-        .width_range(80.0..=200.0)
-        .show_inside(ui, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.heading("右导航栏");
-            });
-            egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.label("右导航栏内容");
-            });
-        });
-
-    egui::TopBottomPanel::bottom("bottom_panel")
-        .resizable(false)
-        .min_height(0.0)
-        .show_inside(ui, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.heading("状态栏");
-            });
-            ui.vertical_centered(|ui| {
-                ui.label("状态栏内容");
-            });
-        });
-
-    egui::CentralPanel::default().show_inside(ui, |ui| {
-        ui.vertical_centered(|ui| {
-            ui.heading("主面板");
-        });
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            ui.label("主面板内容");
-            self.show_page(ui);
-        });
-    });
-}*/
-
 /*fn modal(&mut self, ui: &mut egui::Ui) {
     let ctx = ui.ctx();
     let modal = Modal::new(ctx, "init_modal");
@@ -239,15 +106,18 @@ impl Application {
 //实现 eframe::App trait
 impl eframe::App for Application {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let mut transition_to_index = false;
         match &mut self.state {
             ApplicationState::LOGIN(login) => {
-               let success =  login.login_ui(ctx);
-                if success {
+                login.login_ui(ctx, |success: bool| {
+                    transition_to_index = success;
+                });
+                if transition_to_index {
                     self.state = ApplicationState::INDEX(Index::new());
                 }
             }
             ApplicationState::INDEX(index) => {
-                
+                index.ui(ctx);
             }
         }
     }
