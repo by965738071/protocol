@@ -56,9 +56,9 @@ impl Dashboard {
         let state = ApplicationState::new(active_theme);
 
         // Initialize the custom theme/styles for egui
-        creation_context
-            .egui_ctx
-            .set_style(state.active_theme.custom_style());
+        // creation_context
+        //     .egui_ctx
+        //     .set_style(state.active_theme.custom_style());
 
         println!("Loading with '{}' theme", state.active_theme.name());
 
@@ -71,8 +71,8 @@ impl Dashboard {
                 (Tab::Debug, "🐞  Debug"),
                 (Tab::About, "ℹ  About"),
             ]
-                .into_iter()
-                .collect(),
+            .into_iter()
+            .collect(),
             themes,
             notification_bar: NotificationBar::new(),
         }
@@ -89,18 +89,17 @@ impl eframe::App for Dashboard {
         // it must be drawn first so it stretches across the entire width of the app.
         self.notification_bar.ui(context, &self.state);
 
-
         // This builds the main side navigation panel
         egui::SidePanel::left("main_side_panel")
             .resizable(false)
             .frame(
                 egui::Frame::none()
-                    .fill(self.state.active_theme.bg_secondary_color_visuals())
+                    // .fill(self.state.active_theme.bg_secondary_color_visuals())
                     .inner_margin(self.state.active_theme.margin_style())
-                    .stroke(egui::Stroke::new(
-                        1.0,
-                        self.state.active_theme.bg_secondary_color_visuals(),
-                    )),
+                    // .stroke(egui::Stroke::new(
+                    //     1.0,
+                    //     self.state.active_theme.bg_secondary_color_visuals(),
+                    // )),
             )
             .exact_width(200.0)
             .show(context, |ui_side_panel| {
@@ -125,11 +124,7 @@ impl eframe::App for Dashboard {
 
         // This builds the main central panel that holds the content of the active tab
         egui::CentralPanel::default()
-            .frame(
-                egui::Frame::none()
-                    .inner_margin(self.state.active_theme.margin_style())
-                    .fill(self.state.active_theme.bg_primary_color_visuals()),
-            )
+            .frame(egui::Frame::none().inner_margin(self.state.active_theme.margin_style()))
             .show(context, |ui_central_panel| {
                 ui_central_panel.add_space(13.0);
                 ui_central_panel.heading(
@@ -139,7 +134,7 @@ impl eframe::App for Dashboard {
                             .get(&self.state.active_tab)
                             .expect("Could not fetch the current active tab name"),
                     )
-                        .size(25.0),
+                    .size(25.0),
                 );
 
                 match self.state.active_tab {

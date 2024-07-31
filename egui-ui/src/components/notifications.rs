@@ -32,11 +32,8 @@ impl NotificationBar {
 
     /// Renders the bottom bar
     pub fn ui(&mut self, context: &egui::Context, state: &ApplicationState) {
-        let mut bottom_panel_widget = egui::TopBottomPanel::bottom("bottom_panel").frame(
-            egui::Frame::default()
-                .fill(state.active_theme.bg_secondary_color_visuals())
-                .inner_margin(egui::vec2(10.0, 5.0)),
-        );
+        let mut bottom_panel_widget = egui::TopBottomPanel::bottom("bottom_panel")
+            .frame(egui::Frame::default().inner_margin(egui::vec2(10.0, 5.0)));
 
         let alignment = if !self.expanded {
             bottom_panel_widget = bottom_panel_widget.max_height(26.0);
@@ -59,7 +56,7 @@ impl NotificationBar {
                     egui::Layout::left_to_right(alignment),
                     |ui_panel_layout_label| {
                         ui_panel_layout_label
-                            .add(egui::Label::new(egui::RichText::new(&self.message)).wrap(true))
+                            .add(egui::Label::new(egui::RichText::new(&self.message)).wrap())
                     },
                 );
             });

@@ -39,9 +39,10 @@ pub fn settings_tab_ui(
                                         );
                                         if res.changed() {
                                             println!("Theme changed to '{}'", theme.name());
-                                            ui_combobox
-                                                .ctx()
-                                                .set_style(state.active_theme.custom_style());
+                                            let style = state.active_theme.custom_style();
+                                            // ui_combobox
+                                            //     .ctx()
+                                            //     .set_style(style);
                                         }
                                     }
                                 });

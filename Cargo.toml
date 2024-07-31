@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-#members = ["macros", "admin", "egui-ui", "bevy-ui", "server"]
-members = ["macros", "admin"]
+members = ["macros", "admin", "egui-ui", "bevy-ui", "server",]
+#members = ["macros", "admin"]
 default-members = ["admin"]
 
 [workspace.package]
