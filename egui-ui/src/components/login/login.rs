@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 pub struct Login {
     pub username: String,
     pub password: String,
+    pub login_result: bool,
 }
 
 impl Login {
@@ -13,12 +14,10 @@ impl Login {
         Login {
             username: String::new(),
             password: String::new(),
+            login_result: false,
         }
     }
-    pub fn login_ui<F>(&mut self, ctx: &egui::Context, callback: F)
-    where
-        F: FnOnce(bool),
-    {
+    pub fn show(&mut self, ctx: &egui::Context) {
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.add_space(ui.available_height() / 3.0);
             ui.vertical_centered(|ui| {
@@ -28,15 +27,15 @@ impl Login {
                     ui.heading(egui::RichText::new("XXX系统平台"));
 
                     ui.label("用 户 名 称:");
-                    let response = ui.text_edit_singleline(&mut self.username);
+                    ui.text_edit_singleline(&mut self.username);
 
                     ui.label("密 码:");
                     ui.text_edit_singleline(&mut self.password);
                     ui.add_space(30f32);
 
                     if ui.button("登 录").clicked() {
-                        callback(true);
-                    };
+                        self.login_result = true;
+                    }
                 });
             });
         });

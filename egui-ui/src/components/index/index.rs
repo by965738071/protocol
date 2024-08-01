@@ -1,23 +1,41 @@
-#[derive(Clone)]
-pub struct Index {}
+use egui_extras::Column;
 
+#[derive(Debug, Clone)]
+pub enum IndexState {
+    Index,
+    UserManager,
+    ResourceManager,
+}
+
+#[derive(Clone)]
+pub struct Index {
+    index_state: IndexState,
+}
+
+#[allow(clippy::new_without_default)]
 impl Index {
     pub fn new() -> Self {
-        Index {}
+        Index {
+            index_state: IndexState::Index,
+        }
     }
 
-    pub fn ui(&self, ctx: &egui::Context) {
+    pub fn show(&self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("top_panel")
             .resizable(true)
             .min_height(32.0)
             .show(ctx, |ui| {
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.vertical_centered(|ui| {
-                            ui.heading("标题栏111");
-                        });
-                        ui.heading("标题栏");
-                    });
+                ui.horizontal(|ui| {
+                    let button_size = egui::vec2(50.0, 50.0);
+                    let button_style = egui::Button::new("用户管理")
+                        .fill(egui::Color32::from_rgb(100, 150, 240)) // 背景颜色
+                        .stroke(egui::Stroke::new(
+                            2.0,
+                            egui::Color32::from_rgb(50, 100, 200),
+                        ));
+                    if ui.add_sized(button_size, button_style).clicked() {
+                        self.index_state = IndexState::UserManager;
+                    }
                 });
             });
 
@@ -29,9 +47,7 @@ impl Index {
                 ui.vertical_centered(|ui| {
                     ui.heading("左导航栏");
                 });
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    // self.left_ui(ui);
-                });
+                egui::ScrollArea::vertical().show(ui, |ui| {});
             });
 
         egui::SidePanel::right("right_panel")
@@ -64,20 +80,41 @@ impl Index {
                 ui.heading("主面板");
             });
             egui::ScrollArea::vertical().show(ui, |ui| {
-                ui.vertical(|ui| {
-                    for i in 0..10 {
-                        ui.horizontal(|ui| {
-                            ui.label(i.to_string());
-                            if ui.button("删除").clicked() {
-                                // 删除按钮的逻辑
-                            
-                            }
+                egui_extras::TableBuilder::new(ui)
+                    .columns(Column::auto().resizable(true), 3)
+                    .header(20.0, |mut header| {
+                        header.col(|ui| {
+                            ui.label("第一列");
                         });
-                    }
-                });
+                        header.col(|ui| {
+                            ui.label("第二列");
+                        });
+                        header.col(|ui| {
+                            ui.label("第三列");
+                        });
+                    })
+                    .body(|mut body| {
+                        for i in 0..100 {
+                            body.row(30., |mut table_row| {
+                                table_row.col(|cell| {
+                                    cell.horizontal(|cell_horizontal| {
+                                        cell_horizontal.label(i.to_string());
+                                    });
+                                });
 
-                //ui.label("主面板内容");
-                //self.show_page(ui);
+                                table_row.col(|cell| {
+                                    cell.horizontal(|cell_horizontal| {
+                                        cell_horizontal.label((i * 5).to_string());
+                                    });
+                                });
+                                table_row.col(|cell| {
+                                    cell.horizontal(|cell_horizontal| {
+                                        cell_horizontal.label(i.to_string());
+                                    });
+                                });
+                            });
+                        }
+                    });
             });
         });
     }

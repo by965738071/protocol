@@ -1,10 +1,11 @@
 //隐藏Windows上的控制台窗口
 #![windows_subsystem = "windows"]
 
+use components::basic::page::ApplicationPage;
+use components::user::user_manager::UserManager;
+
 use crate::components::index::index::Index;
 use crate::components::login::login::Login;
-
-// mod app;
 
 mod components;
 
@@ -21,18 +22,20 @@ pub fn start() -> Result<(), eframe::Error> {
 
     // 运行egui应用程序
     eframe::run_native(
-        "XXX  平台", // 应用程序的标题
-        options,     // 视口选项
+        "XXX  平台",
+        options,
         Box::new(|cc| {
             setup_custom_fonts(&cc.egui_ctx);
             Ok(Box::new(Application::new(cc)))
         }),
     )
 }
+
 #[derive(Clone)]
 pub enum ApplicationState {
     LOGIN(Login),
     INDEX(Index),
+     
 }
 //定义 MyApp 结构体
 #[derive(Clone)]
@@ -47,77 +50,23 @@ impl Application {
             state: ApplicationState::LOGIN(Login {
                 username: String::new(),
                 password: String::new(),
+                login_result: false,
             }),
         }
     }
 }
 
-/*fn left_ui(&mut self, ui: &mut egui::Ui) {
-    ui.vertical_centered_justified(|ui| {
-        ui.add_space(20.0f32);
-
-        if ui.button("测试").clicked() {
-            self.page = Page::Test;
-        }
-
-        ui.add_space(20.0f32);
-        if ui.button("设置").clicked() {
-            self.page = Page::Settings;
-        }
-    });
-}*/
-
-/*fn show_page(&mut self, ui: &mut egui::Ui) {
-    match self.page {
-        Page::Test => {
-            self.test_ui(ui);
-        }
-        Page::Settings => {
-            //...
-        }
-        Page::LOGIN => {}
-    }
-}*/
-
-/*fn modal(&mut self, ui: &mut egui::Ui) {
-    let ctx = ui.ctx();
-    let modal = Modal::new(ctx, "init_modal");
-    modal.show(|ui| {
-        modal.title(ui, "Hello world!");
-        modal.frame(ui, |ui| {
-            modal.body(ui, "This is a modal.");
-        });
-        modal.buttons(ui, |ui| {
-            // After clicking, the modal is automatically closed
-            if modal.button(ui, "close").clicked() {
-                println!("Hello world!")
-            };
-        });
-    });
-
-    modal.open();
-    if ui.button("Open the modal").clicked() {
-        // Show the modal
-        modal.close();
-    }
-}
-}*/
-
-//实现 eframe::App trait
 impl eframe::App for Application {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        let mut transition_to_index = false;
         match &mut self.state {
             ApplicationState::LOGIN(login) => {
-                login.login_ui(ctx, |success: bool| {
-                    transition_to_index = success;
-                });
-                if transition_to_index {
+                login.show(ctx);
+                if login.login_result {
                     self.state = ApplicationState::INDEX(Index::new());
                 }
             }
             ApplicationState::INDEX(index) => {
-                index.ui(ctx);
+                index.show(ctx);
             }
         }
     }
