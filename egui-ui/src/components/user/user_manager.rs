@@ -13,12 +13,13 @@ pub enum UserManagerState {
 }
 
 impl UserManager {
-    pub fn new() -> Self {
+    pub fn default() -> Self {
         UserManager {
             user_manager_state: UserManagerState::List,
         }
     }
 }
+
 
 impl ApplicationPage for UserManager {
     fn show(&mut self, ctx: &egui::Context) {
@@ -30,6 +31,7 @@ impl ApplicationPage for UserManager {
     }
     fn show_list(&mut self, ctx: &egui::Context) {
         egui::CentralPanel::default().show(ctx, |ui| {
+            println!("hello");
             ui.vertical_centered(|ui| {
                 ui.heading("列表页面");
             });

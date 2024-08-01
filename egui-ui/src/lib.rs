@@ -2,9 +2,11 @@
 #![windows_subsystem = "windows"]
 
 use components::basic::page::ApplicationPage;
+use components::index::index::IndexManager;
+use components::resource::resource::ResourceManager;
 use components::user::user_manager::UserManager;
+use serde_json::value::Index;
 
-use crate::components::index::index::Index;
 use crate::components::login::login::Login;
 
 mod components;
@@ -31,12 +33,18 @@ pub fn start() -> Result<(), eframe::Error> {
     )
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum ApplicationState {
-    LOGIN(Login),
-    INDEX(Index),
-     
+    LOGIN,
+    INDEX(IndexState),
 }
+#[derive(Clone, Debug)]
+pub enum IndexState {
+    IndexState,
+    USER,
+    RESOURCE,
+}
+
 //定义 MyApp 结构体
 #[derive(Clone)]
 struct Application {
@@ -47,11 +55,7 @@ struct Application {
 impl Application {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
         Self {
-            state: ApplicationState::LOGIN(Login {
-                username: String::new(),
-                password: String::new(),
-                login_result: false,
-            }),
+            state: ApplicationState::LOGIN,
         }
     }
 }
@@ -59,15 +63,32 @@ impl Application {
 impl eframe::App for Application {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         match &mut self.state {
-            ApplicationState::LOGIN(login) => {
+            ApplicationState::LOGIN => {
+                let mut login = Login::new();
                 login.show(ctx);
                 if login.login_result {
-                    self.state = ApplicationState::INDEX(Index::new());
+                    self.state = ApplicationState::INDEX(IndexState::IndexState);
                 }
             }
-            ApplicationState::INDEX(index) => {
-                index.show(ctx);
-            }
+            ApplicationState::INDEX(index_state) => match index_state {
+                IndexState::IndexState => {
+                    let mut index = IndexManager::default();
+                    index.show(ctx);
+                    self.state = ApplicationState::INDEX(index_state.to_owned());
+                }
+                IndexState::USER => {
+                    let mut index = IndexManager::default();
+                    index.show(ctx);
+                    let mut user = UserManager::default();
+                    user.show(ctx);
+                }
+                IndexState::RESOURCE => {
+                    let mut index = IndexManager::default();
+                    index.show(ctx);
+                    let mut resource = ResourceManager::default();
+                    resource.show(ctx);
+                }
+            },
         }
     }
 }
