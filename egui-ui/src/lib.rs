@@ -66,9 +66,9 @@ impl eframe::App for Application {
             ApplicationState::LOGIN => {
                 let mut login = Login::new();
                 login.show(ctx);
-                if login.login_result {
-                    self.state = ApplicationState::INDEX(IndexState::IndexState);
-                }
+                // if login.login_result {
+                //     self.state = ApplicationState::INDEX(IndexState::IndexState);
+                // }
             }
             ApplicationState::INDEX(index_state) => match index_state {
                 IndexState::IndexState => {

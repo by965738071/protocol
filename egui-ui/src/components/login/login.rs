@@ -2,11 +2,14 @@ use eframe::egui::{self};
 use egui::Vec2;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+use crate::IndexState;
+
+#[derive(Clone, Debug)]
 pub struct Login {
     pub username: String,
     pub password: String,
     pub login_result: bool,
+    pub state: IndexState,
 }
 
 impl Login {
@@ -15,6 +18,7 @@ impl Login {
             username: String::new(),
             password: String::new(),
             login_result: false,
+            state:IndexState::IndexState
         }
     }
     pub fn show(&mut self, ctx: &egui::Context) {
@@ -34,6 +38,7 @@ impl Login {
                     ui.add_space(30f32);
 
                     if ui.button("登 录").clicked() {
+                        self.state = IndexState::IndexState;
                         self.login_result = true;
                     }
                 });

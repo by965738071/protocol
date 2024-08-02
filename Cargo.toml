@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-members = ["macros", "admin", "egui-ui", "bevy-ui", "server",]
-#members = ["macros", "admin"]
+#members = ["macros", "admin", "egui-ui", "bevy-ui", "server",]
+members = ["macros", "admin","iced-ui"]
 default-members = ["admin"]
 
 [workspace.package]
@@ -108,6 +108,8 @@ tauri-plugin-shell = "2.0.0-beta"
 #[bevy]
 bevy = { version = "*", features = ["default"] }
 
+#[iced]
+iced = {version = "*",features = ["multi-window",]}
 
 sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
 #redis
