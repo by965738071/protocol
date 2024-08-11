@@ -1,8 +1,8 @@
 [workspace]
 resolver = "2"
-# members = ["common", "macros", "egui-ui", "tauri-ui", "bevy-ui", "admin"]
-#members = ["macros", "admin", "egui-ui", "bevy-ui", "server",]
-members = ["macros", "admin","tauri-ui",]
+# members = ["common", "macros", "egui-ui", "tauri-ui",   "admin"]
+#members = ["macros", "admin", "egui-ui",   "server",]
+members = ["macros", "admin", ]
 default-members = ["admin"]
 
 [workspace.package]
@@ -103,17 +103,17 @@ wasm-bindgen-futures = { version = "*", features = [] }
 
 #tauri
 tauri = { version = "2.0.0-rc.1", features = [] }
-tauri-plugin-shell = "2.0.0-rc.1"
+tauri-plugin-shell = "2.0.0-rc.0"
 tauri-plugin-autostart = "2.0.0-rc.1"
 tauri-plugin-fs = "2.0.0-rc.1"
-tauri-plugin-notification = "2.0.0-rc.1"
+tauri-plugin-notification = "2.0.0-rc.0"
 
 
 #[bevy]
 bevy = { version = "*", features = ["default"] }
 
 #[iced]
-iced = {version = "*",features = ["multi-window",]}
+iced = { version = "*", features = ["multi-window", ] }
 
 sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
 #redis

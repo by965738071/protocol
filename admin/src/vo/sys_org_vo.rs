@@ -9,7 +9,7 @@ pub struct AddSysOrgReq {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OrgPageReq {
-    pub page_no: Option<u64>,
-    pub page_size: Option<u64>,
+    pub page_no: Option<i64>,
+    pub page_size: Option<i64>,
     pub org_name: Option<String>,
 }

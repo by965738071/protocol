@@ -2,13 +2,11 @@ use salvo::Depot;
 
 use crate::config::handler_config::{AdminType, Claims};
 
-pub mod dish_service;
-pub mod dish_type_service;
 pub mod login_service;
 pub mod menu_service;
 pub mod org_service;
 pub mod role_service;
-pub mod shop_service;
+
 pub mod user_service;
 
 pub static CLAIMS: &str = "claims";

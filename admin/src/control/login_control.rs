@@ -1,4 +1,4 @@
-use salvo::{Depot, handler, Request};
+use salvo::{handler, Depot, Request};
 
 use crate::config::api_config::ApiResult;
 use crate::service::login_service::LoginService;
@@ -7,7 +7,7 @@ use crate::vo::sys_menu_vo::MenuVo;
 #[handler]
 pub async fn login(request: &mut Request, depot: &mut Depot) -> ApiResult<String> {
     let login_result = LoginService::login(request, depot).await;
-    return ApiResult::from(login_result);
+    ApiResult::from(login_result)
 }
 
 #[handler]

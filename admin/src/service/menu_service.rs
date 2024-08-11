@@ -1,25 +1,28 @@
 use chrono::Local;
 use salvo::{Depot, Request};
 
-use crate::entity::{fetch_page, Page, PaginationOptions};
 use crate::entity::sys_menu::SysMenu;
+use crate::entity::{fetch_page, Page, PaginationOptions};
 use crate::service::DATE_FORMAT;
+use crate::vo::sys_menu_vo::{SysMenuAddReq, SysMenuPageReq};
 use crate::SQLX;
-use crate::vo::sys_menu_vo::SysMenuPageReq;
 
 pub struct MenuService {}
 
 impl MenuService {
     pub async fn add_menu(request: &mut Request) -> anyhow::Result<()> {
-        let   menu = request.parse_json::<SysMenu>().await?;
-        let db = SQLX.get().unwrap();
-        let format = Local::now().format(DATE_FORMAT).to_string();
-        let _result = sqlx::query(r#"INSERT INTO sys_menu(parent_id,menu_name,permission,path,create_time)VALUES(?,?,?,?,?)"#)
-            .bind(menu.parent_id)
-            .bind(menu.menu_name)
-            .bind(menu.permission)
-            .bind(menu.path)
-            .bind(format).execute(db).await?;
+        let menu = request.parse_json::<SysMenuAddReq>().await?;
+        let menu = SysMenu {
+            menu_id: None,
+            parent_id: menu.parent_id,
+            menu_name: menu.menu_name,
+            permission: menu.permission,
+            path: menu.path,
+            create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
+            url: menu.url,
+            r#type: menu.r#type,
+        };
+        let result = menu.add_menu().await;
         Ok(())
     }
 

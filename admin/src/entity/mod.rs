@@ -11,10 +11,6 @@ pub mod sys_user;
 pub mod sys_user_role;
 pub mod sys_org;
 
-pub mod dish_type;
-pub mod dish;
-pub mod shop;
-
 #[derive(Serialize, Deserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Page<T: Sync + Send> {
     items: Vec<T>,
@@ -34,19 +30,21 @@ async fn fetch_total_count(query: &str) -> anyhow::Result<i64> {
     let db = SQLX.get().unwrap();
     let count_query = format!("SELECT COUNT(*) FROM ({}) AS count_query", query);
     // 执行查询并获取结果
-    let count: (i64, ) = sqlx::query_as(&count_query)
+    let count: (i64,) = sqlx::query_as(&count_query)
         .fetch_one(db)
         .await?;
     Ok(count.0)
 }
 
-async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow> + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow>>(query: &str, options: &PaginationOptions) -> anyhow::Result<Vec<T>> where {
+async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow> + for<'r> sqlx::FromRow<'r, sqlx::sqlite::SqliteRow>>(query: &str, options: &PaginationOptions) -> anyhow::Result<Vec<T>>
+where
+{
     let offset = (options.page_no.unwrap_or(1) - 1) * options.page_size.unwrap_or(10);
     let db = SQLX.get().unwrap();
     // 构建带有 LIMIT 和 OFFSET 的分页查询语句
     let paginated_query = format!("{} LIMIT {} OFFSET {}", query, options.page_size.unwrap_or(10), offset);
     // 执行查询
-    println!("分页sql = {}",&paginated_query);
+    println!("分页sql = {}", &paginated_query);
     let items: Vec<T> = sqlx::query_as(&paginated_query)
         .fetch_all(db)
         .await?;
