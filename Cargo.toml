@@ -61,9 +61,6 @@ tracing-appender = { version = "*" }
 tracing-log = { version = "*" }
 
 console-subscriber = { version = "*", features = ["default"] }
-
-once_cell = { version = "*" }
-
 #java ffi 
 jni = { version = "*", features = ["invocation"] }
 toml = { version = "*" }

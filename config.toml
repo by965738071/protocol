@@ -4,6 +4,11 @@ http = "0.0.0.0:4200"
 ws = "0.0.0.0:4300"
 udp = "0.0.0.0:4100"
 
+
+
+
+
+
 [server.file]
 path = "egui-ui"
 
@@ -19,6 +24,12 @@ tcp = "127.0.0.1:4000"
 [log]
 path = "./logs"
 name = "app.log"
+env = [
+    { name = "tokio", level = "debug" },
+    { name = "salvo", level = "debug" },
+    { name = "sqlx", level = "debug" }
+]
+
 
 [database.sqlite]
 url = "sqlite://database.db"

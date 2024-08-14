@@ -1,9 +1,9 @@
-use once_cell::sync::Lazy;
+use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
 
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 
-pub static CONFIG: Lazy<Config> = Lazy::new(|| parse().unwrap());
+pub static CONFIG: LazyLock<Config> = LazyLock::new(|| parse().unwrap());
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
@@ -60,6 +60,13 @@ pub struct MysqlConfig {
 pub struct LogConfig {
     pub path: String,
     pub name: String,
+    pub env: Vec<EnvConfig>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EnvConfig {
+    pub name: String,
+    pub level: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

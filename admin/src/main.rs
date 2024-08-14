@@ -1,6 +1,8 @@
+use std::sync::OnceLock;
 use std::time::Duration;
+use std::path::MAIN_SEPARATOR;
 
-use once_cell::sync::OnceCell;
+
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
@@ -8,12 +10,11 @@ use salvo::prelude::StaticDir;
 use sqlx::{ConnectOptions, Sqlite};
 use sqlx::sqlite::SqliteSynchronous;
 
-use control::dish_control;
 
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
 use crate::config::log_config::config_tracing_log;
-use crate::control::dish_type_control;
+
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
@@ -27,19 +28,19 @@ mod service;
 mod vo;
 mod wechat;
 
-pub static SQLX: OnceCell<sqlx::Pool<Sqlite>> = OnceCell::new();
+pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 
 // #[global_allocator]
 // static GLOBAL: MiMalloc = MiMalloc;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
-    std::env::set_var(
-        "RUST_LOG",
-        "tower_http=debug,sqlx=debug,salvo=debug,tokio=debug",
-    );
-
-    //console_subscriber::Builder::default().init();
+    let envs = &CONFIG.log.env;
+    let level = envs.iter()
+        .map(|p| format!("{}={}", p.name, p.level))
+        .collect::<Vec<String>>()
+        .join(",");
+    std::env::set_var("RUST_LOG", level);
     let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
     let db_path = &CONFIG.database.sqlite.url;
     let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
@@ -62,8 +63,8 @@ pub async fn main() -> anyhow::Result<()> {
     let http_addr = &CONFIG.server.http;
     let file_path = &CONFIG.server.file.path;
     let static_file_path = format!(
-        "{}\\{}",
-        std::env::current_dir()?.as_path().to_str().unwrap(),
+        "{}{}{}",
+        std::env::current_dir()?.as_path().to_str().unwrap(), MAIN_SEPARATOR,
         file_path
     );
 
@@ -86,21 +87,13 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/menu/del_menu").get(del_menu))
                 .push(Router::with_path("/org/add_org").post(add_org))
                 .push(Router::with_path("/org/page_org").post(org_page))
-                // 菜品
-                .push(Router::with_path("/dish/add").post(dish_control::add))
-                .push(Router::with_path("/dish/edit").post(dish_control::edit))
-                .push(Router::with_path("/dish/query_page").post(dish_control::query_page))
-                //菜品分类
-                .push(Router::with_path("/dish_type/add").post(dish_type_control::add))
-                .push(Router::with_path("/dish_type/edit").post(dish_type_control::edit))
-                .push(Router::with_path("/dish_type/query_page").post(dish_type_control::query_page))
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));
     let handler = Server::new(acceptor);
     let handle = handler.handle();
     tokio::spawn(async move {
-        tokio::signal::ctrl_c().await.unwrap();
+        let _ = tokio::signal::ctrl_c().await;
         handle.stop_graceful(None);
     });
     handler.serve(service).await;

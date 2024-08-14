@@ -1,8 +1,8 @@
 use std::collections::HashMap;
-
+use std::sync::LazyLock;
 use chrono::Local;
 use jsonwebtoken::{DecodingKey, Validation};
-use once_cell::sync::Lazy;
+// use once_cell::sync::Lazy;
 use salvo::http::StatusCode;
 use salvo::writing::Json;
 use salvo::{handler, Depot, FlowCtrl, Request, Response};
@@ -14,7 +14,7 @@ use crate::config::app_config::CONFIG;
 use crate::service::{get_login_user, CLAIMS};
 use crate::vo::sys_menu_vo::MenuVo;
 
-pub static MEMORY_CACHE: Lazy<RwLock<HashMap<String, String>>> = Lazy::new(|| {
+pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String, String>>> = LazyLock::new(|| {
     let mut hash = HashMap::new();
     hash.insert("1".to_string(), "1".to_string());
     RwLock::new(hash)
