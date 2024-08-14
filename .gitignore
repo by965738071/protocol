@@ -42,3 +42,5 @@ dist-ssr
 /vue3-element-admin/
 /vue3-element-admin
 /iview-admin
+database.db-shm
+database.db-wal
