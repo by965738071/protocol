@@ -1,44 +1,114 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <link rel="stylesheet" href="styles.css" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tauri App</title>
-  <script type="module" src="/main.js" defer></script>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My App</title>
   <style>
-    .logo.vanilla:hover {
-      filter: drop-shadow(0 0 2em #ffe21c);
+    body {
+      font-family: Arial, sans-serif;
+    }
+
+  .banner {
+      width: 100%;
+      height: 100px;
+      background-color: lightblue;
+      text-align: center;
+      line-height: 100px;
+      font-size: 24px;
+    }
+
+  .icons {
+      display: flex;
+      justify-content: space-around;
+      padding: 20px 0;
+    }
+
+  .icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 20%;
+      background-color: lightgray;
+      text-align: center;
+      line-height: 80px;
+      font-size: 36px;
+    }
+
+  .category-title {
+      display: flex;
+      width: 100%;
+      height: 50px;
+      background-color: lightgreen;
+      text-align: center;
+      line-height: 50px;
+      font-size: 20px;
+    }
+
+  .cards {
+      display: flex;
+     
+      justify-content: space-around;
+      padding: 20px;
+      
+    }
+
+  .card {
+      width: 48%;
+      height: 200px;
+      border: 1px solid rgb(16, 152, 77);
+      margin-bottom: 20px;
+      text-align: center;
+      padding: 10px;
+      margin: 10px;
+      background-color: #2a9c2f;
+    }
+
+  .card h3 {
+      margin-top: 10px;
+    }
+
+  .card p {
+      margin-top: 5px;
     }
   </style>
 </head>
 
 <body>
-  <div class="container">
-    <h1>Welcome to Tauri!</h1>
-
-    <div class="row">
-      <a href="https://tauri.app" target="_blank">
-        <img src="/assets/tauri.svg" class="logo tauri" alt="Tauri logo" />
-      </a>
-      <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-        <img src="/assets/javascript.svg" class="logo vanilla" alt="JavaScript logo" />
-      </a>
+  <div class="banner">这是 Banner 区域</div>
+  <div class="icons">
+    <div class="icon">1</div>
+    <div class="icon">2</div>
+    <div class="icon">3</div>
+    <div class="icon">4</div>
+  </div>
+   
+  <div class="cards">
+    <div class="card" onclick="handlerClick(this)">
+      <img src="image1.jpg" alt="Image 1" width="180" height="180">
+      <h3>卡片标题 1</h3>
+      <p>这是卡片 1 的描述内容。</p>
     </div>
-
-    <p>Click on the Tauri logo to learn more about the framework</p>
-
-    <form class="row" id="greet-form">
-      <input id="greet-input" placeholder="Enter a name..." />
-      <button type="submit">Greet</button>
-    </form>
-
-    <p id="greet-msg"></p>
+    <div class="card">
+      <img src="image2.jpg" alt="Image 2" width="180" height="180">
+      <h3>卡片标题 2</h3>
+      <p>这是卡片 2 的描述内容。</p>
+    </div>
+    <div class="card">
+      <img src="image3.jpg" alt="Image 3" width="180" height="180">
+      <h3>卡片标题 3</h3>
+      <p>这是卡片 3 的描述内容。</p>
+    </div>
+    <!-- 可以根据需要添加更多卡片 -->
   </div>
 </body>
 
+ 
 <script type="text/javascript">
+  function handlerClick(item) {
+    alert(item);
+  }
   document.onkeydown = function () {
     if (window.event && window.event.keyCode == 123) {
       event.keyCode = 0;
