@@ -1,15 +1,13 @@
+use std::path::MAIN_SEPARATOR;
 use std::sync::OnceLock;
 use std::time::Duration;
-use std::path::MAIN_SEPARATOR;
 
-
-use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
-use sqlx::{ConnectOptions, Sqlite};
+use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use sqlx::sqlite::SqliteSynchronous;
-
+use sqlx::{ConnectOptions, Sqlite};
 
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
@@ -36,7 +34,8 @@ pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
     let envs = &CONFIG.log.env;
-    let level = envs.iter()
+    let level = envs
+        .iter()
         .map(|p| format!("{}={}", p.name, p.level))
         .collect::<Vec<String>>()
         .join(",");
@@ -64,7 +63,8 @@ pub async fn main() -> anyhow::Result<()> {
     let file_path = &CONFIG.server.file.path;
     let static_file_path = format!(
         "{}{}{}",
-        std::env::current_dir()?.as_path().to_str().unwrap(), MAIN_SEPARATOR,
+        std::env::current_dir()?.as_path().to_str().unwrap(),
+        MAIN_SEPARATOR,
         file_path
     );
 
@@ -86,7 +86,7 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/menu/add_menu").post(add_menu))
                 .push(Router::with_path("/menu/del_menu").get(del_menu))
                 .push(Router::with_path("/org/add_org").post(add_org))
-                .push(Router::with_path("/org/page_org").post(org_page))
+                .push(Router::with_path("/org/page_org").post(org_page)),
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));
