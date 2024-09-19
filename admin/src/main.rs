@@ -1,24 +1,24 @@
-use std::path::MAIN_SEPARATOR;
-use std::sync::OnceLock;
-use std::time::Duration;
-
-use macros::CRUD;
+use crate::config::app_config::CONFIG;
+use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
+use crate::config::log_config::config_tracing_log;
+use anyhow::anyhow;
+use macros::Crud;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use sqlx::sqlite::SqliteSynchronous;
-use sqlx::{ConnectOptions, Sqlite};
-
-use crate::config::app_config::CONFIG;
-use crate::config::handler_config::{catcher_error, handler_auth, handler_permission};
-use crate::config::log_config::config_tracing_log;
+use sqlx::{ConnectOptions, FromRow, Sqlite};
+use std::path::MAIN_SEPARATOR;
+use std::sync::OnceLock;
+use std::time::Duration;
 
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
 use crate::control::role_control::{add_role, del_role};
 use crate::control::user_control::{add_user, del_user, user_page};
+
 
 mod config;
 mod control;
@@ -34,8 +34,17 @@ pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 // #[global_allocator]
 // static GLOBAL: MiMalloc = MiMalloc;
 
+#[derive(Crud, FromRow)]
+struct Person {
+    name: Option<String>,
+    age: Option<i64>,
+}
+
+
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
+    //let pool = SQLX.get().ok_or(anyhow!("db error"))?;
+
     let envs = &CONFIG.log.env;
     let level = envs
         .iter()
@@ -60,6 +69,10 @@ pub async fn main() -> anyhow::Result<()> {
         .connect_with(sqlite_connect)
         .await?;
     SQLX.get_or_init(|| sqlx_pool);
+
+    let person = Person { name: Some("23".to_string()), age: Some(1) };
+    
+    person.insert(SQLX.get().ok_or(anyhow!("error db "))?).await.expect("TODO: panic message");
 
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
