@@ -2,6 +2,7 @@ use std::path::MAIN_SEPARATOR;
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use macros::CRUD;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
@@ -25,6 +26,8 @@ mod entity;
 mod service;
 mod vo;
 mod wechat;
+mod util;
+
 
 pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 

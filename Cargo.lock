@@ -28,6 +28,7 @@ dependencies = [
  "futures",
  "jsonwebtoken",
  "log",
+ "macros",
  "mimalloc",
  "quick-xml",
  "redis",
@@ -348,15 +349,15 @@ checksum = "1fd0f2584146f6f2ef48085050886acf353beff7305ebd1ae69500e27c67f64b"
 
 [[package]]
 name = "bytes"
-version = "1.7.1"
+version = "1.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8318a53db07bb3f8dca91a600466bdb3f2eaadeedfdbcf02e1accbad9271ba50"
+checksum = "428d9aa8fbc0670b7b8d6030a7fadd0f86151cae55e4dbbece15f3780a3dfaf3"
 
 [[package]]
 name = "cc"
-version = "1.1.20"
+version = "1.1.21"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45bcde016d64c21da4be18b655631e5ab6d3107607e71a73a9f53eb48aae23fb"
+checksum = "07b1695e2c7e8fc85310cde85aeaab7e3097f593c91d209d3f9df76c928100f0"
 dependencies = [
  "shlex",
 ]
@@ -1448,7 +1449,9 @@ checksum = "a7a70ba024b9dc04c27ea2f0c0548feb474ec5c54bba33a7f72f873a39d07b24"
 name = "macros"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "quote",
+ "sqlx",
  "syn",
 ]
 
@@ -2357,9 +2360,9 @@ checksum = "f3cb5ba0dc43242ce17de99c180e96db90b235b8a9fdc9543c96d2209116bd9f"
 
 [[package]]
 name = "salvo"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8ab4c7aadb426bda75ca1dc45d8dff2cdf0f31bd3c172ddb104fc69cae75f2c6"
+checksum = "698405e8a68bfcd71645099a615971ed68acbef784732322ab97ebcbff8528c6"
 dependencies = [
  "salvo-cors",
  "salvo-jwt-auth",
@@ -2371,9 +2374,9 @@ dependencies = [
 
 [[package]]
 name = "salvo-cors"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "296b3f0b41bfca58c31d40eab4387fd6194f12933e57e5944bc060f82456050a"
+checksum = "d7e053f5b0fb434581782a9b5936b6ea70aaf92753cf93be0aaaf549646bb32e"
 dependencies = [
  "bytes",
  "salvo_core",
@@ -2382,9 +2385,9 @@ dependencies = [
 
 [[package]]
 name = "salvo-jwt-auth"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d8bbbddb8a624e9ca874e6727e5b34f0aa681710f51f56424f42a1db344410b"
+checksum = "0ee6c540823cc62d0e4f843b43441ce7b28a0d38d1eb20c60b1f0f3a3d7c83f4"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -2402,9 +2405,9 @@ dependencies = [
 
 [[package]]
 name = "salvo-proxy"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a5ccbb54357ff73f91d34d2bf047df667de9988443c752cc011dc091ecbb0fdb"
+checksum = "34982ac9360603a31cc2f114fc591f719a2e6c58fe3b4e4d3e7699830e94a967"
 dependencies = [
  "fastrand",
  "futures-util",
@@ -2420,9 +2423,9 @@ dependencies = [
 
 [[package]]
 name = "salvo-serde-util"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6cbbfefdd4408f77b1e1a8050e21c49eabd56198a1df49fd10cf88e98ac661ae"
+checksum = "e0fd0814525e6656ddba4ae10f1105b70313c2fb716ec83d8da1fe87d3012d73"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2431,9 +2434,9 @@ dependencies = [
 
 [[package]]
 name = "salvo-serve-static"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "062824df9b4a8647406a9bd118d3bc4f6a8780ca4adb9f47545f3bdec46c391c"
+checksum = "190fe428d0b036eb8301621770f427dd1c44e73320b51ea73f321ccab8816bb5"
 dependencies = [
  "hex",
  "mime",
@@ -2451,9 +2454,9 @@ dependencies = [
 
 [[package]]
 name = "salvo_core"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6fe84044f734b6efb5f22e9820affd97216fbe54f7aeb624d445193973131c20"
+checksum = "ea5d0664f05f034ba8a1752d90296b19c778b8b70f73476addbcae9c4c9bc617"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2496,9 +2499,9 @@ dependencies = [
 
 [[package]]
 name = "salvo_extra"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "945a4a9627a65348492b52a337c446b9045528792ac1546c2cebb84a530dc64e"
+checksum = "feb2188f37a54085af848f54c2d2f5c937c7ee2d68261299927072fa60ba914a"
 dependencies = [
  "base64 0.22.1",
  "etag",
@@ -2518,9 +2521,9 @@ dependencies = [
 
 [[package]]
 name = "salvo_macros"
-version = "0.72.0"
+version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c2eb9b624f173ddc78ca05ab37074cbb8b45640be70549ec45913e565417e81e"
+checksum = "9c5b2083d22a2d9c83b3e54a1cdcdc9e78ce5ab7a3924644512366384dfe0989"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
@@ -3224,9 +3227,9 @@ dependencies = [
 
 [[package]]
 name = "tokio-tungstenite"
-version = "0.23.1"
+version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c6989540ced10490aaf14e6bad2e3d33728a2813310a0c71d1574304c49631cd"
+checksum = "edc5f74e248dc973e0dbb7b74c7e0d6fcc301c694ff50049504004ef4d0cdcd9"
 dependencies = [
  "futures-util",
  "log",
@@ -3457,9 +3460,9 @@ checksum = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"
 
 [[package]]
 name = "tungstenite"
-version = "0.23.0"
+version = "0.24.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6e2e2ce1e47ed2994fd43b04c8f618008d4cabdd5ee34027cf14f9d918edd9c8"
+checksum = "18e5b8366ee7a95b16d32197d0b2604b43a0be89dc5fac9f8e96ccafbaedda8a"
 dependencies = [
  "byteorder",
  "bytes",

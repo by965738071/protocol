@@ -73,6 +73,8 @@ crc32fast = { version = "*" }
 quote = { version = "*" }
 syn = { version = "*", features = ["full"] }
 
+macros = {path = "./macros"}
+
 #image
 image = { version = "*", features = ["default-formats"] }
 
@@ -94,7 +96,7 @@ egui_extras = { version = "*", features = [] }
 egui-modal = { version = "*" }
 egui_file = { version = "*" }
 egui-toast = { version = "*" }
-egui-aesthetix = { version = "0.2", features = ["all_themes"] }
+egui-aesthetix = { version = "*", features = ["all_themes"] }
 wasm-bindgen = { version = "*" }
 wasm-bindgen-futures = { version = "*", features = [] }
 

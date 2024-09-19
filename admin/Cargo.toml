@@ -39,3 +39,5 @@ wechat-pay-rust-sdk = { workspace = true }
 quick-xml = { workspace = true }
 
 
+#macros 
+macros = { workspace = true }
