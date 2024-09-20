@@ -13,7 +13,7 @@ use crate::{config::handler_config::Claims, entity::sys_user::SysUser, vo::login
 pub struct LoginService {}
 
 impl LoginService {
-    pub async fn login(request: &mut Request, depot: &mut Depot) -> anyhow::Result<String> {
+    pub async fn login(request: &mut Request, _depot: &mut Depot) -> anyhow::Result<String> {
         let login_req = request.parse_json::<LoginReq>().await?;
         if login_req.user_name.is_none()
             || login_req.password.is_none()
@@ -70,7 +70,7 @@ impl LoginService {
         SysMenu::query_menus(role_id).await
     }
 
-    pub async fn logout(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn logout(_request: &mut Request, _depot: &mut Depot) -> anyhow::Result<()> {
         Ok(())
     }
 }

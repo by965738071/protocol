@@ -4,7 +4,7 @@ use salvo::{Depot, Request};
 pub struct RoleService {}
 
 impl RoleService {
-    pub async fn add_role(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn add_role(_request: &mut Request, _depot: &mut Depot) -> anyhow::Result<()> {
         /*let add_role_req = request.parse_json::<AddRoleReq>().await?;
         let sys_role = SysRole {
             role_id: None,
@@ -36,7 +36,7 @@ impl RoleService {
         Ok(())
     }
 
-    pub async fn del_role(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn del_role(request: &mut Request, _depot: &mut Depot) -> anyhow::Result<()> {
         let role = request
             .query::<i64>("role_id")
             .ok_or(anyhow!("role not found"))?;

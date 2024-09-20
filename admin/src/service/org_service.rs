@@ -1,6 +1,6 @@
 use chrono::Local;
 use salvo::{Depot, Request};
-
+use sqlx::sqlite::SqliteQueryResult;
 use crate::entity::sys_org::SysOrg;
 use crate::entity::{fetch_page, PaginationOptions};
 use crate::service::DATE_FORMAT;
@@ -10,7 +10,7 @@ use crate::SQLX;
 pub struct OrgService {}
 
 impl OrgService {
-    pub async fn add_org(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
+    pub async fn add_org(request: &mut Request, depot: &mut Depot) -> anyhow::Result<SqliteQueryResult> {
         let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
         let org_req = request.parse_json::<AddSysOrgReq>().await?;
         let org = SysOrg {
@@ -20,8 +20,8 @@ impl OrgService {
             remark: None,
         };
 
-        let result = org.add_org().await;
-        Ok(())
+        let result = org.add_org().await?;
+        Ok(result)
     }
     pub async fn org_page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<crate::entity::Page<SysOrg>> {
         let page_req = request.parse_json::<OrgPageReq>().await?;

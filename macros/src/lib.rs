@@ -4,13 +4,16 @@ mod optional;
 mod mapstruct;
 mod field_and_type;
 mod file_type;
-mod crud;
+mod crudbak;
 mod test;
+mod crud;
 
 #[proc_macro_derive(Crud)]
-pub fn crud_derive(input: TokenStream) -> TokenStream {
+pub fn sql_insert_derive(input: TokenStream) -> TokenStream {
     crud::crud_derive(input)
 }
+
+
 
 
 // #[proc_macro_derive(Optional, attributes(optional))]

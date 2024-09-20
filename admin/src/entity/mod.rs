@@ -14,9 +14,9 @@ pub mod sys_org;
 
 #[derive(Serialize, Deserialize, Clone, Debug, Eq, PartialEq)]
 pub struct Page<T: Sync + Send> {
-    items: Vec<T>,
-    total_count: i64,
-    page_count: i64,
+    pub(crate) items: Vec<T>,
+    pub(crate) total_count: i64,
+    pub(crate) page_count: i64,
 }
 
 #[derive(Debug)]
