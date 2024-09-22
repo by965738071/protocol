@@ -1,4 +1,6 @@
+use anyhow::anyhow;
 use salvo::Depot;
+use std::any::Any;
 
 use crate::config::handler_config::{AdminType, Claims};
 
@@ -33,8 +35,13 @@ impl<'a> ContextHolder<'a> {
 }
 
 pub async fn get_login_user(depot: &mut Depot) -> anyhow::Result<&Claims> {
-    let claims = depot.get::<Claims>(CLAIMS).unwrap();
-    Ok(claims)
+    let claims = depot.get::<Claims>(CLAIMS);
+    match claims {
+        Ok(c) => { Ok(c) }
+        Err(e) => {
+            Err(anyhow!("user error"))
+        }
+    }
 }
 
 pub async fn get_login_org(depot: &mut Depot) -> anyhow::Result<Option<i64>> {

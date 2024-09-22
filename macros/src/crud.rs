@@ -1,7 +1,6 @@
 use proc_macro::TokenStream;
 use quote::quote;
 use serde::{Deserialize, Serialize};
-
 use std::fmt::Debug;
 
 use syn::{Data, DeriveInput, Fields, Ident};
@@ -50,6 +49,34 @@ pub fn crud_derive(input: TokenStream) -> TokenStream {
 
     let field_names: Vec<Ident> = fields.iter().filter_map(|f| f.ident.clone()).collect();
 
+
+    let add_query = quote! {
+        pub async fn add(self, pool: &sqlx::Pool<Sqlite>) -> anyhow::Result<sqlx::sqlite::SqliteQueryResult> {
+        let mut columns = Vec::new();
+        let mut query = sqlx::query_builder::QueryBuilder::<sqlx::Sqlite>::new(format!("INSERT INTO {} ", #table_name));
+
+        #(
+            if let Some(value) = self.#field_names {
+                columns.push(stringify!(#field_names),);
+            }
+        )*
+
+        query.push("VALUES()");
+
+        #(
+             if let Some(ref value) = self.#field_names {
+                   query.push_bind(value); // 绑定有效值
+             }
+        )*
+
+        // 执行查询
+        let result = query.build().execute(pool).await?;
+        Ok(result)
+    }
+
+    };
+
+
     let insert_query = quote! {
 
             pub async fn insert(self, pool: &sqlx::Pool<Sqlite>) -> anyhow::Result<sqlx::sqlite::SqliteQueryResult> {
@@ -95,15 +122,15 @@ pub fn crud_derive(input: TokenStream) -> TokenStream {
     };
 
     let delete_query = quote! {
-        pub async fn delete(pool: &sqlx::Pool<Sqlite>, id: i32) -> anyhow::Result<sqlx::sqlite::SqliteQueryResult> {
+        pub async fn delete(&self,pool: &sqlx::Pool<Sqlite>, id: Option<i64>) -> anyhow::Result<sqlx::sqlite::SqliteQueryResult> {
             let sql = format!("DELETE FROM {} WHERE id = ?", #table_name);
-           let result =  sqlx::query(&sql).bind(id).execute(pool).await?;
+            let result =  sqlx::query(&sql).bind(id).execute(pool).await?;
             Ok(result)
         }
     };
 
     let select_query = quote! {
-        pub async fn select(pool: &sqlx::Pool<Sqlite>, id: i32) -> anyhow::Result<Option<Self>> {
+        pub async fn select(&self,pool: &sqlx::Pool<Sqlite>, id: i32) -> anyhow::Result<Option<Self>> {
             let sql = format!("SELECT * FROM {} WHERE id = ?", #table_name);
             let record = sqlx::query_as::<_, Self>(&sql).bind(id).fetch_optional(pool).await?;
             Ok(record)
@@ -153,6 +180,7 @@ pub fn crud_derive(input: TokenStream) -> TokenStream {
 
     let crud = quote! {
         impl #name {
+           #add_query
             #insert_query
             #update_query
             #delete_query

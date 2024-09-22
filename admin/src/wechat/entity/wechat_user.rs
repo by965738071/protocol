@@ -1,51 +1,28 @@
+use ormlite::Model;
 use serde::{Deserialize, Serialize};
-use sqlx::sqlite::SqliteQueryResult;
 
-use crate::SQLX;
-
-#[derive(Serialize, Deserialize, Clone, Debug)]
+#[derive(Serialize, Deserialize, Clone, Debug, Model)]
 pub struct WechatUser {
-    user_id: Option<i64>,
-    user_name: Option<String>,
-    open_id: Option<String>,
-    head_img: Option<String>,
-    wxid: Option<String>,
-    score: Option<i64>,
-    invite_code: Option<String>,
-    invite_count: Option<i64>,
-    member_start_time: Option<String>,
-    member_end_time: Option<String>,
-    create_time: Option<String>,
+    #[ormlite(primary_key)]
+    pub user_id: Option<i64>,
+    pub user_name: Option<String>,
+    pub open_id: Option<String>,
+    pub head_img: Option<String>,
+    pub wxid: Option<String>,
+    pub score: Option<i64>,
+    pub invite_code: Option<String>,
+    pub invite_count: Option<i64>,
+    pub member_start_time: Option<String>,
+    pub member_end_time: Option<String>,
+    pub member_type: Option<i8>,
+    pub create_time: Option<String>,
+    pub state: Option<i8>,
 }
 
-impl WechatUser {
-    pub async fn insert(self) -> anyhow::Result<SqliteQueryResult> {
-        let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
-
-        let sql = r#"INSERT INTO wechat_user(user_name,open_id,head_img,wxid,score,invite_code,
-        invite_count,member_start_time,member_end_time,create_time)values(?,?,?,?,?,?,?,?,?,?)"#;
-
-        let result = sqlx::query(sql)
-            .bind(self.user_name)
-            .bind(self.open_id)
-            .bind(self.head_img)
-            .bind(self.wxid)
-            .bind(self.score)
-            .bind(self.invite_code)
-            .bind(self.invite_count)
-            .bind(self.member_start_time)
-            .bind(self.member_end_time)
-            .bind(self.create_time)
-            .execute(db)
-            .await?;
-        Ok(result)
-    }
-
-    pub async fn edit(self) -> anyhow::Result<SqliteQueryResult> {
-        let db = SQLX.get().ok_or(anyhow::anyhow!("db error"))?;
-
-        let sql = r#"UPDATE wechat_user SET"#;
-        
-        todo!()
-    }
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct WechatUserPageReq {
+    pub user_id: Option<i64>,
+    pub user_name: Option<String>,
+    pub page_no: Option<i64>,
+    pub page_size: Option<i64>,
 }

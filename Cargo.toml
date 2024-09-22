@@ -2,7 +2,7 @@
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui",   "admin"]
 #members = ["macros", "admin", "egui-ui",   "server",]
-members = ["macros", "admin",]
+members = ["macros", "admin", ]
 default-members = ["admin"]
 
 [workspace.package]
@@ -25,6 +25,8 @@ salvo = { version = "*", features = [
     "jwt-auth",
     "anyhow"
 ] }
+sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
+ormlite = { version = "*", features = ["chrono", "sqlite", "json", "default-sqlite"] }
 
 jsonwebtoken = { version = "*" }
 # tokio runtime
@@ -73,7 +75,7 @@ crc32fast = { version = "*" }
 quote = { version = "*" }
 syn = { version = "*", features = ["full"] }
 
-macros = {path = "./macros"}
+macros = { path = "./macros" }
 
 #image
 image = { version = "*", features = ["default-formats"] }
@@ -113,8 +115,6 @@ bevy = { version = "*", features = ["default"] }
 
 #[iced]
 iced = { version = "*", features = ["multi-window", ] }
-
-sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
 #redis
 redis = { version = "*", features = ["tokio-comp"] }
 
@@ -133,6 +133,7 @@ winapi = { version = "0", features = [
 wechat-pay-rust-sdk = { version = "*", features = ["default", "tracing", "tracing-subscriber"] }
 
 quick-xml = { version = "*", features = ["async-tokio", "serde"] }
+calamine = { version = "*", features = ["chrono"] }
 [profile.release]
 opt-level = "s"   #gui
 lto = true

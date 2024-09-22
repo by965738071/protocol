@@ -10,6 +10,7 @@ documentation.workspace = true
 [dependencies]
 mimalloc = { workspace = true }
 sqlx = { workspace = true }
+ormlite = { workspace = true }
 redis = { workspace = true }
 tokio = { workspace = true }
 salvo = { workspace = true }
@@ -37,7 +38,7 @@ toml = { workspace = true }
 #wechat
 wechat-pay-rust-sdk = { workspace = true }
 quick-xml = { workspace = true }
-
+calamine = { workspace = true }
 
 #macros 
 macros = { workspace = true }

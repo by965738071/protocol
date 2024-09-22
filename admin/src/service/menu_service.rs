@@ -1,16 +1,15 @@
-use chrono::Local;
-use salvo::{Depot, Request};
-use sqlx::sqlite::SqliteQueryResult;
 use crate::entity::sys_menu::SysMenu;
 use crate::entity::{fetch_page, Page, PaginationOptions};
 use crate::service::DATE_FORMAT;
 use crate::vo::sys_menu_vo::{SysMenuAddReq, SysMenuPageReq};
 use crate::SQLX;
+use chrono::Local;
+use salvo::{Depot, Request};
 
 pub struct MenuService {}
 
 impl MenuService {
-    pub async fn add_menu(request: &mut Request) -> anyhow::Result<SqliteQueryResult> {
+    pub async fn add_menu(request: &mut Request) -> anyhow::Result<()> {
         let menu = request.parse_json::<SysMenuAddReq>().await?;
         let menu = SysMenu {
             menu_id: None,
@@ -23,7 +22,7 @@ impl MenuService {
             r#type: menu.r#type,
         };
         let result = menu.add_menu().await;
-        Ok(result)
+        Ok(())
     }
 
     pub async fn del_menu(request: &mut Request) -> anyhow::Result<()> {

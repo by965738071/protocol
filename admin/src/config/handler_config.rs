@@ -1,12 +1,11 @@
-use std::collections::HashMap;
-use std::sync::LazyLock;
 use chrono::Local;
 use jsonwebtoken::{DecodingKey, Validation};
-// use once_cell::sync::Lazy;
 use salvo::http::StatusCode;
 use salvo::writing::Json;
 use salvo::{handler, Depot, FlowCtrl, Request, Response};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+use std::sync::LazyLock;
 use tokio::sync::RwLock;
 
 use crate::config::api_config::ApiResult;
@@ -135,6 +134,7 @@ pub async fn handler_auth(
     ctrl: &mut FlowCtrl,
 ) {
     let token = request.headers().get("authorization");
+
 
     if let Some(header_value) = token {
         let token_string = header_value.to_str().unwrap().replace("Bearer ", "");
