@@ -1,13 +1,14 @@
 #![allow(clippy::too_many_arguments)]
 
-use sqlx::FromRow;
+use ormlite::Model;
 
 use crate::entity::{Page, PaginationOptions};
 use crate::vo::sys_user_vo::SysUserPageReqVo;
 use crate::SQLX;
 
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize, FromRow)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize, Model)]
 pub struct SysUser {
+    #[ormlite(primary_key)]
     pub user_id: Option<i64>,
     pub user_name: Option<String>,
     pub password: Option<String>,
@@ -29,10 +30,10 @@ impl SysUser {
         let user = sqlx::query_as::<_, SysUser>(
             "select * from sys_user where user_name = ? and org_id = ?",
         )
-        .bind(user_name)
-        .bind(org_id)
-        .fetch_optional(db)
-        .await?;
+            .bind(user_name)
+            .bind(org_id)
+            .fetch_optional(db)
+            .await?;
         Ok(user)
     }
     pub async fn query_page(

@@ -1,9 +1,11 @@
-use sqlx::{FromRow, Sqlite};
-
+use ormlite::Model;
+use sqlx::{ Sqlite};
+use serde::Serialize;
+use serde::Deserialize;
 use crate::SQLX;
-
-#[derive(Debug, serde::Serialize, serde::Deserialize, Clone, FromRow)]
+#[derive(Debug, Serialize, Deserialize, Clone, Model)]
 pub struct SysUserRole {
+    #[ormlite(primary_key)]
     pub user_role_id: Option<i64>,
     pub user_id: Option<i64>,
     pub role_id: Option<i64>,

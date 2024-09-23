@@ -7,7 +7,7 @@ use salvo::cors::Cors;
 use salvo::prelude::StaticDir;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 use sqlx::sqlite::SqliteSynchronous;
-use sqlx::{ConnectOptions, FromRow, Sqlite};
+use sqlx::{ConnectOptions, Sqlite};
 
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
