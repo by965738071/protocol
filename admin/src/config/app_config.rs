@@ -1,5 +1,5 @@
-use std::sync::LazyLock;
 use serde::{Deserialize, Serialize};
+use std::sync::LazyLock;
 
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 
@@ -12,6 +12,11 @@ pub struct Config {
     pub log: LogConfig,
     pub client: ClientConfig,
     pub wechat_config: WechatConfig,
+    pub wcferry: WcferryConfig,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WcferryConfig {
+    pub path: String,
 }
 
 

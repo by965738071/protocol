@@ -14,6 +14,7 @@ use crate::control::menu_control::{add_menu, del_menu};
 use crate::control::org_control::{add_org, org_page};
 use crate::control::role_control::{add_role, del_role};
 use crate::control::user_control::{add_user, del_user, user_page};
+use crate::control::wx_callback_control::wx_call_back;
 use crate::wechat::control::wechat_controller::{cursor, page};
 use std::path::MAIN_SEPARATOR;
 use std::sync::OnceLock;
@@ -27,7 +28,12 @@ mod util;
 mod vo;
 mod wechat;
 
+mod wcferry;
+//mod endpoints;
+//mod http_server;
+
 pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
+pub static WCFERRY: OnceLock<wcferry::WeChat> = OnceLock::new();
 // #[global_allocator]
 // static GLOBAL: MiMalloc = MiMalloc;
 
@@ -60,6 +66,11 @@ pub async fn main() -> anyhow::Result<()> {
     SQLX.get_or_init(|| sqlx_pool);
 
 
+    // let wcferry = wcferry::WeChat::new(true, "http://localhost:4200/wx_call_back".into())?;
+    // 
+    // WCFERRY.get_or_init(|| { wcferry });
+
+
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
     let file_path = &CONFIG.server.file.path;
@@ -75,6 +86,7 @@ pub async fn main() -> anyhow::Result<()> {
         .push(Router::with_path("<**path>").get(StaticDir::new([static_file_path]).auto_list(true)))
         .push(Router::with_path("/login").post(login))
         .push(Router::with_path("/logout").post(logout))
+        .push(Router::with_path("callback").post(wx_call_back))
         .push(
             Router::new()
                 //.hoop(handler_auth)

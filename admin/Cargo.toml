@@ -40,5 +40,18 @@ wechat-pay-rust-sdk = { workspace = true }
 quick-xml = { workspace = true }
 calamine = { workspace = true }
 
+#wechat
+tonic = { workspace = true }
+prost = { workspace = true }
+nng = { workspace = true }
+hex = { workspace = true }
+libloading = { workspace = true }
+utoipa = { workspace = true }
+rust-embed = { workspace = true }
+base64 = { workspace = true }
 #macros 
 macros = { workspace = true }
+tempfile = { workspace = true }
+
+[build-dependencies]
+tonic-build = { workspace = true }
