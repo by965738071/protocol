@@ -66,7 +66,7 @@ console-subscriber = { version = "*", features = ["default"] }
 #java ffi 
 jni = { version = "*", features = ["invocation"] }
 toml = { version = "*" }
-reqwest = { version = "*", features = ["json"] }
+reqwest = { version = "*", features = ["json", "blocking"] }
 chrono = { version = "*", features = ["serde"] }
 async-recursion = { version = "*" }
 crc32fast = { version = "*" }
@@ -134,6 +134,16 @@ wechat-pay-rust-sdk = { version = "*", features = ["default", "tracing", "tracin
 
 quick-xml = { version = "*", features = ["async-tokio", "serde"] }
 calamine = { version = "*", features = ["chrono"] }
+
+tonic = { version = "*" }
+prost = { version = "*" }
+nng = { version = "*" }
+libloading = { version = "*" }
+tonic-build = { version = "*" }
+utoipa = { version = "*" }
+rust-embed = { version = "*", features = ["salvo"] }
+base64 = { version = "*" }
+tempfile = { version = "*" }
 [profile.release]
 opt-level = "s"   #gui
 lto = true

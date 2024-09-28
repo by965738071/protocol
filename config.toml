@@ -57,3 +57,7 @@ mch_id = ""
 private_key = ""
 certificate = ""
 secret_key = ""
+
+
+[wcferry]
+path = "admin/src/wcferry/lib/sdk.dll"
