@@ -2,7 +2,7 @@
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui",   "admin"]
 #members = ["macros", "admin", "egui-ui",   "server",]
-members = ["macros", "admin", ]
+members = ["macros", "admin", "serial_port", ]
 default-members = ["admin"]
 
 [workspace.package]
@@ -143,7 +143,10 @@ tonic-build = { version = "*" }
 utoipa = { version = "*" }
 rust-embed = { version = "*", features = ["salvo"] }
 base64 = { version = "*" }
-tempfile = { version = "*" }
+
+#seriali port 
+serialport = {version = "*"}
+
 [profile.release]
 opt-level = "s"   #gui
 lto = true
