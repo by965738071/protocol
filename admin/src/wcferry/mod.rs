@@ -16,7 +16,7 @@ use std::{
     thread::{self, sleep},
     time::Duration,
 };
-use tempfile::NamedTempFile;
+
 
 const CMD_URL: &str = "tcp://127.0.0.1:10086";
 const MSG_URL: &str = "tcp://127.0.0.1:10087";
