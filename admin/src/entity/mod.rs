@@ -1,5 +1,6 @@
 use std::fmt::Debug;
 
+use anyhow::anyhow;
 use serde::{Deserialize, Serialize};
 
 use crate::SQLX;
@@ -28,7 +29,7 @@ pub struct PaginationOptions {
 
 async fn fetch_total_count(query: &str) -> anyhow::Result<i64> {
     // 构建获取总数的 SQL 查询语句
-    let db = SQLX.get().unwrap();
+    let db = SQLX.get().ok_or(anyhow!("db error"))?;
     let count_query = format!("SELECT COUNT(*) FROM ({}) AS count_query", query);
     // 执行查询并获取结果
     let count: (i64,) = sqlx::query_as(&count_query)

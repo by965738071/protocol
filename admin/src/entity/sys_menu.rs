@@ -2,6 +2,7 @@ use crate::entity::Page;
 use crate::service::DATE_FORMAT;
 use crate::vo::sys_menu_vo::MenuVo;
 use crate::SQLX;
+use anyhow::anyhow;
 use chrono::Local;
 use sqlx::sqlite::SqliteQueryResult;
 use sqlx::{FromRow, Sqlite};
@@ -20,7 +21,7 @@ pub struct SysMenu {
 
 impl SysMenu {
     pub async fn add_menu(self) -> anyhow::Result<SqliteQueryResult> {
-        let db = SQLX.get().unwrap();
+        let db = SQLX.get().ok_or(anyhow!("db error"))?;
         let format = Local::now().format(DATE_FORMAT).to_string();
         let result = sqlx::query(r#"INSERT INTO sys_menu(parent_id,menu_name,permission,path,create_time)VALUES(?,?,?,?,?)"#)
             .bind(self.parent_id)
