@@ -19,3 +19,5 @@ tracing = { workspace = true }
 tracing-log = { workspace = true }
 tracing-appender = { workspace = true }
 log = { workspace = true }
+
+serde = { workspace = true }
