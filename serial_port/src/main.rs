@@ -6,6 +6,7 @@ use tracing_subscriber::fmt::time::ChronoLocal;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{Layer, Registry};
+use windows::core::{s, w};
 
 pub fn main() -> anyhow::Result<()> {
     let _x = config_tracing_log()?;
@@ -47,23 +48,32 @@ pub async fn read_serial_port() -> anyhow::Result<()> {
         log::info!("{}", p.port_name);
     }
 
-    let mut reader = serialport::new("COM3", 9600)
+    let mut reader_result = serialport::new("COM3", 9600)
         .timeout(Duration::from_secs(3))
-        .open()?;
-
-    let mut buffer = [0; 27];
-    loop {
-        match reader.read(&mut buffer) {
-            Ok(bytes_read) => {
-                if bytes_read > 0 {
-                    log::info!("Read {} bytes: {:?}", bytes_read, &buffer[0..bytes_read]);
-                    let result = send_request(&buffer[0..bytes_read]).await;
-                    if let Err(error) = result {
-                        log::error!("{:?}", error);
+        .open();
+    match reader_result {
+        Ok(mut reader) => {
+            unsafe {
+                MessageBoxW(None, w!("程序已启动"), w!("鲜品来了小程序扫码枪程序"), MB_OK);
+            }
+            let mut buffer = [0; 27];
+            loop {
+                match reader.read(&mut buffer) {
+                    Ok(bytes_read) => {
+                        if bytes_read > 0 {
+                            log::info!("Read {} bytes: {:?}", bytes_read, &buffer[0..bytes_read]);
+                            let result = send_request(&buffer[0..bytes_read]).await;
+                            if let Err(error) = result {
+                                log::error!("{:?}", error);
+                            }
+                        }
                     }
+                    Err(e) => {}
                 }
             }
-            Err(e) => {}
+        }
+        Err(error) => {
+            anyhow::bail!("{:?}", error)
         }
     }
 }
@@ -114,3 +124,9 @@ fn split_u8_array(data: &[u8], delimiter: u8) -> (String, String) {
     let second_part = String::from_utf8_lossy(&data[index + 1..]).to_string();
     (first_part, second_part)
 }
+
+use windows::Win32::Foundation::{HWND};
+use windows::Win32::UI::WindowsAndMessaging::{MB_OK, MB_ICONINFORMATION, MessageBoxA, MessageBoxW};
+
+#[test]
+fn show_message_box() {}
