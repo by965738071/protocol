@@ -3,6 +3,7 @@ use crate::entity::{fetch_page, Page, PaginationOptions};
 use crate::service::DATE_FORMAT;
 use crate::vo::sys_menu_vo::{SysMenuAddReq, SysMenuPageReq};
 use crate::SQLX;
+use anyhow::anyhow;
 use chrono::Local;
 use salvo::{Depot, Request};
 
@@ -29,7 +30,7 @@ impl MenuService {
         let menu_id = request
             .query::<i64>("menu_id")
             .ok_or(anyhow::anyhow!("menu not found "))?;
-        let db = SQLX.get().unwrap();
+        let db = SQLX.get().ok_or(anyhow!("db error"));
         sqlx::query(r#"delete from sys_menu where menu_id =?"#).bind(menu_id).execute(db).await?;
         Ok(())
     }

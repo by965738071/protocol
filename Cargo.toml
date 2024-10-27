@@ -2,7 +2,7 @@
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui",   "admin"]
 #members = ["macros", "admin", "egui-ui",   "server",]
-members = ["macros", "admin", "serial_port", ]
+members = ["macros", "admin", "tauri-ui", ]
 default-members = ["admin"]
 
 [workspace.package]
@@ -103,11 +103,12 @@ wasm-bindgen = { version = "*" }
 wasm-bindgen-futures = { version = "*", features = [] }
 
 #tauri
-tauri = { version = "2.0.0-rc.1", features = [] }
-tauri-plugin-shell = "2.0.0-rc.0"
-tauri-plugin-autostart = "2.0.0-rc.1"
-tauri-plugin-fs = "2.0.0-rc.1"
-tauri-plugin-notification = "2.0.0-rc.0"
+tauri = { version = "*", features = [] }
+tauri-plugin-shell = "*"
+tauri-plugin-autostart = "*"
+tauri-plugin-fs = "*"
+tauri-plugin-notification = "*"
+tauri-plugin-log = "*"
 
 
 #[bevy]
@@ -145,7 +146,7 @@ rust-embed = { version = "*", features = ["salvo"] }
 base64 = { version = "*" }
 
 #seriali port 
-serialport = {version = "*"}
+serialport = { version = "*" }
 
 [profile.release]
 opt-level = "s"   #gui

@@ -42,7 +42,7 @@ async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::From
 where
 {
     let offset = (options.page_no.unwrap_or(1) - 1) * options.page_size.unwrap_or(10);
-    let db = SQLX.get().unwrap();
+    let db = SQLX.get().ok_or(anyhow!("db error"))?;
     // 构建带有 LIMIT 和 OFFSET 的分页查询语句
     let paginated_query = format!("{} LIMIT {} OFFSET {}", query, options.page_size.unwrap_or(10), offset);
     // 执行查询

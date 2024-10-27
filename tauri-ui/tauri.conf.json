@@ -1,17 +1,19 @@
 {
-  "productName": "tauri",
-  "version": "0.0.1",
-  "identifier": "com.tauri.productName",
+  "$schema": "https://schema.tauri.app/config/2.0.0-rc",
+  "productName": "tauri-ui",
+  "version": "0.1.0",
+  "identifier": "com.tauri.dev",
   "build": {
-    "frontendDist": "front"
+    "frontendDist": "asset"
   },
   "app": {
-    "withGlobalTauri": true,
     "windows": [
       {
-        "title": "tauri",
+        "title": "tauri-ui",
         "width": 800,
-        "height": 600
+        "height": 600,
+        "resizable": true,
+        "fullscreen": false
       }
     ],
     "security": {
@@ -22,11 +24,11 @@
     "active": true,
     "targets": "all",
     "icon": [
-      "front/assets/icons/32x32.png",
-      "front/assets/icons/128x128.png",
-      "front/assets/icons/128x128@2x.png",
-      "front/assets/icons/icon.icns",
-      "front/assets/icons/icon.ico"
+      "asset/icons/32x32.png",
+      "asset/icons/128x128.png",
+      "asset/icons/128x128@2x.png",
+      "asset/icons/icon.icns",
+      "asset/icons/icon.ico"
     ]
   }
 }

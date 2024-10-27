@@ -23,14 +23,16 @@ pub fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+#[allow(non_snake_case)]
+struct Order {
+    orderNo: String,
+    verifyCode: String,
+}
 pub async fn send_request(data: &[u8]) -> anyhow::Result<()> {
     let array = split_u8_array(data, b';');
     log::info!("============={}============= {}",array.0, array.1);
     #[derive(serde::Deserialize, Debug, Clone, Default, serde::Serialize)]
-    struct Order {
-        orderNo: String,
-        verifyCode: String,
-    }
+    
     let order = Order {
         orderNo: array.0,
         verifyCode: array.1,
@@ -54,7 +56,7 @@ pub async fn read_serial_port() -> anyhow::Result<()> {
     match reader_result {
         Ok(mut reader) => {
             unsafe {
-                MessageBoxW(None, w!("程序已启动"), w!("鲜品来了小程序扫码枪程序"), MB_OK);
+                MessageBoxW(None, w!("程序已启动"), w!("鲜品来了小程序扫码程序"), MB_OK);
             }
             let mut buffer = [0; 27];
             loop {
@@ -125,8 +127,6 @@ fn split_u8_array(data: &[u8], delimiter: u8) -> (String, String) {
     (first_part, second_part)
 }
 
-use windows::Win32::Foundation::{HWND};
+use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{MB_OK, MB_ICONINFORMATION, MessageBoxA, MessageBoxW};
-
-#[test]
-fn show_message_box() {}
+ 
