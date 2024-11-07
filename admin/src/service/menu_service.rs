@@ -30,7 +30,7 @@ impl MenuService {
         let menu_id = request
             .query::<i64>("menu_id")
             .ok_or(anyhow::anyhow!("menu not found "))?;
-        let db = SQLX.get().ok_or(anyhow!("db error"));
+        let db = SQLX.get().ok_or(anyhow!("db error"))?;
         sqlx::query(r#"delete from sys_menu where menu_id =?"#).bind(menu_id).execute(db).await?;
         Ok(())
     }

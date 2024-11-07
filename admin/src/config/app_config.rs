@@ -3,7 +3,13 @@ use std::sync::LazyLock;
 
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 
-pub static CONFIG: LazyLock<Config> = LazyLock::new(|| parse().unwrap());
+pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
+    let config_result = parse();
+    match config_result {
+        Ok(config) => config,
+        Err(e) => panic!("parse config toml error =>{:?} ", e),
+    }
+});
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
@@ -18,7 +24,6 @@ pub struct Config {
 pub struct WcferryConfig {
     pub path: String,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
@@ -79,12 +84,11 @@ pub struct ClientConfig {
     pub tcp: String,
 }
 
-
 /// 微信sdk配置
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WechatConfig {
-    pub app_id: String,         // 应用id
-    pub secret: String,         // 密钥
+    pub app_id: String, // 应用id
+    pub secret: String, // 密钥
     // pub token: String,          // token,在接口配置时填写的token,用于sigine验证
     // pub msg_type: MessageFormat,    // 消息格式
     // pub encrypt_mode: EncryptMode   // 加密方式
