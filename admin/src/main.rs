@@ -1,4 +1,5 @@
 use std::cell::{Ref, RefCell, UnsafeCell};
+use std::time::Duration;
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::catcher_error;
 use crate::config::log_config::config_tracing_log;
@@ -19,7 +20,6 @@ use crate::control::wx_callback_control::wx_call_back;
 use crate::wechat::control::wechat_controller::{cursor, page};
 use std::path::MAIN_SEPARATOR;
 use std::sync::OnceLock;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 mod config;
 mod control;
