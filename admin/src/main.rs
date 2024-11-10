@@ -1,13 +1,15 @@
-use std::cell::{Ref, RefCell, UnsafeCell};
-use std::time::Duration;
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::catcher_error;
 use crate::config::log_config::config_tracing_log;
+use std::time::Duration;
 
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
+
 use salvo::prelude::StaticDir;
+
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
+
 use sqlx::sqlite::SqliteSynchronous;
 use sqlx::{ConnectOptions, Sqlite};
 
@@ -18,7 +20,7 @@ use crate::control::role_control::{add_role, del_role};
 use crate::control::user_control::{add_user, del_user, user_page};
 use crate::control::wx_callback_control::wx_call_back;
 use crate::wechat::control::wechat_controller::{cursor, page};
-use std::path::MAIN_SEPARATOR;
+use std::path::{MAIN_SEPARATOR};
 use std::sync::OnceLock;
 
 mod config;
@@ -29,8 +31,8 @@ mod util;
 mod vo;
 mod wechat;
 
-mod wcferry;
 mod boss;
+mod wcferry;
 //mod endpoints;
 //mod http_server;
 
@@ -38,7 +40,6 @@ pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 pub static WCFERRY: OnceLock<wcferry::WeChat> = OnceLock::new();
 // #[global_allocator]
 // static GLOBAL: MiMalloc = MiMalloc;
-
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
@@ -67,11 +68,9 @@ pub async fn main() -> anyhow::Result<()> {
         .await?;
     SQLX.get_or_init(|| sqlx_pool);
 
-
     // let wcferry = wcferry::WeChat::new(true, "http://localhost:4200/wx_call_back".into())?;
-    // 
+    //
     // WCFERRY.get_or_init(|| { wcferry });
-
 
     let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
@@ -104,7 +103,7 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/org/add_org").post(add_org))
                 .push(Router::with_path("/org/page_org").post(org_page))
                 .push(Router::with_path("/wechat_user/page").post(page))
-                .push(Router::with_path("/wechat_user/cursor").post(cursor))
+                .push(Router::with_path("/wechat_user/cursor").post(cursor)),
         );
 
     let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));
@@ -153,4 +152,3 @@ impl<T> TokenCenter1<T> {
         &value_ref.as_ref().unwrap().1
     }
 }*/
-
