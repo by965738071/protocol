@@ -102,7 +102,12 @@ pub struct WechatConfig {
 }
 
 pub fn parse() -> anyhow::Result<Config> {
-    let contents = std::fs::read_to_string(CONFIG_FILE_NAME)?;
-    let app_config = toml::from_str::<Config>(&contents)?;
+    let settings = config::Config::builder()
+        .add_source(config::File::with_name(CONFIG_FILE_NAME)) // 可选的指定文件名
+        .build()?;
+
+    let app_config = settings.try_deserialize::<Config>()?;
+
+    //let app_config = toml::from_str::<Config>(&contents)?;
     Ok(app_config)
 }

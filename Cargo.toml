@@ -2,7 +2,7 @@
 resolver = "2"
 # members = ["common", "macros", "egui-ui", "tauri-ui",   "admin"]
 #members = ["macros", "admin", "egui-ui",   "server",]
-members = ["macros", "admin", "tauri-ui", ]
+members = ["macros", "admin", "tauri-ui"]
 default-members = ["admin"]
 
 [workspace.package]
@@ -23,10 +23,15 @@ salvo = { version = "*", features = [
     "catch-panic",
     "cors",
     "jwt-auth",
-    "anyhow"
+    "anyhow",
 ] }
 sqlx = { version = "*", features = ["runtime-tokio", "sqlite"] }
-ormlite = { version = "*", features = ["chrono", "sqlite", "json", "default-sqlite"] }
+ormlite = { version = "*", features = [
+    "chrono",
+    "sqlite",
+    "json",
+    "default-sqlite",
+] }
 
 jsonwebtoken = { version = "*" }
 # tokio runtime
@@ -46,11 +51,7 @@ thiserror = { version = "*" }
 #log
 log = { version = "*" }
 
-tracing = { version = "*", features = [
-    "default",
-    "log",
-    "async-await",
-] }
+tracing = { version = "*", features = ["default", "log", "async-await"] }
 tracing-subscriber = { version = "*", features = [
     "fmt",
     "env-filter",
@@ -65,7 +66,6 @@ tracing-log = { version = "*" }
 console-subscriber = { version = "*", features = ["default"] }
 #java ffi 
 jni = { version = "*", features = ["invocation"] }
-toml = { version = "*" }
 reqwest = { version = "*", features = ["json", "blocking"] }
 chrono = { version = "*", features = ["serde"] }
 async-recursion = { version = "*" }
@@ -115,7 +115,7 @@ tauri-plugin-log = "*"
 bevy = { version = "*", features = ["default"] }
 
 #[iced]
-iced = { version = "*", features = ["multi-window", ] }
+iced = { version = "*", features = ["multi-window"] }
 #redis
 redis = { version = "*", features = ["tokio-comp"] }
 
@@ -131,7 +131,11 @@ winapi = { version = "0", features = [
 ] }
 
 #wechat
-wechat-pay-rust-sdk = { version = "*", features = ["default", "tracing", "tracing-subscriber"] }
+wechat-pay-rust-sdk = { version = "*", features = [
+    "default",
+    "tracing",
+    "tracing-subscriber",
+] }
 
 quick-xml = { version = "*", features = ["async-tokio", "serde"] }
 calamine = { version = "*", features = ["chrono"] }
@@ -144,6 +148,7 @@ tonic-build = { version = "*" }
 utoipa = { version = "*" }
 rust-embed = { version = "*", features = ["salvo"] }
 base64 = { version = "*" }
+config = { version = "*",features = ["toml"] }
 
 #seriali port 
 serialport = { version = "*" }

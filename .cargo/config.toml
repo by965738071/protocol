@@ -1,2 +1,7 @@
-[build]
-rustflags = ["--cfg", "tokio_unstable"]
+# [build]
+# target = "armv7-unknown-linux-musleabihf"
+# rustflags = ["--cfg", "tokio_unstable"]
+
+# [target.armv7-unknown-linux-musleabihf]
+# linker = "arm-none-linux-gnueabihf-gcc"
+# ar = "arm-none-linux-gnueabihf-ar"

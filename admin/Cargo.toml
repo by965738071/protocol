@@ -34,7 +34,6 @@ uuid = { workspace = true }
 reqwest = { workspace = true }
 bytes = { workspace = true }
 console-subscriber = { workspace = true }
-toml = { workspace = true }
 #wechat
 #wechat-pay-rust-sdk = { workspace = true }
 quick-xml = { workspace = true }
@@ -54,6 +53,8 @@ macros = { workspace = true }
 
 #serialport
 serialport = { workspace = true }
+
+config = { workspace = true }
 
 [build-dependencies]
 tonic-build = { workspace = true }

@@ -116,39 +116,39 @@ pub async fn main() -> anyhow::Result<()> {
     handler.serve(service).await;
     Ok(())
 }
-/*
-struct TokenCenter<T> {
-    value: RefCell<Option<(u64, T)>>, // (last_update time, value)
-    producer: fn() -> T,
-}
+// /*
+// struct TokenCenter<T> {
+//     value: RefCell<Option<(u64, T)>>, // (last_update time, value)
+//     producer: fn() -> T,
+// }
 
-impl<T> TokenCenter<T> {
-    fn get(&self) -> Ref<T> {
-        let value = self.value.borrow();
-        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
-        if value.is_none() || now - value.as_ref().unwrap().0 > 1000 {
-            let new_value = (self.producer)();
-            *self.value.borrow_mut() = Some((now, new_value));
-        }
-        Ref::map(self.value.borrow(), |v| v.as_ref().unwrap().1)
-    }
-}
+// impl<T> TokenCenter<T> {
+//     fn get(&self) -> Ref<T> {
+//         let value = self.value.borrow();
+//         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+//         if value.is_none() || now - value.as_ref().unwrap().0 > 1000 {
+//             let new_value = (self.producer)();
+//             *self.value.borrow_mut() = Some((now, new_value));
+//         }
+//         Ref::map(self.value.borrow(), |v| v.as_ref().unwrap().1)
+//     }
+// }
 
-struct TokenCenter1<T> {
-    value: UnsafeCell<Option<(u64, T)>>, // (last_update time, value)
-    producer: fn() -> T,
-}
+// struct TokenCenter1<T> {
+//     value: UnsafeCell<Option<(u64, T)>>, // (last_update time, value)
+//     producer: fn() -> T,
+// }
 
-impl<T> TokenCenter1<T> {
-    fn get(&self) -> &T {
-        let value_ptr = self.value.get();
-        let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
-        let value_ref = unsafe { &mut *value_ptr };
-        //let value_ref = unsafe { &mut *value_ptr };
-        if value_ref.is_none() || now - value_ref.as_ref().unwrap().0 > 1000 {
-            let value = (self.producer)();
-            *value_ref = Some((now, value));
-        }
-        &value_ref.as_ref().unwrap().1
-    }
-}*/
+// impl<T> TokenCenter1<T> {
+//     fn get(&self) -> &T {
+//         let value_ptr = self.value.get();
+//         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+//         let value_ref = unsafe { &mut *value_ptr };
+//         //let value_ref = unsafe { &mut *value_ptr };
+//         if value_ref.is_none() || now - value_ref.as_ref().unwrap().0 > 1000 {
+//             let value = (self.producer)();
+//             *value_ref = Some((now, value));
+//         }
+//         &value_ref.as_ref().unwrap().1
+//     }
+// }*/
