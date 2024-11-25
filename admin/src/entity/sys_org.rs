@@ -18,10 +18,16 @@ pub struct SysOrg {
 
 impl SysOrg {
     pub async fn add_org(self) -> anyhow::Result<SqliteQueryResult> {
-        let db = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
         let sql = r#"INSERT INTO sys_org(org_name,create_time,remark)values (?,?,?)"#;
         let create_time = Local::now().format(DATE_FORMAT).to_string();
-        let result = sqlx::query(sql).bind(self.org_name).bind(create_time).bind(self.remark).execute(db).await?;
+        let result = sqlx::query(sql)
+            .bind(self.org_name)
+            .bind(create_time)
+            .bind(self.remark)
+            .execute(&mut *db)
+            .await?;
         Ok(result)
     }
 }

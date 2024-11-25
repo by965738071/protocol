@@ -34,7 +34,8 @@ impl<'a> UserService<'a> {
     pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
         let current_user = depot.get::<Claims>("claims").unwrap();
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
         let sys_user = SysUser {
             user_id: None,
             user_name: add_user.user_name,
@@ -47,7 +48,7 @@ impl<'a> UserService<'a> {
             create_time: Some(Local::now().format(DATE_FORMAT).to_string()),
             org_id: current_user.org_id,
         }
-        .insert(pool)
+        .insert(&mut db)
         .await?;
 
         // add roles ;
@@ -62,7 +63,7 @@ impl<'a> UserService<'a> {
                 })
                 .collect();
             for x in collect.into_iter() {
-                x.insert(pool).await?;
+                x.insert(&mut *db).await?;
             }
         }
 
@@ -70,7 +71,8 @@ impl<'a> UserService<'a> {
     }
 
     pub async fn del_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
         let value = request
             .query::<i64>("user_id")
             .ok_or_else(|| anyhow::anyhow!("user not found"))?;
@@ -78,12 +80,12 @@ impl<'a> UserService<'a> {
         SysUserBuilder::default()
             .user_id(Some(value))
             .build()
-            .delete(pool)
+            .delete(&mut *db)
             .await?;
         SysUserRoleBuilder::default()
             .user_id(Some(value))
             .build()
-            .delete(pool)
+            .delete(&mut *db)
             .await?;
         Ok(())
     }

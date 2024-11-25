@@ -13,28 +13,31 @@ pub struct WechatUserTypeService {}
 impl WechatUserTypeService {
     pub async fn insert(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let body = request.parse_json::<WechatUserType>().await?;
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
-        body.insert(pool).await?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        //let db = sqlx.acquire().await?;
+        body.insert(sqlx).await?;
         Ok(())
     }
 
     pub async fn edit(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let body = request.parse_json::<WechatUserType>().await?;
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
-        body.update_all_fields(pool).await?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        //let db = sqlx.acquire().await?;
+        body.update_all_fields(sqlx).await?;
         Ok(())
     }
 
 
     pub async fn cursor(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Vec<WechatUserType>> {
         let wechat_user_page_req = request.parse_json::<WechatUserTypePageReq>().await?;
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        //let db = sqlx.acquire().await?;
         let mut wrapper = WechatUserType::select();
         if let Some(user_name) = wechat_user_page_req.name {
             wrapper = wrapper.where_("name like '%?%'").bind(user_name);
         }
         wrapper = wrapper.where_("type_id > ?").bind(wechat_user_page_req.type_id).where_("state =?").bind(1);
-        let result: Vec<WechatUserType> = wrapper.fetch_all(pool).await?;
+        let result: Vec<WechatUserType> = wrapper.fetch_all(sqlx).await?;
         Ok(result)
     }
 

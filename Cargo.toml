@@ -62,7 +62,6 @@ tracing-subscriber = { version = "*", features = [
 ] }
 tracing-appender = { version = "*" }
 tracing-log = { version = "*" }
-
 console-subscriber = { version = "*", features = ["default"] }
 #java ffi 
 jni = { version = "*", features = ["invocation"] }

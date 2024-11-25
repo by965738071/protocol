@@ -20,9 +20,10 @@ impl WechatUserService {
         let mut workbook: Xlsx<_> = open_workbook(dest)?;
         let range = workbook.worksheet_range("Sheet1")?;
         let mut iter = RangeDeserializerBuilder::with_headers(&["用户id（不填）", "用户昵称", "openId", "头像", "微信号", "分数", "邀请码", "邀请数量", "会员开始时间", "会员结束时间", "会员类型", "创建日期（不填）", "状态（不填）"]).from_range::<_, WechatUser>(&range)?;
-        let db = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
         while let Some(Ok(data)) = iter.next() {
-            data.insert(db).await?;
+            data.insert(&mut db).await?;
         }
         Ok(())
     }
@@ -34,13 +35,14 @@ impl WechatUserService {
 
     pub async fn cursor(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Vec<WechatUser>> {
         let wechat_user_page_req = request.parse_json::<WechatUserPageReq>().await?;
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
         let mut wrapper = WechatUser::select();
         if let Some(user_name) = wechat_user_page_req.user_name {
             wrapper = wrapper.where_("user_name like '%?%'").bind(user_name);
         }
         wrapper = wrapper.where_("user_id > ?").bind(wechat_user_page_req.user_id).where_("state =?").bind(1);
-        let result: Vec<WechatUser> = wrapper.fetch_all(pool).await?;
+        let result: Vec<WechatUser> = wrapper.fetch_all(&mut *db).await?;
         Ok(result)
     }
 
@@ -58,8 +60,9 @@ impl WechatUserService {
     }
     pub async fn insert(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let wechat_user = request.parse_json::<WechatUser>().await?;
-        let pool = SQLX.get().ok_or(anyhow!("db error"))?;
-        wechat_user.insert(pool).await?;
+        let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+        let mut db = sqlx.acquire().await?;
+        wechat_user.insert(&mut db).await?;
         Ok(())
     }
 }

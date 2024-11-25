@@ -29,11 +29,12 @@ pub struct PaginationOptions {
 
 async fn fetch_total_count(query: &str) -> anyhow::Result<i64> {
     // 构建获取总数的 SQL 查询语句
-    let db = SQLX.get().ok_or(anyhow!("db error"))?;
+    let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+    let mut db = sqlx.acquire().await?;
     let count_query = format!("SELECT COUNT(*) FROM ({}) AS count_query", query);
     // 执行查询并获取结果
     let count: (i64,) = sqlx::query_as(&count_query)
-        .fetch_one(db)
+        .fetch_one(&mut *db)
         .await?;
     Ok(count.0)
 }
@@ -42,13 +43,14 @@ async fn fetch_items_with_pagination<T: Sync + Send + Unpin + for<'r> sqlx::From
 where
 {
     let offset = (options.page_no.unwrap_or(1) - 1) * options.page_size.unwrap_or(10);
-    let db = SQLX.get().ok_or(anyhow!("db error"))?;
+    let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
+    let mut db = sqlx.acquire().await?;
     // 构建带有 LIMIT 和 OFFSET 的分页查询语句
     let paginated_query = format!("{} LIMIT {} OFFSET {}", query, options.page_size.unwrap_or(10), offset);
     // 执行查询
     println!("分页sql = {}", &paginated_query);
     let items: Vec<T> = sqlx::query_as(&paginated_query)
-        .fetch_all(db)
+        .fetch_all(&mut *db)
         .await?;
 
     Ok(items)
