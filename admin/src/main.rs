@@ -6,8 +6,10 @@ use std::time::Duration;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 
-use salvo::prelude::StaticDir;
+use salvo::prelude::{Logger, StaticDir};
 
+use salvo::server::ServerHandle;
+use salvo::Handler;
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 
 use sqlx::sqlite::SqliteSynchronous;
@@ -20,7 +22,7 @@ use crate::control::role_control::{add_role, del_role};
 use crate::control::user_control::{add_user, del_user, user_page};
 use crate::control::wx_callback_control::wx_call_back;
 use crate::wechat::control::wechat_controller::{cursor, page};
-use std::path::{MAIN_SEPARATOR};
+use std::path::MAIN_SEPARATOR;
 use std::sync::OnceLock;
 
 mod config;
@@ -60,7 +62,7 @@ pub async fn main() -> anyhow::Result<()> {
         .pragma("cache_size", "100000")
         .pragma("temp_store", "memory")
         .foreign_keys(true)
-        .log_statements(log::LevelFilter::Debug)
+        .log_statements(log::LevelFilter::Warn)
         .filename(db_path.replace("sqlite://", ""));
 
     let sqlx_pool = sqlx::sqlite::SqlitePoolOptions::new()
@@ -106,49 +108,29 @@ pub async fn main() -> anyhow::Result<()> {
                 .push(Router::with_path("/wechat_user/cursor").post(cursor)),
         );
 
-    let service = Service::new(router).catcher(Catcher::default().hoop(catcher_error));
+    let service = Service::new(router)
+        .hoop(Logger::new())
+        .catcher(Catcher::default().hoop(catcher_error));
     let handler = Server::new(acceptor);
     let handle = handler.handle();
-    tokio::spawn(async move {
-        let _ = tokio::signal::ctrl_c().await;
-        handle.stop_graceful(None);
-    });
+    tokio::spawn(stop_server(handle));
     handler.serve(service).await;
     Ok(())
 }
-// /*
-// struct TokenCenter<T> {
-//     value: RefCell<Option<(u64, T)>>, // (last_update time, value)
-//     producer: fn() -> T,
-// }
 
-// impl<T> TokenCenter<T> {
-//     fn get(&self) -> Ref<T> {
-//         let value = self.value.borrow();
-//         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
-//         if value.is_none() || now - value.as_ref().unwrap().0 > 1000 {
-//             let new_value = (self.producer)();
-//             *self.value.borrow_mut() = Some((now, new_value));
-//         }
-//         Ref::map(self.value.borrow(), |v| v.as_ref().unwrap().1)
-//     }
-// }
+async fn stop_server(handle: ServerHandle) -> anyhow::Result<()> {
+    tokio::signal::ctrl_c().await?;
+    handle.stop_graceful(None);
+    Ok(())
+}
 
-// struct TokenCenter1<T> {
-//     value: UnsafeCell<Option<(u64, T)>>, // (last_update time, value)
-//     producer: fn() -> T,
-// }
-
-// impl<T> TokenCenter1<T> {
-//     fn get(&self) -> &T {
-//         let value_ptr = self.value.get();
-//         let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
-//         let value_ref = unsafe { &mut *value_ptr };
-//         //let value_ref = unsafe { &mut *value_ptr };
-//         if value_ref.is_none() || now - value_ref.as_ref().unwrap().0 > 1000 {
-//             let value = (self.producer)();
-//             *value_ref = Some((now, value));
-//         }
-//         &value_ref.as_ref().unwrap().1
-//     }
-// }*/
+#[test]
+fn test() {
+    let mut a = 'A';
+    let mut b = 'B';
+    let mut r = &mut a;
+    *r = 'D';
+    println!("{}", r);
+    r = &mut b;
+    println!("{}", r);
+}

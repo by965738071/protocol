@@ -116,7 +116,7 @@ bevy = { version = "*", features = ["default"] }
 #[iced]
 iced = { version = "*", features = ["multi-window"] }
 #redis
-redis = { version = "*", features = ["tokio-comp"] }
+#redis = { version = "*", features = ["tokio-comp"] }
 
 #wechat
 
@@ -158,7 +158,7 @@ lto = true
 strip = true
 codegen-units = 1
 panic = "abort"
-
+debug = true
 
 # [lib]
 # name = "protocol"

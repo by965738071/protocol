@@ -14,8 +14,7 @@ use crate::service::{get_login_user, CLAIMS};
 use crate::vo::sys_menu_vo::MenuVo;
 
 pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String, String>>> = LazyLock::new(|| {
-    let mut hash = HashMap::new();
-    hash.insert("1".to_string(), "1".to_string());
+    let hash = HashMap::new();
     RwLock::new(hash)
 });
 
@@ -135,7 +134,6 @@ pub async fn handler_auth(
 ) {
     let token = request.headers().get("authorization");
 
-
     if let Some(header_value) = token {
         let token_string = header_value.to_str().unwrap().replace("Bearer ", "");
         if token_string.is_empty() {
@@ -152,6 +150,16 @@ pub async fn handler_auth(
                 );
                 match result {
                     Ok(claims_data) => {
+                        let current_timestamp = Local::now().timestamp();
+                        if let Some(exp) = claims_data.claims.exp {
+                            if current_timestamp > exp {
+                                return_no_auth_reresponse(
+                                    response,
+                                    ctrl,
+                                    "token expire".to_owned(),
+                                );
+                            }
+                        }
                         depot.insert(CLAIMS, claims_data.claims);
                         ctrl.call_next(request, depot, response).await;
                     }

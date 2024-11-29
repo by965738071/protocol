@@ -5,7 +5,6 @@ use nng::options::{Options, RecvTimeout, SendTimeout};
 use prost::Message;
 use reqwest::blocking::Client;
 use rust_embed::RustEmbed;
-use std::io::Write;
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     mpsc::{self, Receiver, SyncSender},
@@ -164,7 +163,7 @@ impl WeChat {
         let path = &CONFIG.wcferry;
         let dll_path = env::current_dir()?.join(&path.path);
         let library = unsafe { Library::new(dll_path)? };
-        let _ = WeChat::start(&library, debug)?;
+        WeChat::start(&library, debug)?;
         let cmd_socket = WeChat::connect(CMD_URL)?;
         let mut wc = WeChat {
             dll: Arc::new(library),
@@ -176,7 +175,8 @@ impl WeChat {
         while !wc.clone().is_login()? {
             sleep(Duration::from_secs(1));
         }
-        let _ = wc.enable_recv_msg(cburl)?;
+        let result = wc.enable_recv_msg(cburl)?;
+        info!("enable recv msg is {}",result);
         Ok(wc)
     }
 

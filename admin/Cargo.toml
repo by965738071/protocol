@@ -11,7 +11,7 @@ documentation.workspace = true
 mimalloc = { workspace = true }
 sqlx = { workspace = true }
 ormlite = { workspace = true }
-redis = { workspace = true }
+#redis = { workspace = true }
 tokio = { workspace = true }
 salvo = { workspace = true }
 jsonwebtoken = { workspace = true }
@@ -58,3 +58,6 @@ config = { workspace = true }
 
 [build-dependencies]
 tonic-build = { workspace = true }
+
+ [profile.release]
+debug = true
