@@ -21,19 +21,18 @@ impl<'a> UserService<'a> {
         UserService { db: SQLX.get() }
     }
     pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
-        let org_id = get_login_org(depot).await?;
-        if let Some(org) = org_id {
-            let payload = request.parse_json::<SysUserPageReqVo>().await?;
-            let pages = SysUser::query_page(org, payload).await?;
-            Ok(pages)
-        } else {
-            Err(anyhow!("org is null"))
-        }
+        let org_id = get_login_org(depot)
+            .await?
+            .ok_or(anyhow!("org id is null"))?;
+
+        let payload = request.parse_json::<SysUserPageReqVo>().await?;
+        let pages = SysUser::query_page(org, payload).await?;
+        Ok(pages)
     }
 
     pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
-        let current_user = depot.get::<Claims>("claims").unwrap();
+        let current_user = depot.get::<Claims>("0").unwrap();
         let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
         let mut db = sqlx.acquire().await?;
         let sys_user = SysUser {

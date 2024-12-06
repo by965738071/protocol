@@ -13,7 +13,7 @@ use crate::config::app_config::CONFIG;
 use crate::service::{get_login_user, CLAIMS};
 use crate::vo::sys_menu_vo::MenuVo;
 
-pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String, String>>> = LazyLock::new(|| {
+pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String,String>>> = LazyLock::new(|| {
     let hash = HashMap::new();
     RwLock::new(hash)
 });

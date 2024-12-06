@@ -3,6 +3,7 @@ use crate::config::handler_config::catcher_error;
 use crate::config::log_config::config_tracing_log;
 use std::time::Duration;
 
+use config::db_config::DbConfig;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 
@@ -45,29 +46,8 @@ pub static WCFERRY: OnceLock<wcferry::WeChat> = OnceLock::new();
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
-    let envs = &CONFIG.log.env;
-    let level = envs
-        .iter()
-        .map(|p| format!("{}={}", p.name, p.level))
-        .collect::<Vec<String>>()
-        .join(",");
-    std::env::set_var("RUST_LOG", level);
     let (_work_guard_1, _work_guard_2) = config_tracing_log()?;
-    let db_path = &CONFIG.database.sqlite.url;
-    let sqlite_connect = sqlx::sqlite::SqliteConnectOptions::new()
-        .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
-        .busy_timeout(Duration::from_secs(5))
-        .synchronous(SqliteSynchronous::Off)
-        .page_size(32768)
-        .pragma("cache_size", "100000")
-        .pragma("temp_store", "memory")
-        .foreign_keys(true)
-        .log_statements(log::LevelFilter::Warn)
-        .filename(db_path.replace("sqlite://", ""));
-
-    let sqlx_pool = sqlx::sqlite::SqlitePoolOptions::new()
-        .connect_with(sqlite_connect)
-        .await?;
+    let sqlx_pool = DbConfig::sqlx_pool().await?;
     SQLX.get_or_init(|| sqlx_pool);
 
     // let wcferry = wcferry::WeChat::new(true, "http://localhost:4200/wx_call_back".into())?;
@@ -122,15 +102,4 @@ async fn stop_server(handle: ServerHandle) -> anyhow::Result<()> {
     tokio::signal::ctrl_c().await?;
     handle.stop_graceful(None);
     Ok(())
-}
-
-#[test]
-fn test() {
-    let mut a = 'A';
-    let mut b = 'B';
-    let mut r = &mut a;
-    *r = 'D';
-    println!("{}", r);
-    r = &mut b;
-    println!("{}", r);
 }

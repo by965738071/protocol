@@ -45,8 +45,7 @@ impl LoginService {
                         let mut cache = MEMORY_CACHE.write().await;
                         let id =
                             format!("{}_{}", user.user_name.unwrap(), Uuid::new_v4());
-                        cache.insert(id.clone(), token);
-                        drop(cache);
+                        cache.insert(id.clone(), token.clone());
                         return Ok(id);
                     }
                 } else {
