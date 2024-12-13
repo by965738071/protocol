@@ -1,17 +1,26 @@
 use std::ffi::c_void;
 use std::sync::Mutex;
 
-use jni::{JavaVM, NativeMethod};
-use jni::JNIEnv;
-use jni::objects::{GlobalRef, JObject, JValue};
+use jni::objects::{GlobalRef, JObject, JValue,JThrowable};
 use jni::sys::*;
+use jni::JNIEnv;
+use jni::{JavaVM, NativeMethod};
 use tracing::info;
+ 
 
-pub static JVM_GLOBAL: once_cell::sync::OnceCell<Mutex<Option<JavaVM>>> =
-    once_cell::sync::OnceCell::new();
-pub static JNI_CALLBACK: once_cell::sync::OnceCell<Mutex<Option<GlobalRef>>> =
-    once_cell::sync::OnceCell::new();
+pub static JVM_GLOBAL: std::sync::OnceLock<Mutex<Option<JavaVM>>> = std::sync::OnceLock::new();
+pub static JNI_CALLBACK: std::sync::OnceLock<Mutex<Option<GlobalRef>>> = std::sync::OnceLock::new();
 // 添加一个全局变量来缓存回调对象
+
+pub fn make_exception<'local>(
+    env: &mut JNIEnv<'local>,
+    err: &Error,
+) -> jni::errors::Result<JThrowable<'local>> {
+    let exception = env.find_class("java/lang/RuntimeException")?;
+    let err = env.new_string(format!("{:?}", err))?;
+    env.new_object(exception, "(Ljava/lang/String;)V", &[JValue::Object(&err)])
+        .map(JThrowable::from)
+}
 
 macro_rules! jni_method {
     ( $method:tt, $signature:expr ) => {{
@@ -79,8 +88,8 @@ pub fn call_java_callback(state: String) {
 ///
 /// # 封装jvm调用
 pub fn call_jvm<F>(callback: &Mutex<Option<GlobalRef>>, run: F)
-    where
-        F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
+where
+    F: Fn(&JObject, &mut JNIEnv) + Send + 'static,
 {
     let jvm_global = JVM_GLOBAL.get().unwrap();
 

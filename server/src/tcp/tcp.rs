@@ -2,7 +2,6 @@ use std::{collections::HashMap, net::SocketAddr, sync::RwLock};
 
 use crc32fast::Hasher;
 use futures::{SinkExt, TryStreamExt};
-use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use tokio::{net::TcpStream, sync::mpsc};
 use tokio_util::codec::{FramedRead, FramedWrite, LinesCodec};
@@ -13,8 +12,8 @@ use crate::tcp::tcpcodec::TcpMessage;
 
 // use crate::ffi_java::call_java_callback;
 
-pub static TCPCLIENTS: Lazy<RwLock<HashMap<String, Client>>> =
-    Lazy::new(|| RwLock::new(HashMap::new()));
+pub static TCPCLIENTS: std::sync::LazyLock<RwLock<HashMap<String, Client>>> =
+    std::sync::LazyLock::new(|| RwLock::new(HashMap::new()));
 
 // pub static CLIENTS: once_cell::sync::OnceCell<Arc<Mutex<HashMap<String, Client>>>> =  once_cell::sync::OnceCell::new();
 
@@ -40,7 +39,11 @@ impl Server {
         Default::default()
     }
 
-    pub async fn handler_client(&mut self, stream: TcpStream, addr: SocketAddr) -> anyhow::Result<()> {
+    pub async fn handler_client(
+        &mut self,
+        stream: TcpStream,
+        addr: SocketAddr,
+    ) -> anyhow::Result<()> {
         tokio::spawn(async move {
             log::debug!("ip -> {} connected to server", addr);
 
@@ -53,81 +56,83 @@ impl Server {
             {
                 let mut write_client = TCPCLIENTS.write().unwrap();
                 let new_client = Client { write_tx: http_tx };
-                write_client.entry(addr.to_string()).or_insert(new_client.clone());
+                write_client
+                    .entry(addr.to_string())
+                    .or_insert(new_client.clone());
             }
 
             let mut _paused = false;
 
             loop {
                 tokio::select! {
-                   read_result = framed_reader.try_next() => {
-                       if !_paused {
-                           match read_result {
-                               Ok(data) => {
-                                   match data {
-                                       Some(data) =>{
-                                           log::debug!("ip -> {} received tcp message: ->{:?}", addr,&data);
-                                           handler_revice_msg(addr,data).await;
-                                           //framed_writer.send(&data).await;
+                                   read_result = framed_reader.try_next() => {
+                                       if !_paused {
+                                           match read_result {
+                                               Ok(data) => {
+                                                   match data {
+                                                       Some(data) =>{
+                                                           log::debug!("ip -> {} received tcp message: ->{:?}", addr,&data);
+                                                           handler_revice_msg(addr,data).await;
+                                                           //framed_writer.send(&data).await;
 
-                                       },
-                                       None => {
-                                           log::debug!("ip -> {} disconnected server ", addr);
-                                           let mut write_clients = TCPCLIENTS.write().unwrap();
-                                           write_clients.remove(&addr.to_string());
-                                           log::debug!("ip -> {} by removed", addr);
-                                           break;
-                                       }
-                                   }
-                               },
-                               Err(err) => {
-                                   log::debug!("ip -> {} error {}", addr, err);
+                                                       },
+                                                       None => {
+                                                           log::debug!("ip -> {} disconnected server ", addr);
+                                                           let mut write_clients = TCPCLIENTS.write().unwrap();
+                                                           write_clients.remove(&addr.to_string());
+                                                           log::debug!("ip -> {} by removed", addr);
+                                                           break;
+                                                       }
+                                                   }
+                                               },
+                                               Err(err) => {
+                                                   log::debug!("ip -> {} error {}", addr, err);
 
-                               }
-                           }
-                       }
-                   },
-                   result1 = http_rx.recv() => {
-                       match result1 {
-                           Some(data) => {
-                               log::debug!("ip -> {} received http message -> {}", addr,data);
-
-                                if let Err(e) = framed_writer.send(&data).await {
-                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, &data, e);
-                                       }
-                               /* let hex_ret = hex::decode(&data) ;
-                               match hex_ret {
-                                   Ok(ret)=>{
-
-                                        let msg =  bytes_to_message(ret);
-                                       match msg {
-                                           Ok(msg) => {
-                                                if let Err(e) = framed_writer.send(msg).await {
-                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
-                                                }
-                                            },
-                                            Err(e) => {
-                                               log::debug!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                               }
                                            }
                                        }
-
-                                       if let Err(e) = framed_writer.send(ret).await {
-                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
-                                       }
-
                                    },
-                                   Err(err) => {
-                                       log::debug!("ip -> {} hex decode data error {}",addr,err);
+                                   result1 = http_rx.recv() => {
+                                       match result1 {
+                                           Some(data) => {
+                                               log::debug!("ip -> {} received http message -> {}", addr,data);
+
+                                                if let Err(e) = framed_writer.send(&data).await {
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, &data, e);
+                                                       }
+                                               /* let hex_ret = hex::decode(&data) ;
+                                               match hex_ret {
+                                                   Ok(ret)=>{
+
+                                                        let msg =  bytes_to_message(ret);
+                                                       match msg {
+                                                           Ok(msg) => {
+                                                                if let Err(e) = framed_writer.send(msg).await {
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
+                                                                }
+                                                            },
+                                                            Err(e) => {
+                                                               log::debug!("ip-> {} send message ->{} error -> {}", addr, (data), e);
+                                                           }
+                                                       }
+
+                                                       if let Err(e) = framed_writer.send(ret).await {
+                                                                    log::debug!("ip-> {} send message ->{} error -> {}", addr, data, e);
+                                                       }
+
+                                                   },
+                                                   Err(err) => {
+                                                       log::debug!("ip -> {} hex decode data error {}",addr,err);
+                                                   }
+                                               }
+                */
+                                           },
+                                           None => {
+                                               log::debug!("No data received, waiting...");
+                                           }
+                                       }
                                    }
                                }
-*/
-                           },
-                           None => {
-                               log::debug!("No data received, waiting...");
-                           }
-                       }
-                   }
-               }
             }
         });
 

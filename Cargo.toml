@@ -147,7 +147,7 @@ tonic-build = { version = "*" }
 utoipa = { version = "*" }
 rust-embed = { version = "*", features = ["salvo"] }
 base64 = { version = "*" }
-config = { version = "*",features = ["toml"] }
+config = { version = "*", features = ["toml"] }
 
 #seriali port 
 serialport = { version = "*" }

@@ -1,11 +1,16 @@
 use anyhow::Result;
-use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
+use std::sync::LazyLock;
 
 pub const CONFIG_FILE_NAME: &str = "config.toml";
 
-pub static CONFIG: Lazy<Config> = Lazy::new(|| parse().unwrap());
-
+pub static CONFIG: LazyLock<Config> = LazyLock::new(|| {
+    let config_result = parse();
+    match config_result {
+        Ok(config) => config,
+        Err(e) => panic!("parse config toml error =>{:?} ", e),
+    }
+});
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Config {
     pub server: ServerConfig,
@@ -13,7 +18,6 @@ pub struct Config {
     pub log: LogConfig,
     pub client: ClientConfig,
 }
-
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerConfig {
@@ -62,7 +66,11 @@ pub struct ClientConfig {
 }
 
 pub fn parse() -> Result<Config> {
-    let contents = std::fs::read_to_string(CONFIG_FILE_NAME)?;
-    let app_config = toml::from_str::<Config>(&contents)?;
+    let settings = config::Config::builder()
+        .add_source(config::File::with_name(CONFIG_FILE_NAME)) // 可选的指定文件名
+        .build()?;
+
+    let app_config = settings.try_deserialize::<Config>()?;
+
     Ok(app_config)
 }
