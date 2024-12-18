@@ -15,12 +15,14 @@ pub async fn user_page(request: &mut Request, depot: &mut Depot) -> ApiResult<Pa
 }
 
 #[handler]
+#[tracing::instrument]
 pub async fn add_user(request: &mut Request, depot: &mut Depot) -> ApiResult<()> {
     let result = UserService::add_user(request, depot).await;
     ApiResult::from(result)
 }
 
 #[handler]
+#[tracing::instrument]
 pub async fn del_user(request: &mut Request, depot: &mut Depot) -> ApiResult<()> {
     ApiResult::from(UserService::del_user(request, depot).await)
 }

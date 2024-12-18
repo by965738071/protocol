@@ -10,40 +10,41 @@ use tokio::sync::RwLock;
 
 use crate::config::api_config::ApiResult;
 use crate::config::app_config::CONFIG;
-use crate::service::{get_login_user, CLAIMS};
+use crate::service::{get_login_user, ContextHolder, CLAIMS};
 use crate::vo::sys_menu_vo::MenuVo;
 
-pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String,String>>> = LazyLock::new(|| {
-    let hash = HashMap::new();
-    RwLock::new(hash)
-});
+pub static MEMORY_CACHE: LazyLock<RwLock<HashMap<String, String>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct Claims {
     pub org_id: Option<i64>,
-    pub admin: Option<AdminType>,
+    pub admin: AdminType,
+    pub user_name: Option<String>,
     pub user_id: Option<i64>,
     pub role_id: Option<i64>,
     pub menus: Option<Vec<MenuVo>>,
     pub exp: Option<i64>,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, Copy)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default)]
 pub enum AdminType {
-    Admin(Option<i64>),
+    SuperAdmin = 0,
+    GeneralAdmin = 1,
+    #[default]
+    Member = 2,
 }
 
-impl AdminType {
-    pub fn is_super_admin(&self) -> bool {
-        self.get_value().eq(&Some(0))
-    }
-    pub fn is_general_admin(&self) -> bool {
-        self.get_value().eq(&Some(1))
-    }
-
-    pub fn get_value(&self) -> Option<i64> {
-        match self {
-            &AdminType::Admin(admin) => admin,
+impl From<Option<i64>> for AdminType {
+    fn from(value: Option<i64>) -> Self {
+        match value {
+            Some(val) => match val {
+                0 => AdminType::SuperAdmin,
+                1 => AdminType::GeneralAdmin,
+                2 => AdminType::Member,
+                _ => unreachable!("none admin type"),
+            },
+            None => AdminType::Member,
         }
     }
 }
@@ -51,16 +52,18 @@ impl AdminType {
 impl Claims {
     pub fn new(
         org_id: Option<i64>,
-        admin: Option<i64>,
+        admin: AdminType,
         user_id: Option<i64>,
+        user_name: Option<String>,
         role: Option<i64>,
         menus: Option<Vec<MenuVo>>,
     ) -> Self {
         let exp = Local::now().timestamp() + CONFIG.server.token.expire * 60;
         Claims {
             org_id,
-            admin: Some(AdminType::Admin(admin)),
+            admin,
             user_id,
+            user_name,
             role_id: role,
             menus,
             exp: Some(exp),
@@ -158,10 +161,20 @@ pub async fn handler_auth(
                                     ctrl,
                                     "token expire".to_owned(),
                                 );
+                            } else {
+                                depot.insert(CLAIMS, claims_data.claims);
+                                let result = ContextHolder::builder(depot).await;
+                                if let Err(err) = result {
+                                    log::error!("builder context holder error {:}", err);
+                                }
+
+                                // if ctrl.has_next() {
+                                //     dbg!("has next?");
+                                //     let next = ctrl.call_next(request, depot, response).await;
+                                //     dbg!(&next);
+                                // }
                             }
                         }
-                        depot.insert(CLAIMS, claims_data.claims);
-                        ctrl.call_next(request, depot, response).await;
                     }
                     Err(e) => return_no_auth_reresponse(response, ctrl, e.to_string()),
                 }

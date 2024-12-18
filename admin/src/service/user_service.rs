@@ -10,23 +10,17 @@ use chrono::Local;
 use ormlite::model::ModelBuilder;
 use ormlite::Model;
 use salvo::{Depot, Request};
-use sqlx::{Pool, Sqlite};
 
-pub struct UserService<'a> {
-    db: Option<&'a Pool<Sqlite>>,
-}
+pub struct UserService {}
 
-impl<'a> UserService<'a> {
-    pub async fn new() -> Self {
-        UserService { db: SQLX.get() }
-    }
+impl UserService {
     pub async fn page(request: &mut Request, depot: &mut Depot) -> anyhow::Result<Page<SysUser>> {
         let org_id = get_login_org(depot)
             .await?
             .ok_or(anyhow!("org id is null"))?;
 
         let payload = request.parse_json::<SysUserPageReqVo>().await?;
-        let pages = SysUser::query_page(org, payload).await?;
+        let pages = SysUser::query_page(org_id, payload).await?;
         Ok(pages)
     }
 

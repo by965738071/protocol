@@ -1,9 +1,13 @@
 use crate::vo::sys_menu_vo::MenuVo;
 
+/// 登录参数
 #[derive(Debug, serde::Serialize, serde::Deserialize, Clone)]
 pub struct LoginReq {
+    /// 用户名称
     pub user_name: Option<String>,
+    /// 密码
     pub password: Option<String>,
+    /// 组织结构
     pub org_id: Option<i64>,
 }
 

@@ -4,6 +4,7 @@ use crate::config::log_config::config_tracing_log;
 use std::time::Duration;
 
 use config::db_config::DbConfig;
+use config::handler_config::handler_auth;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 
@@ -68,12 +69,12 @@ pub async fn main() -> anyhow::Result<()> {
     let router = Router::with_hoop(cors_handler)
         .push(Router::with_path("<**path>").get(StaticDir::new([static_file_path]).auto_list(true)))
         .push(Router::with_path("/login").post(login))
-        .push(Router::with_path("/logout").post(logout))
         .push(Router::with_path("callback").post(wx_call_back))
         .push(
             Router::new()
-                //.hoop(handler_auth)
+                .hoop(handler_auth)
                 //.hoop(handler_permission)
+                .push(Router::with_path("/logout").post(logout))
                 .push(Router::with_path("/user/tree_menu").post(user_tree_menu))
                 .push(Router::with_path("/user/add_user").post(add_user))
                 .push(Router::with_path("/user/del_user").get(del_user))
