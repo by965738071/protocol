@@ -11,6 +11,8 @@ use ormlite::model::ModelBuilder;
 use ormlite::Model;
 use salvo::{Depot, Request};
 
+use super::CLAIMS;
+
 pub struct UserService {}
 
 impl UserService {
@@ -26,7 +28,7 @@ impl UserService {
 
     pub async fn add_user(request: &mut Request, depot: &mut Depot) -> anyhow::Result<()> {
         let add_user = request.parse_json::<AddUserReqVo>().await?;
-        let current_user = depot.get::<Claims>("0").unwrap();
+        let current_user = depot.get::<Claims>(CLAIMS).unwrap();
         let sqlx = SQLX.get().ok_or(anyhow!("db error"))?;
         let mut db = sqlx.acquire().await?;
         let sys_user = SysUser {

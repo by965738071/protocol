@@ -1,4 +1,5 @@
 use salvo::{Depot, handler, Request};
+use sqlx::sqlite::SqliteQueryResult;
 
 use crate::config::api_config::ApiResult;
 use crate::entity::sys_org::SysOrg;

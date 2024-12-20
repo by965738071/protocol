@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "identifier": "com.tauri.ui",
   "build": {
+    "beforeBuildCommand":"",
+    "beforeDevCommand":"",
+    "beforeBundleCommand":"",
     "frontendDist": "asset"
   },
   "app": {
@@ -17,7 +20,22 @@
       }
     ],
     "security": {
-      "csp": null
+      
+      "headers": {
+        "Cross-Origin-Opener-Policy": "same-origin",
+        "Cross-Origin-Embedder-Policy": "require-corp",
+        "Timing-Allow-Origin": [
+          "https://developer.mozilla.org",
+          "https://example.com"
+        ],
+        "X-Content-Type-Options": null,
+        "Access-Control-Expose-Headers": "Tauri-Custom-Header",
+        "Tauri-Custom-Header": {
+          "key1": "'value1' 'value2'",
+          "key2": "'value3'"
+        }
+      },
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost"
     }
   },
   "bundle": {
@@ -28,7 +46,8 @@
       "asset/icons/128x128.png",
       "asset/icons/128x128@2x.png",
       "asset/icons/icon.icns",
-      "asset/icons/icon.ico"
+      "asset/icons/icon.ico",
+      "asset/icons/favicon.ico"
     ]
   }
 }
