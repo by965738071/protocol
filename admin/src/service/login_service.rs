@@ -71,13 +71,9 @@ impl LoginService {
         let header = request.headers().get("authorization");
         if let Some(token) = header {
             let token_string = token.to_str().unwrap().replace("Bearer ", "");
-            dbg!(&token_string);
             let mut cache = MEMORY_CACHE.write().await;
-            dbg!(11);
             cache.remove(&token_string);
-            dbg!(12);
             drop(cache);
-            dbg!(13);
         }
 
         Ok(())

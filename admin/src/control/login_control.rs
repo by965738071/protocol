@@ -15,9 +15,7 @@ pub async fn login(request: &mut Request, depot: &mut Depot) -> ApiResult<String
 #[handler]
 #[tracing::instrument]
 pub async fn logout(request: &mut Request, depot: &mut Depot) -> ApiResult<()> {
-    dbg!(4);
     let logout_result = LoginService::logout(request, depot).await;
-    dbg!(5);
     ApiResult::from(logout_result)
     
 }

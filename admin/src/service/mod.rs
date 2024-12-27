@@ -38,7 +38,7 @@ impl ContextHolder {
                 user_name: claims.user_name.clone(),
                 admin: claims.admin,
             };
-            dbg!("是谁");
+
             drop(context_holder);
         } else {
             return Err(anyhow!("claims not exits"));

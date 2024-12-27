@@ -1,21 +1,21 @@
 use crate::config::app_config::CONFIG;
 use crate::config::handler_config::catcher_error;
 use crate::config::log_config::config_tracing_log;
-use std::time::Duration;
 
 use config::db_config::DbConfig;
 use config::handler_config::handler_auth;
+use config::router_config::MyRouter;
+use mimalloc::MiMalloc;
 use salvo::catcher::Catcher;
 use salvo::cors::Cors;
 
 use salvo::prelude::{Logger, StaticDir};
 
 use salvo::server::ServerHandle;
-use salvo::Handler;
+
 use salvo::{conn::TcpListener, Listener, Router, Server, Service};
 
-use sqlx::sqlite::SqliteSynchronous;
-use sqlx::{ConnectOptions, Sqlite};
+use sqlx::Sqlite;
 
 use crate::control::login_control::{login, logout, user_tree_menu};
 use crate::control::menu_control::{add_menu, del_menu};
@@ -33,17 +33,14 @@ mod entity;
 mod service;
 mod util;
 mod vo;
-mod wechat;
-
-mod boss;
 mod wcferry;
-//mod endpoints;
-//mod http_server;
+mod wechat;
 
 pub static SQLX: OnceLock<sqlx::Pool<Sqlite>> = OnceLock::new();
 pub static WCFERRY: OnceLock<wcferry::WeChat> = OnceLock::new();
-// #[global_allocator]
-// static GLOBAL: MiMalloc = MiMalloc;
+
+#[global_allocator]
+static GLOBAL: MiMalloc = MiMalloc;
 
 #[tokio::main]
 pub async fn main() -> anyhow::Result<()> {
@@ -55,39 +52,9 @@ pub async fn main() -> anyhow::Result<()> {
     //
     // WCFERRY.get_or_init(|| { wcferry });
 
-    let cors_handler = Cors::permissive().into_handler();
     let http_addr = &CONFIG.server.http;
-    let file_path = &CONFIG.server.file.path;
-    let static_file_path = format!(
-        "{}{}{}",
-        std::env::current_dir()?.as_path().to_str().unwrap(),
-        MAIN_SEPARATOR,
-        file_path
-    );
-
     let acceptor = TcpListener::new(http_addr).bind().await;
-    let router = Router::with_hoop(cors_handler)
-        .push(Router::with_path("<**path>").get(StaticDir::new([static_file_path]).auto_list(true)))
-        .push(Router::with_path("/login").post(login))
-        .push(Router::with_path("callback").post(wx_call_back))
-        .push(
-            Router::new()
-                .hoop(handler_auth)
-                //.hoop(handler_permission)
-                .push(Router::with_path("/logout").post(logout))
-                .push(Router::with_path("/user/tree_menu").post(user_tree_menu))
-                .push(Router::with_path("/user/add_user").post(add_user))
-                .push(Router::with_path("/user/del_user").get(del_user))
-                .push(Router::with_path("/user/page_user").post(user_page))
-                .push(Router::with_path("/role/add_role").post(add_role))
-                .push(Router::with_path("/role/del_role").get(del_role))
-                .push(Router::with_path("/menu/add_menu").post(add_menu))
-                .push(Router::with_path("/menu/del_menu").get(del_menu))
-                .push(Router::with_path("/org/add_org").post(add_org))
-                .push(Router::with_path("/org/page_org").post(org_page))
-                .push(Router::with_path("/wechat_user/page").post(page))
-                .push(Router::with_path("/wechat_user/cursor").post(cursor)),
-        );
+    let router = MyRouter::route()?;
 
     let service = Service::new(router)
         .hoop(Logger::new())
