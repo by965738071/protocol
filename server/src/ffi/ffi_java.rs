@@ -1,11 +1,11 @@
 use std::ffi::c_void;
 use std::sync::Mutex;
 
+use jni::errors::Error;
 use jni::objects::{GlobalRef, JObject, JValue,JThrowable};
 use jni::sys::*;
 use jni::JNIEnv;
 use jni::{JavaVM, NativeMethod};
-use tracing::info;
  
 
 pub static JVM_GLOBAL: std::sync::OnceLock<Mutex<Option<JavaVM>>> = std::sync::OnceLock::new();

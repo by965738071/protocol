@@ -50,12 +50,12 @@ pub fn config_tracing_log() -> anyhow::Result<(WorkerGuard, WorkerGuard)> {
 
     let file_appender = tracing_appender::rolling::daily(&log_config.path, &log_config.name);
 
-    let (no_blocking, guard) = tracing_appender::non_blocking(file_appender);
+    let (file_appender, guard) = tracing_appender::non_blocking(file_appender);
     let file_layer = tracing_subscriber::fmt::layer()
         .with_timer(timer)
         .with_target(true)
         .with_ansi(true)
-        .with_writer(no_blocking)
+        .with_writer(file_appender)
         .json()
         .with_filter(tracing_subscriber::filter::LevelFilter::DEBUG);
 

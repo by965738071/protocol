@@ -17,14 +17,8 @@ pub fn main() -> anyhow::Result<()> {
 
     let _work_guard = config_tracing_log()?;
 
-    if std::env::var_os("RUST_LOG").is_none() {
-        unsafe {
-            std::env::set_var(
-                "RUST_LOG",
-                "sqlx=debug,salvo=debug",
-            );
-        }
-    }
+    config::env_config::env();
+    
     let server_config = &CONFIG.server;
     let tcp_addr = &server_config.tcp;
     let ws_addr = &server_config.ws;

@@ -5,6 +5,7 @@ use salvo::{cors::Cors, prelude::StaticDir, Router};
 
 use crate::{
     control::{
+        experiment_task_control::{task_list, update_status},
         login_control::{login, logout, user_tree_menu},
         menu_control::{add_menu, del_menu},
         org_control::{add_org, org_page},
@@ -55,7 +56,10 @@ impl MyRouter {
                     .push(Router::with_path("/org/add_org").post(add_org))
                     .push(Router::with_path("/org/page_org").post(org_page))
                     .push(Router::with_path("/wechat_user/page").post(page))
-                    .push(Router::with_path("/wechat_user/cursor").post(cursor)),
+                    .push(Router::with_path("/wechat_user/cursor").post(cursor))
+                    
+                    .push(Router::with_path("/task/list").post(task_list))
+                    .push(Router::with_path("/task/update_status").post(update_status)),
             );
         Ok(router)
     }

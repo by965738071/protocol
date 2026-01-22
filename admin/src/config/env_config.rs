@@ -1,5 +1,5 @@
 use crate::config::app_config::CONFIG;
-pub async fn env() {
+pub fn env() {
     let envs = &CONFIG.log.env;
     let level = envs
         .iter()
